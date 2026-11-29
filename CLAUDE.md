@@ -940,15 +940,15 @@ set and information architecture all follow theirs, so read
 - **Animated art and the sprite** (24 November 2026, the owner's "media such as L2D") — an art
   piece the game animates has a "Live2D" switch in its caption (a play glyph and a track),
   which plays the animated illustration in place of the still (on at first since 27 November
-  2026, the owner's ask, though one is 1 to 10 MB; kept from operator to operator; the art
+  2026, the owner's ask, though one is 1 to 10 MB; **off at first on a phone**, 640px and
+  under, where it and the sprite, two videos with alpha at once, dropped frames: 29 November
+  2026, the owner's ask after a day of it on by default there, and after the sprite was moved
+  into the gallery on phones for a day and moved back; kept from operator to operator; the art
   viewer plays it too while the switch is on, over the piece's frame through `onShow`, so it
   zooms and drags with it, and gives way to the 2048px still past 100%, since the
-  recordings are 1024px and showed their pixels zoomed in; 28 November 2026). Each battle
-  sprite is also a piece of its own in the gallery, after the art ("Elite 2 · Chibi", once
-  per recording), and a phone (640px and under) plays it only there, since two videos with
-  alpha on its page at once dropped frames (28 November 2026, the owner's ask). Off a phone
-  every piece with a battle sprite plays it,
-  looped, in the art's bottom-right corner (a 220x225 box, the recording's full height, that
+  recordings are 1024px and showed their pixels zoomed in; 28 November 2026), and every piece
+  with a battle sprite plays it,
+  looped, in the art's bottom-right corner (on a phone in a row of its own under the art) (a 220x225 box, the recording's full height, that
   takes no pointer events). The animation has no background: the game builds it from its own
   particle effects in the scene, and no source checked (the wiki, ArknightsSpines' idle
   WebMs, the Spine atlases) has it, so the still stands behind it as it is
@@ -1737,7 +1737,8 @@ the English side too.
 on the wall, where the picture hangs. A picture that moves has a red play mark on its frame.
 With it on show, an ink strip pinned to the top of the wall (`.cell-motions`, 26 November 2026,
 the owner's ask that it fit the game: a camera's REC tag, like the height's tag at the other end)
-starts with the **Live2D switch** (`.cell-live`, on by default, the owner's ask; kept from picture
+starts with the **Live2D switch** (`.cell-live`, on by default, the owner's ask, but off at first on a phone, 640px and
+under, where it did not play smoothly, 29 November 2026; kept from picture
 to picture and Sinner to Sinner while the page is open), whose square lamp is red and slowly
 pulsing while the Idle loop plays in the picture's place, muted, from the moment the picture is
 shown; off, the lamp is hollow and the still stands. Then a cell to each other reaction
