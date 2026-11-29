@@ -153,8 +153,7 @@ export interface PtnArt {
   impression?: string[];
   video?: string;
   // An animated attire's reactions, from the English wiki: each part its name ('Idle',
-  // 'Head', 'Waiting') and a WebM on the wiki, played from there. A phase-up art's Idle may be a
-  // GIF, the wiki's animated wallpaper.
+  // 'Head', 'Waiting') and a WebM on the wiki, played from there.
   // `ground` is the colour it is recorded on ('#ffffff') where that is not black or (a WebM's)
   // transparent, and `box` the art's box in the recording (x, y, width, height, as shares of its
   // own) where it does not fill it. `cut` is a recording on black that is cut to the still's

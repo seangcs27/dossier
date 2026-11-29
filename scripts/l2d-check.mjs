@@ -39,7 +39,7 @@ function animatedSinners() {
   const dir = 'src/shared/generated/ptn/sinner-details';
   return readdirSync(dir).filter(f => f.endsWith('.json')).filter(f => {
     try {
-      return JSON.parse(readFileSync(`${dir}/${f}`, 'utf8')).arts?.some(a => a.motions?.some(m => !m.url.includes('.gif')));
+      return JSON.parse(readFileSync(`${dir}/${f}`, 'utf8')).arts?.some(a => a.motions?.length);
     } catch {
       console.warn(`l2d-check: ${f} is not JSON, skipped`);
       return false;
@@ -120,8 +120,6 @@ for (const id of named.length ? named : animatedSinners()) {
         if (!live) document.querySelector('.cell [data-motion]').click();
         return Boolean(live);
       });
-      // A wallpaper is the game's whole screen, and lies on no still.
-      if (await page.$('.cell img.cell-motion')) continue;
       await page.waitForFunction(() => {
         const v = document.querySelector('.cell .cell-motion');
         const i = document.querySelector('.cell :is(.cell-print, .cell-stand) img');

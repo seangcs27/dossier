@@ -1771,12 +1771,11 @@ Live2D picture, `<Stem>_Skin<n>_<Part>_Animation.webm` or `.mp4`, 2600 to 3600 p
 33 MB a video, played from the wiki and never downloaded; the payload's `arts[].motions`
 (`fetchMotions` and `addMotions` in `build-ptn-index.mjs`). Skin1 is the phase-up art and Skin2
 on the attires, oldest first; the stem is the Sinner's name, or the name less its first word
-(Kisugi). On 24 November 2026 that is 42 pictures (3 phase-up, 39 attires, of 226). **A picture with no Idle
-video has the wiki's `<Stem>_Skin<n>_Animated_Wallpaper.gif` as its Idle** (63 phase-up arts; taken
-out on 24 November 2026 and back on 29 November, both the owner's call): an `<img>` shown whole in
-the picture's frame, with no key, box or cut, since it records the game's whole screen, the
-Sinner's name, tendency and logos over the picture. About 6.5 MB each; `l2d-check` passes over
-them. Nothing better was found: the Chinese wiki has no
+(Kisugi). On 24 November 2026 that is 42 pictures (3 phase-up, 39 attires, of 226). **The wiki's
+`<Stem>_Skin<n>_Animated_Wallpaper.gif` is not taken** (24 November 2026, the owner's call; tried
+again for a day on 29 November, when the owner found its Chinese game screen out of place): it
+was the Idle of 63 phase-up arts, and it records the game's whole screen, the Sinner's name,
+tendency and logos over the picture. Nothing better was found: the Chinese wiki has no
 animated art (its one video field is the attire's `装束影像`), and the game's Live2D models
 would need its extracted files and the Cubism runtime. **101 of the 120 recordings are MP4s on a
 plain ground, and the black one is keyed out** (25 and 26 November 2026, the owner's ask: it stood
