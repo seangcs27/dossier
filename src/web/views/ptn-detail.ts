@@ -201,8 +201,9 @@ const MOTION_TIP: Record<string, [string, string]> = {
 const TOUCH = new Set(['Head', 'Body', 'Body 2', 'Hand', 'Leg']);
 
 // Whether a picture's Idle loop plays in its place: on until the reader turns it off, and kept
-// from picture to picture and Sinner to Sinner while the page is open.
-let liveOn = true;
+// from picture to picture and Sinner to Sinner while the page is open. Off to begin with on a
+// phone (640px and under, 29 November 2026, the owner's ask), where it did not play smoothly.
+let liveOn = !matchMedia('(max-width: 640px)').matches;
 
 // The key that turns an MP4's black ground transparent. Its alpha is a pixel's brightness, the
 // sum of R, G and B, steeply: only what is within about 0.15 of black goes, the ground and the
