@@ -14,7 +14,8 @@
 // Nothing here is load-bearing. With the wiki unreachable the last build's file is kept, or
 // an empty one written: the Endfield page then has nothing to list, and the build goes on.
 // The images and the per-operator payloads fail one at a time: each set's summary line names
-// what could not be had, and whatever is on disk for it stays.
+// what could not be had, and whatever is on disk for it stays. An operator with no bust from
+// the wiki or cut from their splash has the game's card icon from warfarin.wiki.
 import { mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -73,6 +74,10 @@ const BUST_FROM_SPLASH = {
   chr_0037_minghe: { left: 320, top: 110, width: 340 },
   chr_0040_sweetpie: { left: 335, top: 235, width: 280 },
 };
+// The last resort for a bust: the game's card icon of an operator (150x210, scaled up and cut to
+// a bust's shape), by id. A fan site, whose robots.txt allows a client like this one (29 November
+// 2026, the owner's approval).
+const WARFARIN_ICONS = 'https://static.warfarin.wiki/v5/charicon';
 // The glyphs are shown at 11 to 28px.
 const GLYPH_SIZE = 64;
 
@@ -183,6 +188,12 @@ async function buildRoster() {
   // A bust cut from the splash on an earlier build goes first, or the wiki's own, once it has
   // one, would be kept out by it.
   await Promise.all(Object.keys(BUST_FROM_SPLASH).map(id => rm(path.join(portraitDir, `${id}.webp`), { force: true })));
+  // And so does one of warfarin.wiki's, which says so in its Exif.
+  for (const { Id } of rows) {
+    const file = path.join(portraitDir, `${Id}.webp`);
+    const exif = await readFile(file).then(b => sharp(b).metadata()).then(m => m.exif, () => undefined);
+    if (exif?.includes('warfarin.wiki')) await rm(file);
+  }
   // The originals are PNGs of about 150 KB, wanted by one card each.
   await bakeImages(
     'portraits', portraitDir, art('Portrait'), pipeline => pipeline.webp({ quality: 80, effort: 4 }),
@@ -203,6 +214,22 @@ async function buildRoster() {
       portraits.add(`${id}.webp`);
     } catch (err) {
       console.warn(`endfield portraits: no bust of ${id} cut from its splash art (${err.message})`);
+    }
+  }
+  for (const { Id } of rows) {
+    if (portraits.has(`${Id}.webp`)) continue;
+    try {
+      const res = await timedFetch(`${WARFARIN_ICONS}/icon_${Id}.webp`);
+      if (!res.ok) throw new Error(String(res.status));
+      await sharp(Buffer.from(await res.arrayBuffer()))
+        .resize(180, 360, { fit: 'cover' })
+        .withExif({ IFD0: { ImageDescription: 'warfarin.wiki' } })
+        .webp({ quality: 80, effort: 4 })
+        .toFile(path.join(portraitDir, `${Id}.webp`));
+      portraits.add(`${Id}.webp`);
+      console.warn(`endfield portraits: ${Id} has warfarin.wiki's card icon; a box in BUST_FROM_SPLASH is sharper`);
+    } catch (err) {
+      console.warn(`endfield portraits: no card icon of ${Id} on warfarin.wiki (${err.message})`);
     }
   }
   // A glyph for each class, element and weapon type the roster has, named as
@@ -244,7 +271,7 @@ async function buildRoster() {
     mainAttr: r.MainAttr,
     subAttr: r.SubAttr,
     headhunting: r.Headhunting,
-    // An operator with no bust baked, the wiki's or one cut from their splash, is marked, so
+    // An operator with no bust baked, from any of the three, is marked, so
     // the page does not ask for a file that is not there.
     ...(portraits.has(`${r.Id}.webp`) ? {} : { noPortrait: true }),
   }));

@@ -45,6 +45,7 @@ npm run design       # build:web, then regenerate design/components/*.html previ
 npm run routes       # Every route the web target answers (919), checked against router.ts → dist/routes.txt
 npm run render-check # Every module in src/web/render/ in plain Node, twice from a fixed clock
 npm run l2d-check -- <site-url> [ids]  # Each PtN animated picture's recording against its still
+npm run ak-l2d-check -- <site-url> [ids]  # Each Arknights Live2D and sprite on its page: plays, fits, switch, viewer, phone
 npm run shots -- capture dist/web .shots/<set>   # Screenshots at 3 widths, and the smoke run
 npm run shots -- compare .shots/<a> .shots/<b>   # Pixel diff of two sets; changed ones to <b>/diff/
 
@@ -140,6 +141,8 @@ scripts/
   route-inventory.mjs        ← every route the web target answers, from the generated data, checked against router.ts
   render-check.mjs           ← runs every module in src/web/render/ in plain Node (see "The Astro site")
   l2d-check.mjs              ← each PtN animated picture's recording laid over its still: place, size, the switch
+  ak-l2d-check.mjs           ← each Arknights Live2D piece on its page, desktop and phone
+  lib/shot-fit.mjs           ← what the two share: the browser, and reading a shot
   shots.mjs                  ← screenshots of 21 pages at 3 widths, the smoke run, and the diff of two sets
 
 design/            ← Claude Design mirror; components/ and manifest.json are generated
@@ -801,7 +804,7 @@ menu button first; on the grid the count pill gives its room in row 1 to the sec
 and shows instead as a bare number inside the search box (`#search-count`), which `body`'s
 `data-view` (set by `showShell`) decides. Under 360px the wordmark shrinks to fit a 320px phone.
 
-**The footer** (`#site-foot`, 18 November 2026, the owner's ask for "a footer and credit the sources") closes every page, below `#view` in `index.html`, so the Astro layout takes it from the same file and keeps it across a page swap (`data-astro-transition-persist`); it is in the flow, not pinned (`body` is a flex column and the footer's `margin-top: auto` holds it at the window's foot on a short page; 26 November 2026, the owner's ask, with the disclaimer on the left and a column to each source on the right), so a card page's voice dock (sticky inside its own section) always ends above it. `showShell` fills it from `footer.ts`'s table, one entry per game: its owners, and a line per source (Arknights: ArknightsGamedata, arknights.wiki.gg, Sanity Gone, AN-EN-Tags, Arknight-Images, ArknightsGameResource, the dossier's layout after Sanity Gone and the schedule's after Arkpedia; Endfield: its wiki; Path to Nowhere: its wiki, the Chinese wiki, S1N; hololive Dreams: HolodoriDB, the official site, holodori.best, hololive Dreams Lab and Steam, hololive Fan Wiki, YouTube; FGO: Atlas Academy and its ODC-BY 1.0 licence), then a fan-made, unofficial, not-affiliated line, the repository link and, on the Astro site, the build's date (`DOSSIER_NOW` pins it; the SPA leaves it empty). The Astro pages draw only that fixed part at build time and the credit list is set when the page's script runs. **A new source is a line in that table**; the pages no longer carry credit lines of their own, but for the card page's "Numbers checked against holodori.best" link to that card. Its colours are the surface variables of the world showing (Path to Nowhere restates them for its wall, which the footer stands on), so it reads in every world and theme; on Path to Nowhere's roster, the wall being a window tall, the footer is a scroll below it. Styles: `_footer.scss`.
+**The footer** (`#site-foot`, 18 November 2026, the owner's ask for "a footer and credit the sources") closes every page, below `#view` in `index.html`, so the Astro layout takes it from the same file and keeps it across a page swap (`data-astro-transition-persist`); it is in the flow, not pinned (`body` is a flex column and the footer's `margin-top: auto` holds it at the window's foot on a short page; 26 November 2026, the owner's ask, with the disclaimer on the left and a column to each source on the right), so a card page's voice dock (sticky inside its own section) always ends above it. `showShell` fills it from `footer.ts`'s table, one entry per game: its owners, and a line per source (Arknights: ArknightsGamedata, arknights.wiki.gg, Sanity Gone, AN-EN-Tags, Arknight-Images, ArknightsGameResource, the dossier's layout after Sanity Gone and the schedule's after Arkpedia; Endfield: its wiki, warfarin.wiki; Path to Nowhere: its wiki, the Chinese wiki, S1N; hololive Dreams: HolodoriDB, the official site, holodori.best, hololive Dreams Lab and Steam, hololive Fan Wiki, YouTube; FGO: Atlas Academy and its ODC-BY 1.0 licence), then a fan-made, unofficial, not-affiliated line, the repository link and, on the Astro site, the build's date (`DOSSIER_NOW` pins it; the SPA leaves it empty). The Astro pages draw only that fixed part at build time and the credit list is set when the page's script runs. **A new source is a line in that table**; the pages no longer carry credit lines of their own, but for the card page's "Numbers checked against holodori.best" link to that card. Its colours are the surface variables of the world showing (Path to Nowhere restates them for its wall, which the footer stands on), so it reads in every world and theme; on Path to Nowhere's roster, the wall being a window tall, the footer is a scroll below it. Styles: `_footer.scss`.
 
 **Breadcrumbs** (`crumbsHtml` in `format.ts`) open a dossier and the schedule: the way back
 as a pill with a back chevron ("‹ Operators", or "‹ Sinners" on a Sinner's page), a chevron, and the page's own name, in the
@@ -977,6 +980,14 @@ set and information architecture all follow theirs, so read
   `fetchSpineVideos`, matched by the skin's `dynIllustId`, less its `_2` for Elite 2): 9 more
   on 24 November 2026, so 68 of the 94 the game animates. That branch was last updated in July
   2025, so the 26 left are the newer pieces.
+  **`npm run ak-l2d-check -- <site-url> [ids]`** (`scripts/ak-l2d-check.mjs`, 29 November 2026)
+  opens every operator with an animation at 1400 and 375px: the animation and the sprite play,
+  the first frame lies on the still, the switch and the viewer work, and a phone starts with
+  Live2D off and the sprite under the art. The fit is judged by correlation, since the game lights
+  a recording otherwise than its still. Its first full run found two wrong fits, Ines's Melodic
+  Flutter (small and low) and Nian's Unfettered Freedom (4% small): those two entries in
+  `l2d-fit.json` are set from that match, checked by eye, and `measure-l2d-fit --force` would put
+  the wrong ones back.
 - **Panel** — rarity-tinted strip with stars, then faction badge + serif operator name (the
   alter epithet in `--dim`) + class / branch / position row. The badge is the operator's most
   specific faction (team, else group, else nation), painted as a luminance mask in one colour
@@ -1239,9 +1250,11 @@ wiki has no file of is cut from their splash art instead (`BUST_FROM_SPLASH` in 
 a box on the 1024px splash, set by eye, 180x360 out; Si's, 28 October 2026, the owner's pick
 of two crops: her table row names a `Si tooltip.png` the wiki never had; Argent Flow's and
 Kay's are cut the same way). A new operator whose bust the wiki lacks needs a box added there
-by hand. A cut bust is dropped at the
+by hand; until it has one, its bust is the game's card icon from warfarin.wiki (29 November 2026,
+the owner's approval; 150x210, scaled up, so softer than a cut, and a warning says so; none today).
+A cut bust, or one of warfarin.wiki's (its Exif says so), is dropped at the
 start of every build, so the wiki's own bust is fetched the build after it has one. One with
-neither is marked `noPortrait` in the roster, so the filmstrip shows its first letter
+none of the three is marked `noPortrait` in the roster, so the filmstrip shows its first letter
 without asking for a file that is not there.
 
 Not built: the dossier's sections from the payload, what anything costs, a release order.
@@ -1758,10 +1771,12 @@ Live2D picture, `<Stem>_Skin<n>_<Part>_Animation.webm` or `.mp4`, 2600 to 3600 p
 33 MB a video, played from the wiki and never downloaded; the payload's `arts[].motions`
 (`fetchMotions` and `addMotions` in `build-ptn-index.mjs`). Skin1 is the phase-up art and Skin2
 on the attires, oldest first; the stem is the Sinner's name, or the name less its first word
-(Kisugi). On 24 November 2026 that is 42 pictures (3 phase-up, 39 attires, of 226). **The wiki's
-`<Stem>_Skin<n>_Animated_Wallpaper.gif` is not taken** (24 November 2026, the owner's call): it
-was the Idle of 60 phase-up arts, and it records the game's whole screen, the Sinner's name,
-tendency and logos over the picture. Nothing better was found: the Chinese wiki has no
+(Kisugi). On 24 November 2026 that is 42 pictures (3 phase-up, 39 attires, of 226). **A picture with no Idle
+video has the wiki's `<Stem>_Skin<n>_Animated_Wallpaper.gif` as its Idle** (63 phase-up arts; taken
+out on 24 November 2026 and back on 29 November, both the owner's call): an `<img>` shown whole in
+the picture's frame, with no key, box or cut, since it records the game's whole screen, the
+Sinner's name, tendency and logos over the picture. About 6.5 MB each; `l2d-check` passes over
+them. Nothing better was found: the Chinese wiki has no
 animated art (its one video field is the attire's `装束影像`), and the game's Live2D models
 would need its extracted files and the Cubism runtime. **101 of the 120 recordings are MP4s on a
 plain ground, and the black one is keyed out** (25 and 26 November 2026, the owner's ask: it stood

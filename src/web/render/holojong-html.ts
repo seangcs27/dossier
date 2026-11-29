@@ -570,6 +570,9 @@ const STORE = {
   x: 'https://x.com/hololivemahjong',
   site: 'https://www.holo-jong.com/',
   campaign: 'https://www.holo-jong.com/pre-registration/',
+  icons: 'https://www.holo-jong.com/special-icon/',
+  kit: 'https://www.holo-jong.com/stream-kit/',
+  guideline: 'https://www.holo-jong.com/guideline/',
   news: 'https://hololivepro.com/news/20261009-01-309/',
 };
 
@@ -732,6 +735,13 @@ function guideHtml(lang: Lang): string {
             followers, with winners told by direct message. Goods ship in Japan only.`,
             `追蹤 ${out(STORE.x, '@hololivemahjong')} 取得消息和活動資訊。周邊抽獎從追蹤者中抽出，
             得獎者會收到私訊通知。周邊只寄送日本國內。`)}</p>
+          </li>
+          <li>
+            <b>${t('Official art', '官方素材')}</b>
+            <p>${t(`The official site gives out ${out(STORE.icons, 'social icons')} and a ${out(STORE.kit, 'streaming kit')}.
+            Read its ${out(STORE.guideline, 'streaming guideline')} before you stream. All three are in Japanese.`,
+            `官方網站提供${out(STORE.icons, '社群頭像')}和${out(STORE.kit, '實況素材')}。
+            直播前請先看${out(STORE.guideline, '直播規範')}。三個頁面都是日文。`)}</p>
           </li>
         </ol>
         <p class="hj-note">${t(`<b>Outside Japan:</b> the store pages are Japan's. If one says the app is not
