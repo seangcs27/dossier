@@ -31,6 +31,7 @@ const CREDITS: Record<FooterGame, GameCredits> = {
     owners: 'Hypergryph and GRYPHLINE',
     credits: [
       { what: 'Operators, pictures and files', from: [['Arknights: Endfield Wiki (endfield.wiki.gg)', 'https://endfield.wiki.gg']] },
+      { what: 'Card icons that wiki lacks', from: [['warfarin.wiki', 'https://warfarin.wiki']] },
     ],
   },
   ptn: {

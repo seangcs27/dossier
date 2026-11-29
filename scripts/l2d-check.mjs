@@ -14,26 +14,16 @@
 // Exits 1 if a picture is off by more than SCALE_TOLERANCE or SHIFT_TOLERANCE, or if the switch
 // fails. Needs Chrome or Edge (CHROME_PATH names one): the recordings are H.264 MP4s. Fetches
 // each recording from the wiki, 5 to 33 MB each, so a full run is about 1 GB and some minutes.
-import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { mkdir, writeFile } from 'node:fs/promises';
 import puppeteer from 'puppeteer-core';
-import sharp from 'sharp';
+import { executablePath, grey } from './lib/shot-fit.mjs';
 
 const SCALE_TOLERANCE = 0.04; // 4% larger or smaller
 const SHIFT_TOLERANCE = 0.03; // 3% of the picture's width or height
 // Pictures whose recording moves off the still by design, by the picture's title.
 const KNOWN = new Map([['Azure Waltz in Solace', 'its only recording, the greeting, zooms its own camera']]);
 const GAIN = 2; // grey levels the best fit has to gain over the picture as it is
-const WIDTH = 160; // the shots are compared at this width
-
-const BROWSERS = [
-  process.env.CHROME_PATH,
-  'C:/Program Files/Google/Chrome/Application/chrome.exe',
-  'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe',
-  '/usr/bin/google-chrome',
-  '/usr/bin/chromium',
-  '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
-];
 
 const args = process.argv.slice(2);
 const spa = args.includes('--spa');
@@ -49,27 +39,12 @@ function animatedSinners() {
   const dir = 'src/shared/generated/ptn/sinner-details';
   return readdirSync(dir).filter(f => f.endsWith('.json')).filter(f => {
     try {
-      return JSON.parse(readFileSync(`${dir}/${f}`, 'utf8')).arts?.some(a => a.motions?.length);
+      return JSON.parse(readFileSync(`${dir}/${f}`, 'utf8')).arts?.some(a => a.motions?.some(m => !m.url.includes('.gif')));
     } catch {
       console.warn(`l2d-check: ${f} is not JSON, skipped`);
       return false;
     }
   }).map(f => f.slice(0, -5));
-}
-
-// Grey levels, and where the picture is: the still is shot over magenta, so its art is every
-// pixel that is not. A recording on a card (white, a colour) is then compared on the art alone.
-async function grey(png) {
-  const { data, info } = await sharp(png).resize({ width: WIDTH }).removeAlpha().raw().toBuffer({ resolveWithObject: true });
-  const n = info.width * info.height;
-  const g = new Float32Array(n);
-  const art = new Uint8Array(n);
-  for (let i = 0; i < n; i++) {
-    const [r, gr, b] = [data[i * 3], data[i * 3 + 1], data[i * 3 + 2]];
-    g[i] = 0.3 * r + 0.59 * gr + 0.11 * b;
-    art[i] = Number(255 - r + gr + 255 - b > 90);
-  }
-  return { g, art, w: info.width, h: info.height };
 }
 
 // Mean difference over the still's art of the still and the recording's shot scaled by s about
@@ -118,8 +93,6 @@ function bestFit(still, shot) {
   return { scale: best.s, x: best.dx / still.w, y: best.dy / still.h, mad: best.mad, asIs };
 }
 
-const executablePath = BROWSERS.find(candidate => candidate && existsSync(candidate));
-if (!executablePath) throw new Error('no Chrome or Edge found: set CHROME_PATH');
 if (out) await mkdir(out, { recursive: true });
 const browser = await puppeteer.launch({ executablePath, headless: true, protocolTimeout: 120000 });
 const page = await browser.newPage();
@@ -147,6 +120,8 @@ for (const id of named.length ? named : animatedSinners()) {
         if (!live) document.querySelector('.cell [data-motion]').click();
         return Boolean(live);
       });
+      // A wallpaper is the game's whole screen, and lies on no still.
+      if (await page.$('.cell img.cell-motion')) continue;
       await page.waitForFunction(() => {
         const v = document.querySelector('.cell .cell-motion');
         const i = document.querySelector('.cell :is(.cell-print, .cell-stand) img');

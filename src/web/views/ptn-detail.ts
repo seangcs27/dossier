@@ -289,6 +289,13 @@ function showOnWall(scope: Element, art: PtnArt, ask: number | null): void {
   const loop = index === idle;
   // The loop starts on its own, which a browser allows only without sound.
   const { url, ground, box, cut } = art.motions![index];
+  // A wallpaper (the build's MOTION_PARTS) is the game's whole screen, shown whole in the frame.
+  if (/\.gif(\?|$)/.test(url)) {
+    const gif = Object.assign(document.createElement('img'), { className: 'cell-motion', src: url, alt: '' });
+    gif.addEventListener('load', () => img.classList.add('under'), { once: true });
+    frame.append(gif);
+    return;
+  }
   // An MP4 on black has its ground keyed out (`#ptn-key`, KEY_HTML), unless its art is too dark
   // for that (`cut`): it is then masked by the still's own outline, in a box the still's size.
   // Any other ground (white, a colour, a WebM's own) stays, cut back to the art's box: a card the
