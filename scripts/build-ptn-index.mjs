@@ -193,10 +193,9 @@ async function fetchPages() {
 // lists them. The wiki records each reaction a Live2D outfit has as a video of its own (MP4
 // or WebM), named for the outfit's picture: 'Milly_Skin2_Hand_Animation.webm' is
 // Milly_Skin2.png answering a touch on the hand. 'Boring' is what it does when left alone a
-// while; 'Sea' and 'Sky' are scenes an outfit has. A picture with no Idle video takes the wiki's
-// animated wallpaper ('<picture>_Animated_Wallpaper.gif') for one: a recording of the game's
-// whole screen, its name, tendency and logos over the picture (left out on 24 November 2026 and
-// back on the 29th, both the owner's call).
+// while; 'Sea' and 'Sky' are scenes an outfit has. The wiki's animated wallpapers
+// ('<picture>_Animated_Wallpaper.gif') are not taken: they record the game's whole screen, its
+// name, tendency and logos over the picture (24 November 2026, the owner's call).
 const MOTION_PARTS = [
   ['Idle', 'Idle'], ['Greet', 'Greeting'], ['Head', 'Head'], ['Body', 'Body'], ['Body1', 'Body'],
   ['Body2', 'Body 2'], ['Hand', 'Hand'], ['Leg', 'Leg'], ['Boring', 'Waiting'], ['Level', 'Level up'],
@@ -261,16 +260,15 @@ const BOX = new Map([
 
 // Each animated picture's parts, by its file's stem ('Milly_Skin2'): the wiki's recordings,
 // 2600 to 3600 wide and up to 33 MB each, played from the wiki and never downloaded. On 24
-// November 2026: 42 pictures (3 phase-up, 39 attires), and the wallpapers of 63 phase-up arts (29 November);
-// the Chinese wiki keeps none. Throws when the wiki cannot be read.
+// November 2026: 42 pictures (3 phase-up, 39 attires); the Chinese wiki keeps none. Throws when
+// the wiki cannot be read.
 async function fetchMotions() {
   const byStem = new Map();
   const add = (stem, rank, url) => {
     const parts = byStem.get(stem) ?? [];
     if (!parts.some(p => p.rank === rank)) byStem.set(stem, [...parts, { rank, part: MOTION_PARTS[rank][1], url }]);
   };
-  const wallpapers = [];
-  for (const mime of ['video/webm', 'video/mp4', 'image/gif']) {
+  for (const mime of ['video/webm', 'video/mp4']) {
     let next = {};
     do {
       const json = await wiki({ action: 'query', list: 'allimages', aimime: mime, ailimit: '500', aiprop: 'url', ...next });
@@ -278,17 +276,13 @@ async function fetchMotions() {
         const video = /^(.+_Skin\d+)_([A-Za-z0-9]+)_Animation\.(webm|mp4)$/.exec(file.name);
         const rank = video ? MOTION_PARTS.findIndex(([key]) => key === video[2]) : -1;
         if (rank >= 0) add(video[1], rank, file.url);
-        const gif = /^(.+_Skin\d+)_Animated_Wallpaper\.gif$/.exec(file.name);
-        if (gif) wallpapers.push([gif[1], file.url]);
       }
       next = json.continue;
     } while (next);
   }
-  // After every video, so that an Idle video is taken over the wallpaper.
-  for (const [stem, url] of wallpapers) add(stem, 0, url);
   for (const [stem, parts] of byStem) {
     const frame = { ...(GROUND.has(stem) && { ground: GROUND.get(stem) }), ...(BOX.has(stem) && { box: BOX.get(stem) }), ...(CUT_TO_STILL.has(stem) && { cut: true }) };
-    byStem.set(stem, parts.sort((a, b) => a.rank - b.rank).map(({ part, url }) => ({ part, url, ...(!url.includes('.gif') && frame) })));
+    byStem.set(stem, parts.sort((a, b) => a.rank - b.rank).map(({ part, url }) => ({ part, url, ...frame })));
   }
   return byStem;
 }
@@ -308,8 +302,9 @@ async function addMotions(details, sinners) {
     for (const d of details) {
       const prev = JSON.parse(await readFile(path.join(detailDir, `${d.id}.json`), 'utf8').catch(() => '{}'));
       for (const art of d.arts) {
-        const parts = prev.arts?.find(a => a.kind === art.kind && a.label === art.label)?.motions;
-        if (parts) art.motions = parts;
+        // A build before 24 November 2026 had the wallpapers as well.
+        const parts = prev.arts?.find(a => a.kind === art.kind && a.label === art.label)?.motions?.filter(p => !p.url.includes('.gif'));
+        if (parts?.length) art.motions = parts;
       }
     }
     return;
