@@ -7,7 +7,7 @@ type Link = [name: string, href: string];
 interface Credit { what: string; from: Link[]; }
 interface GameCredits { owners: string; credits: Credit[]; }
 
-export type FooterGame = 'arknights' | 'endfield' | 'ptn' | 'holodori' | 'fgo';
+export type FooterGame = 'arknights' | 'endfield' | 'ptn' | 'holodori' | 'holojong' | 'fgo';
 
 const CREDITS: Record<FooterGame, GameCredits> = {
   arknights: {
@@ -54,10 +54,20 @@ const CREDITS: Record<FooterGame, GameCredits> = {
       },
       { what: 'Talent the game lacks', from: [['hololive Fan Wiki', 'https://hololive.wiki']] },
       { what: 'Chorus clips (played from the official music videos) and channel avatars', from: [['YouTube', 'https://www.youtube.com']] },
+    ],
+  },
+  holojong: {
+    owners: 'COVER Corp. and Aiming',
+    credits: [
       {
-        what: 'Holojang guide: facts, and the rules after',
+        what: 'Guide: facts, and the rules after',
         from: [['Holojang official site', 'https://www.holo-jong.com/'], ['COVER', 'https://hololivepro.com/news/20261009-01-309/'], ['Mahjong Soul', 'https://mahjongsoul.yo-star.com/']],
       },
+      {
+        what: 'Characters, gifts and unlocks',
+        from: [['Holojang official site', 'https://www.holo-jong.com/'], ['Gamerch', 'https://gamerch.com/holo-jong/']],
+      },
+      { what: 'Channel avatars', from: [['YouTube', 'https://www.youtube.com']] },
     ],
   },
   fgo: {

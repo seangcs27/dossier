@@ -46,6 +46,7 @@ async function gameRoutes() {
     ],
     Endfield: [['#/endfield', 'endfield'], ...withId('#/endfield/op/', 'endfield-detail', endfield)],
     'Path to Nowhere': [['#/ptn', 'ptn'], ...withId('#/ptn/sinner/', 'ptn-detail', sinners)],
+    Hololive: [['#/hololive', 'hololive'], ['#/holojong', 'holojong']],
     'hololive Dreams': [
       ['#/holodori', 'holodori-home'],
       ['#/holodori/holomems', 'holodori'],

@@ -32,7 +32,8 @@ let shownGame: Game | undefined;
 function gameOf(page: Route['view']): Game {
   if (page === 'endfield' || page === 'endfield-detail') return 'endfield';
   if (page === 'ptn-detail') return 'ptn';
-  if (page.startsWith('holodori')) return 'holodori';
+  // The sidebar's Hololive tile is hololive Dreams' and Holojang's both.
+  if (page.startsWith('holodori') || page === 'hololive' || page === 'holojong') return 'holodori';
   if (page === 'ptn' || page === 'fgo') return page;
   return 'arknights';
 }
@@ -74,8 +75,13 @@ export function showShell(page: Route['view']): void {
   const gachasLink = document.getElementById('nav-gachas')!;
   const calendarLink = document.getElementById('nav-calendar')!;
   const homeLink = document.getElementById('nav-home')!;
+  const guideLink = document.getElementById('nav-guide')!;
 
   const game = gameOf(page);
+  // Under Hololive: its own page, which has no sections, then Holojang's pages and Dreams'.
+  const hub = page === 'hololive';
+  const jong = page === 'holojong' || page === 'holodori-mahjong';
+  const dreams = game === 'holodori' && !hub && !jong;
   // The rosters forget their search and picks on a change of game (game-change.ts).
   if (shownGame && game !== shownGame) gameChanged();
   shownGame = game;
@@ -89,8 +95,8 @@ export function showShell(page: Route['view']): void {
   // The first section link is the roster of the game being shown, under that game's word
   // for its cast, and stays lit on a dossier, which is one of them. The schedule is
   // Arknights'; the other games have none to link to.
-  operatorsLink.href = GAMES[game].roster;
-  operatorsLabel.textContent = GAMES[game].cast;
+  operatorsLink.href = jong ? '#/holojong' : GAMES[game].roster;
+  operatorsLabel.textContent = jong ? 'Characters' : GAMES[game].cast;
   // A page in another language words the filter panel's Clear its own way (card.ts); the
   // Arknights and Endfield grids, which never word it, find it in English again.
   document.getElementById('clear-filters')!.textContent = 'Clear';
@@ -100,30 +106,32 @@ export function showShell(page: Route['view']): void {
   // schedule; Cards stays lit on a card's own page. Its front page is none of them.
   const own = ({
     events: eventsLink, 'holodori-songs': songsLink, 'holodori-cards': cardsLink, 'holodori-card': cardsLink,
-    'holodori-gachas': gachasLink, 'holodori-calendar': calendarLink,
+    'holodori-gachas': gachasLink, 'holodori-calendar': calendarLink, 'holodori-mahjong': guideLink,
   } as
     Record<string, HTMLElement | undefined>)[page];
-  // The Holojang guide hangs off the front page, so the front page's logo is lit for it.
-  const front = page === 'holodori-home' || page === 'holodori-mahjong';
-  setCurrent(operatorsLink, !own && !front);
+  const front = page === 'holodori-home';
+  setCurrent(operatorsLink, !own && !front && !hub);
   setCurrent(eventsLink, own === eventsLink);
   setCurrent(songsLink, own === songsLink);
   setCurrent(cardsLink, own === cardsLink);
   setCurrent(gachasLink, own === gachasLink);
   setCurrent(calendarLink, own === calendarLink);
   setCurrent(homeLink, front);
+  setCurrent(guideLink, own === guideLink);
+  document.querySelector<HTMLElement>('.sections')!.hidden = hub;
   eventsLink.hidden = game !== 'arknights';
-  songsLink.hidden = game !== 'holodori';
-  cardsLink.hidden = game !== 'holodori';
-  gachasLink.hidden = game !== 'holodori';
-  calendarLink.hidden = game !== 'holodori';
-  homeLink.hidden = game !== 'holodori';
+  songsLink.hidden = !dreams;
+  cardsLink.hidden = !dreams;
+  gachasLink.hidden = !dreams;
+  calendarLink.hidden = !dreams;
+  homeLink.hidden = !dreams;
+  guideLink.hidden = !jong;
   // Arknights and Fate/Grand Order are drawn dark and look the same in both themes, so the
   // switch would do nothing there.
   document.getElementById('theme-toggle')!.hidden = game === 'arknights' || game === 'fgo';
-  markSection(front ? homeLink : own ?? operatorsLink);
+  markSection(hub ? undefined : front ? homeLink : own ?? operatorsLink);
   // The footer's sources are the game's.
-  const foot = footerHtml(game);
+  const foot = footerHtml(jong ? 'holojong' : game);
   document.getElementById('foot-credits')!.innerHTML = foot.credits;
   document.getElementById('foot-note')!.textContent = foot.note;
 }

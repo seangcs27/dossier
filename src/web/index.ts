@@ -15,6 +15,7 @@ import { mountHolodoriHome } from './views/holodori-home';
 import { mountHolodoriHolomem } from './views/holodori-holomem';
 import { mountHolodoriMahjong } from './views/holodori-mahjong';
 import { mountHolodoriSongs } from './views/holodori-songs';
+import { mountHololive, mountHolojong } from './views/hololive';
 import { mountPtn } from './views/ptn';
 import { mountPtnDetail } from './views/ptn-detail';
 import { initShell, showShell } from './shell';
@@ -38,6 +39,10 @@ function dispatch(): void {
     mountPtnDetail(view, route.id);
   } else if (route.view === 'ptn') {
     mountPtn(view);
+  } else if (route.view === 'hololive') {
+    mountHololive(view);
+  } else if (route.view === 'holojong') {
+    mountHolojong(view);
   } else if (route.view === 'holodori-home') {
     mountHolodoriHome(view);
   } else if (route.view === 'holodori-gachas') {

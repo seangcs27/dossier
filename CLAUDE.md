@@ -253,7 +253,8 @@ src/
                       #/ptn/sinner/<id> , #/holodori , #/holodori/holomems ,
                       #/holodori/gachas , #/holodori/songs , #/holodori/calendar ,
                       #/holodori/cards , #/holodori/card/<id> ,
-                      #/holodori/holomem/<id> , #/fgo)
+                      #/holodori/holomem/<id> , #/hololive , #/holojong , #/fgo)
+    holojong-members.ts  ← Holojang's 37 characters, their favourite gifts and unlocks, recorded by hand
     card.ts         ← the card and the roster page the games after Endfield share: RosterCard,
                       mountRoster, and its search box and filter panel for a game that asks
     roster-state.ts ← newRosterState, apart from card.ts so a page can hold a roster's state
@@ -1846,8 +1847,20 @@ Reddit) has the separate reactions: the English wiki's recordings are the only o
 Not on the dossier, though the English wiki has them: the interrogation records' own pages. The
 ranges, costs and voice lines are the Chinese wiki's (above).
 
-**hololive Dreams** (`#/holodori`, 54 holomems, the game's own word for its cast). Its
-tile opens a **front page** (`views/holodori-home.ts`, 18 October 2026, the owner's "home
+**Hololive** (1 December 2026, the owner's ask: a Holojang section, with it and hololive
+Dreams under one "Hololive"). The sidebar tile that read Holodori reads Hololive and opens
+`#/hololive`, a page with a way into each game and no section links; the tile stays lit on
+both games' pages. **Holojang's section** is its characters (`#/holojong`: each as a mahjong
+tile with its favourite gift, then the eight gift sets with who likes each, and what a
+character unlocks) and the guide, as the section links Characters and Guide, with a footer of
+its own. Both pages are `render/hololive-html.ts` and `views/hololive.ts`, in hololive
+Dreams' world. The data is `holojong-members.ts`, **recorded by hand** from the official site
+and the Gamerch wiki; the faces are the YouTube avatars the Dreams pages use. The game's
+profile blurbs, art and voices are not carried. The game id in the code stays `holodori`,
+and no address moved: the guide is still `#/holodori/mahjong`.
+
+**hololive Dreams** (`#/holodori`, 54 holomems, the game's own word for its cast). The
+Hololive page leads to its **front page** (`views/holodori-home.ts`, 18 October 2026, the owner's "home
 page"): a tile into each of Holomems, Songs, Cards and Gachas with its count and a few of
 its pictures, and one into the calendar with the next four faces and who is next (17 November
 2026; three to a row under 1320px, the calendar's two wide), the gachas running now, the next six birthdays as the game's round icons,
@@ -2340,7 +2353,7 @@ site it animates whatever `prefers-reduced-motion` says. Its handlers are assign
 own page element, since `card.ts`'s finder takes `document`'s.
 
 **The Holojang guide** (`#/holodori/mahjong`, `render/holojong-html.ts`, `views/holodori-mahjong.ts`;
-19 November 2026, linked from the front page) is a beginner's guide to hololive Mahjong -Holojang-
+19 November 2026; part of the Holojang section since 1 December) is a beginner's guide to hololive Mahjong -Holojang-
 (ホロライブ麻雀 -ホロじゃん-, COVER and Aiming), in English and Chinese, in this world. **"Holojang" is
 the owner's name for it** (28 November 2026): the game has no English title, its own pages are
 Japanese only, and its domain spells it `holo-jong`; the file and route names keep `holojong` and
