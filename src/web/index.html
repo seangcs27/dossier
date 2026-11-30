@@ -20,7 +20,8 @@
        from the same edge by the menu button at the start of the topbar, since a rail there
        would take a column of cards. Each tile carries the game's emblem: Rhodes Island's for
        Arknights, Endfield Industries' for Endfield, the X of its logo for Path to Nowhere,
-       hololive's triangle for hololive Dreams, Chaldea's for Fate/Grand Order. -->
+       hololive's triangle for Hololive (hololive Dreams and Holojang), Chaldea's for
+       Fate/Grand Order. -->
   <nav class="sidebar" id="sidebar" aria-label="Games">
     <div class="side-head">
       <span class="side-title">Games</span>
@@ -40,9 +41,9 @@
       <span class="side-mark" aria-hidden="true"><span class="side-logo" style="--logo:url('icons/games/ptn.webp')"></span></span>
       <span class="side-name">PtN</span>
     </a>
-    <a class="side-game" id="nav-holodori" href="#/holodori">
+    <a class="side-game" id="nav-holodori" href="#/hololive">
       <span class="side-mark" aria-hidden="true"><span class="side-logo" style="--logo:url('icons/games/holodori.webp')"></span></span>
-      <span class="side-name">Holodori</span>
+      <span class="side-name">Hololive</span>
     </a>
     <a class="side-game" id="nav-fgo" href="#/fgo">
       <span class="side-mark" aria-hidden="true"><span class="side-logo" style="--logo:url('icons/games/fgo.webp')"></span></span>
@@ -165,6 +166,13 @@
             <path d="M8 1.5l1.9 4.1 4.5.5-3.3 3 .9 4.4L8 11.3l-4 2.2.9-4.4-3.3-3 4.5-.5z"></path>
           </svg>
           Gacha Banner
+        </a>
+        <!-- Holojang's guide, beside its characters; hidden everywhere else. -->
+        <a class="section-link" id="nav-guide" href="#/holodori/mahjong" hidden>
+          <svg viewBox="0 0 16 16" aria-hidden="true">
+            <path d="M8 4C6.5 2.8 4.5 2.5 2.5 3v10c2-.5 4-.2 5.5 1 1.5-1.2 3.5-1.5 5.5-1V3c-2-.5-4-.2-5.5 1v10"></path>
+          </svg>
+          Guide
         </a>
       </nav>
     </header>

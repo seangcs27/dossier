@@ -1,0 +1,18 @@
+---
+import Shell from '../../layouts/Shell.astro';
+import { holojongHtml } from '@web/render/hololive-html';
+---
+<Shell
+  view="holojong"
+  title="Holojang — Hololive — Dossier"
+  description="The characters of hololive Mahjong -Holojang-, their favourite gifts and what each one unlocks."
+>
+  <Fragment set:html={holojongHtml()} />
+</Shell>
+
+<script>
+  import { hideSearch } from '@web/shell';
+  import { onPage } from '../../lib/page';
+
+  onPage('holojong', () => hideSearch());
+</script>

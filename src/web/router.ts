@@ -11,6 +11,8 @@ export type Route =
   | { view: 'holodori-cards' }
   | { view: 'holodori-calendar' }
   | { view: 'holodori-mahjong' }
+  | { view: 'hololive' }
+  | { view: 'holojong' }
   | { view: 'holodori-holomem'; id: string }
   | { view: 'holodori-card'; id: string }
   | { view: RosterGame };
@@ -35,6 +37,9 @@ export function parseHash(hash: string): Route {
   if (ef) return { view: 'endfield-detail', id: decodeURIComponent(ef[1]) };
   const sinner = /^#\/ptn\/sinner\/([^/]+)$/.exec(hash);
   if (sinner) return { view: 'ptn-detail', id: decodeURIComponent(sinner[1]) };
+  // The Hololive page leads to hololive's two games, and Holojang's characters are its own.
+  if (hash === '#/hololive') return { view: 'hololive' };
+  if (hash === '#/holojong') return { view: 'holojong' };
   // hololive Dreams opens on its front page; its roster, the sticker sheet, is a page under it.
   if (hash === '#/holodori') return { view: 'holodori-home' };
   if (hash === '#/holodori/holomems') return { view: 'holodori' };
@@ -42,7 +47,8 @@ export function parseHash(hash: string): Route {
   if (hash === '#/holodori/songs') return { view: 'holodori-songs' };
   if (hash === '#/holodori/cards') return { view: 'holodori-cards' };
   if (hash === '#/holodori/calendar') return { view: 'holodori-calendar' };
-  // The guide to hololive's mahjong game, Holojang, in hololive Dreams' world.
+  // The guide to hololive's mahjong game, Holojang, in hololive Dreams' world. Part of the
+  // Holojang section, at the address it had before there was one.
   if (hash === '#/holodori/mahjong') return { view: 'holodori-mahjong' };
   const holomem = /^#\/holodori\/holomem\/([^/]+)$/.exec(hash);
   if (holomem) return { view: 'holodori-holomem', id: decodeURIComponent(holomem[1]) };

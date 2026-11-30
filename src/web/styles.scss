@@ -515,6 +515,9 @@ body {
   // floated left on the Events page with no search box (18 November 2026). With the switch
   // showing it takes the auto margin and the links follow it.
   margin-left: auto;
+
+  // The Hololive page has no sections of its own.
+  &[hidden] { display: none; }
 }
 
 .theme-toggle:not([hidden]) + .sections { margin-left: 0; }
@@ -750,7 +753,7 @@ body {
 // hololive Dreams' four section links and the theme switch are wider than row 1 has under
 // about 780px: the links take row 2, as on a phone, and the search box (on its rosters) row 3.
 @container topbar (max-width: 780px) {
-  body[data-view^='holodori'] {
+  body:is([data-view^='holodori'], [data-view='holojong']) {
     .theme-toggle { grid-area: 1 / 3 / 2 / -1; justify-self: end; }
     .sections { grid-area: 2 / 1 / 3 / -1; }
     .section-link { flex: 1; justify-content: center; }
@@ -4308,7 +4311,8 @@ a.pool-op:hover { text-decoration: underline; }
 
   // hololive Dreams' four section links have no room in row 1 beside the wordmark: they take
   // row 2 at the bar's full width, sharing it, and the search box (on its rosters) row 3.
-  body[data-view^='holodori'] {
+  // Holojang's two do the same, so the bar does not change shape between its pages.
+  body:is([data-view^='holodori'], [data-view='holojong']) {
     .theme-toggle { grid-area: 1 / 4 / 2 / -1; justify-self: end; }
     .sections { grid-area: 2 / 1 / 3 / -1; margin-left: 0; }
     .section-link { flex: 1; justify-content: center; }

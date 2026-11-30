@@ -53,6 +53,8 @@ const PAGES = [
   { name: 'ptn-wall', hash: '#/ptn' },
   { name: 'ptn-sinner', hash: '#/ptn/sinner/adela' },
   { name: 'ptn-sinner-cn-only', hash: '#/ptn/sinner/arancia' },
+  { name: 'hl-home', hash: '#/hololive' },
+  { name: 'hj-characters', hash: '#/holojong' },
   { name: 'hd-home', hash: '#/holodori' },
   { name: 'hd-sheet', hash: '#/holodori/holomems' },
   { name: 'hd-songs', hash: '#/holodori/songs' },
