@@ -679,13 +679,14 @@ function outfitsPanel(s: PtnSinner, d: PtnSinnerDetail): string {
           [t('price'), art.price ? String(art.price) : ''],
         ])}
         ${lines.filter(Boolean).map(line => `<p class="rich file-text">${rich(line as string)}</p>`).join('')}
-        ${art.youtube || art.video ? `<p class="outfit-links">${art.youtube ? `<button class="outfit-play" data-youtube="${escHtml(art.youtube)}" aria-expanded="false"><span class="play-mark" aria-hidden="true"></span>${t('outfitYoutube')}</button>` : ''}${art.video ? `<a class="file-link" href="https://www.bilibili.com/video/${encodeURIComponent(art.video)}" target="_blank" rel="noopener">${t('outfitVideo')} ↗</a>` : ''}</p>` : ''}
+        ${art.youtube || art.wallpaper || art.video ? `<p class="outfit-links">${art.youtube ? `<button class="outfit-play" data-youtube="${escHtml(art.youtube)}" aria-expanded="false"><span class="play-mark" aria-hidden="true"></span>${t('outfitYoutube')}</button>` : ''}${art.wallpaper ? `<button class="outfit-play" data-youtube="${escHtml(art.wallpaper)}" data-loop aria-expanded="false"><span class="play-mark" aria-hidden="true"></span>${t('outfitWallpaper')}</button>` : ''}${art.video ? `<a class="file-link" href="https://www.bilibili.com/video/${encodeURIComponent(art.video)}" target="_blank" rel="noopener">${t('outfitVideo')} ↗</a>` : ''}</p>` : ''}
       </section>
     `;
   }).join('');
 }
 
-// An attire's showcase video, from the game's YouTube channel, under its button: YouTube is
+// An attire's showcase video or its wallpaper, which repeats (YouTube loops a video only as a
+// playlist of itself), from the game's YouTube channel, under its button: YouTube is
 // asked for nothing until the button is pressed, and a second press takes the player away.
 // One plays at a time, so opening another closes the one open.
 function toggleShowcase(button: HTMLElement): void {
@@ -695,7 +696,9 @@ function toggleShowcase(button: HTMLElement): void {
   panel.querySelectorAll('.outfit-play').forEach(other => other.setAttribute('aria-expanded', 'false'));
   if (open) return;
   const name = button.closest('.outfit')?.querySelector('.entry-name')?.textContent ?? '';
-  const src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(button.dataset.youtube!)}?autoplay=1&playsinline=1&rel=0`;
+  const id = encodeURIComponent(button.dataset.youtube!);
+  const loop = button.hasAttribute('data-loop') ? `&loop=1&playlist=${id}` : '';
+  const src = `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&playsinline=1&rel=0${loop}`;
   button.setAttribute('aria-expanded', 'true');
   button.closest('.outfit-links')!.insertAdjacentHTML('afterend', `
     <div class="outfit-player">

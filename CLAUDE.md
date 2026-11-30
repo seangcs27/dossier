@@ -1831,7 +1831,11 @@ the source. On the tab a "Play showcase" button (a cell of the wall's REC strip,
 triangle) puts a 16:9 `youtube-nocookie.com` player under it, autoplaying, and a second press takes
 it away; one plays at a time. **YouTube is asked for nothing before the press**: the button has
 no poster from YouTube's image host, the outfit's own picture being beside its name. Any press
-that draws the page again (a tab, a picture) takes the player with it. The Bilibili video (the
+that draws the page again (a tab, a picture) takes the player with it. **Three attires have a "Play
+wallpaper" button as well** (1 December 2026, the owner's ask): the channel's dynamic wallpaper, the
+picture moving with nothing over it, in the same player and on repeat (`ATTIRE_WALLPAPERS` in the
+same file, the art's `wallpaper`; Ninety-nine's Chaotic Restraint, Serpent's Awake from Slumber and
+Stargazer's Moonlit Enchantment, none of which the wiki animates). The Bilibili video (the
 payload's `video`, 211 of 226) stays a link beside it: Bilibili's embedded player was tried on
 the wall on 24 and 25 November and dropped, since in a frame it played Bilibili's own error clip
 ("视频链接失效", its API answering 412, likely the frame's blocked cookies), a viewer not signed in
