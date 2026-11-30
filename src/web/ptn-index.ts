@@ -162,6 +162,8 @@ export interface PtnArt {
   // An attire's showcase video on the game's YouTube channel, recorded by hand
   // (scripts/lib/ptn-attire-videos.mjs).
   youtube?: string;
+  // The channel's dynamic wallpaper of it: the picture moving, from the same record.
+  wallpaper?: string;
 }
 
 export interface PtnSinnerDetail {

@@ -44,7 +44,7 @@ import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
 import { bakeImages } from './lib/bake-images.mjs';
 import { wikiApi } from './lib/fetch.mjs';
-import { ATTIRE_VIDEOS } from './lib/ptn-attire-videos.mjs';
+import { ATTIRE_VIDEOS, ATTIRE_WALLPAPERS } from './lib/ptn-attire-videos.mjs';
 import { fetchBiliAttires, fetchBiliBrands, fetchBiliFiles, fetchBiliImages, fetchBiliPages, fetchBiliSinners, fetchBiliTerms } from './lib/ptn-bili.mjs';
 import { parseBiliAttire, parseBiliBrand, parseBiliDetail, parseBiliVoices, termsIn } from './lib/ptn-bili-page.mjs';
 import { toEnglish } from './lib/ptn-cn-english.mjs';
@@ -326,15 +326,16 @@ async function addMotions(details, sinners) {
   console.log(`ptn motions: ${shown} pictures animated, of ${byStem.size} the wiki has`);
 }
 
-// Puts each attire's showcase video on it, from the record kept by hand, and returns the
-// record's lines that name no attire the roster has (a slip, or a label a wiki renamed).
-function addAttireVideos(details) {
-  const left = new Map(ATTIRE_VIDEOS.map(([sinner, label, id]) => [`${sinner}|${label}`, id]));
+// Puts each attire's video of one kind on it (`youtube`, the showcase, or `wallpaper`), from the
+// record kept by hand, and returns the record's lines that name no attire the roster has (a
+// slip, or a label a wiki renamed).
+function addAttireVideos(details, record, field) {
+  const left = new Map(record.map(([sinner, label, id]) => [`${sinner}|${label}`, id]));
   for (const d of details) {
     for (const art of d.arts.filter(a => a.kind === 'attire')) {
       const key = `${d.id}|${art.label}`;
       if (!left.has(key)) continue;
-      art.youtube = left.get(key);
+      art[field] = left.get(key);
       left.delete(key);
     }
   }
@@ -789,7 +790,7 @@ await mkdir(detailDir, { recursive: true });
 try {
   const { sinners, details, unfinished, strays } = await buildRoster();
   await addMotions(details, sinners);
-  const videoStrays = addAttireVideos(details);
+  const videoStrays = [...addAttireVideos(details, ATTIRE_VIDEOS, 'youtube'), ...addAttireVideos(details, ATTIRE_WALLPAPERS, 'wallpaper')];
   // Two Sinners with one id would write one payload file twice at once, which comes out as
   // neither. Thrown before anything is written, so the last build's files are kept.
   const ids = sinners.map(s => s.id);

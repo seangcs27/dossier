@@ -212,3 +212,11 @@ export const ATTIRE_VIDEOS = [
 //   roulecca: Seaside Dessert Stand · serpent: Source of Happiness · serpent: Awake from Slumber
 //   shalom: 微明止息 · siglinde: 余晖候令 · sumire: Flower of Fantasy · summer: Desert Delusions
 //   thani: 心语时光 · victoria: Good Morning, Medison · wendy: Chainsaw Nightmare
+
+// The same channel's dynamic wallpapers: the attire's picture moving, 12 to 24 s, with nothing
+// over it. Its "Wallpaper" playlist had these three on 29 November 2026, each checked as above.
+export const ATTIRE_WALLPAPERS = [
+  ['ninety-nine', 'Chaotic Restraint', 'OxeP9Ie396Y'],
+  ['serpent', 'Awake from Slumber', 'j2jW6snLZZU'],
+  ['stargazer', 'Moonlit Enchantment', 'uVN3FJNL_Ic'],
+];
