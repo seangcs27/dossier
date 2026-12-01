@@ -1854,9 +1854,19 @@ both games' pages. **Holojang's section** is its characters (`#/holojong`: each 
 tile with its favourite gift, then the eight gift sets with who likes each, and what a
 character unlocks) and the guide, as the section links Characters and Guide, with a footer of
 its own. Both pages are `render/hololive-html.ts` and `views/hololive.ts`, in hololive
-Dreams' world. The data is `holojong-members.ts`, **recorded by hand** from the official site
-and the Gamerch wiki; the faces are the YouTube avatars the Dreams pages use. The game's
-profile blurbs, art and voices are not carried. The game id in the code stays `holodori`,
+Dreams' world; **the Holojang section restates that world's colours as the official site's**
+(2 December 2026, the owner's "violet look"; `$jong-world` at the foot of `_holodori.scss`: a
+pastel sky or navy, violet fills, white titles outlined violet), on its characters and its
+guide, not on the Hololive page. The data is `holojong-members.ts`, **recorded by hand** from the official site
+and the Gamerch wiki. **The faces are the game's own tiles** (2 December 2026, the owner's
+"use game tiles" after they asked why the first pass, YouTube avatars, did not look like the
+game): the chibi face the official site prints on each character's mahjong tile
+(`/wp-content/themes/officialsite/dist/webp/home/hai-2x/chara/<its key>.webp`, 754x1016 on
+transparency), 37 files, 1.1 MB, baked as they are served into `icons/holojong/tiles/<hololive
+Dreams roster id>.webp` (tracked; the owner approved the download). A new character is one
+line in `holojong-members.ts` and its tile fetched the same way. The game's profile blurbs,
+bust art and voices are not carried (the official site has a bust per character too,
+`character-detail/<key>/normal.webp`, 3.1 MB, not taken). The game id in the code stays `holodori`,
 and no address moved: the guide is still `#/holodori/mahjong`.
 
 **hololive Dreams** (`#/holodori`, 54 holomems, the game's own word for its cast). The

@@ -131,7 +131,7 @@ export function showShell(page: Route['view']): void {
   document.getElementById('theme-toggle')!.hidden = game === 'arknights' || game === 'fgo';
   markSection(hub ? undefined : front ? homeLink : own ?? operatorsLink);
   // The footer's sources are the game's.
-  const foot = footerHtml(jong ? 'holojong' : game);
+  const foot = footerHtml(hub ? 'hololive' : jong ? 'holojong' : game);
   document.getElementById('foot-credits')!.innerHTML = foot.credits;
   document.getElementById('foot-note')!.textContent = foot.note;
 }
