@@ -8,12 +8,12 @@ import { AFFECTION, GIFTS, GROUPS, UNLOCKS, type Gift, type Member } from '../ho
 
 const members = GROUPS.flatMap(([, list]) => list);
 
-// A talent's YouTube avatar, and a Holojang character's tile: the face the game prints on its
-// mahjong tile, on transparency (icons/holojong/tiles/, from the official site).
+// A talent's YouTube avatar, and a Holojang character's art: the bust the official site shows
+// for her, on transparency (icons/holojong/art/).
 const avatar = (id: string, alt = ''): string =>
   `<img src="icons/holodori/avatars/${id}.webp" alt="${escHtml(alt)}" width="128" height="128" loading="lazy" decoding="async" onerror="this.remove()">`;
-const tile = (id: string, alt = ''): string =>
-  `<img src="icons/holojong/tiles/${id}.webp" alt="${escHtml(alt)}" width="377" height="508" loading="lazy" decoding="async" onerror="this.remove()">`;
+const portrait = (id: string, alt = ''): string =>
+  `<img src="icons/holojong/art/${id}.webp" alt="${escHtml(alt)}" width="480" height="644" loading="lazy" decoding="async" onerror="this.remove()">`;
 
 function gameHtml(href: string, kind: string, name: string, sub: string, faces: string[]): string {
   return `
@@ -34,7 +34,7 @@ export function hololiveHtml(): string {
       </header>
       <nav class="hl-games" aria-label="Hololive games">
         ${gameHtml('#/holodori', 'dreams', 'hololive Dreams', 'Rhythm game · talent, songs, cards and gachas', members.slice(0, 5).map(([id]) => avatar(id)))}
-        ${gameHtml('#/holojong', 'jong', 'Holojang', `Mahjong · ${members.length} characters and a beginner's guide`, members.slice(6, 11).map(([id]) => tile(id)))}
+        ${gameHtml('#/holojong', 'jong', 'Holojang', `Mahjong · ${members.length} characters and a beginner's guide`, members.slice(6, 11).map(([id]) => portrait(id)))}
       </nav>
     </div>
   `;
@@ -43,7 +43,7 @@ export function hololiveHtml(): string {
 function memberHtml([id, name, nameJa, gift]: Member): string {
   return `
     <li class="jong-member">
-      <span class="jong-tile">${tile(id)}</span>
+      <span class="jong-tile">${portrait(id)}</span>
       <b>${escHtml(name)}</b>
       <span class="jong-ja" lang="ja">${escHtml(nameJa)}</span>
       <span class="jong-fav">${escHtml(GIFTS[gift][0][1])}</span>
@@ -58,7 +58,7 @@ function giftHtml(gift: Gift): string {
         <li><b>${escHtml(en)}</b> <span lang="ja">${escHtml(ja)}</span> <small>+${AFFECTION[i].toLocaleString('en-US')}</small></li>`).join('')}
       </ul>
       <ul class="jong-fans">${members.filter(m => m[3] === gift).map(([id, name]) => `
-        <li data-tip="${escHtml(name)}">${tile(id, name)}</li>`).join('')}
+        <li data-tip="${escHtml(name)}">${portrait(id, name)}</li>`).join('')}
       </ul>
     </li>`;
 }

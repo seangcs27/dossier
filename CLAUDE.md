@@ -1858,15 +1858,16 @@ Dreams' world; **the Holojang section restates that world's colours as the offic
 (2 December 2026, the owner's "violet look"; `$jong-world` at the foot of `_holodori.scss`: a
 pastel sky or navy, violet fills, white titles outlined violet), on its characters and its
 guide, not on the Hololive page. The data is `holojong-members.ts`, **recorded by hand** from the official site
-and the Gamerch wiki. **The faces are the game's own tiles** (2 December 2026, the owner's
-"use game tiles" after they asked why the first pass, YouTube avatars, did not look like the
-game): the chibi face the official site prints on each character's mahjong tile
-(`/wp-content/themes/officialsite/dist/webp/home/hai-2x/chara/<its key>.webp`, 754x1016 on
-transparency), 37 files, 1.1 MB, baked as they are served into `icons/holojong/tiles/<hololive
-Dreams roster id>.webp` (tracked; the owner approved the download). A new character is one
-line in `holojong-members.ts` and its tile fetched the same way. The game's profile blurbs,
-bust art and voices are not carried (the official site has a bust per character too,
-`character-detail/<key>/normal.webp`, 3.1 MB, not taken). The game id in the code stays `holodori`,
+and the Gamerch wiki. **The faces are the game's own character art** (2 December 2026: the
+first pass was YouTube avatars, which the owner found did not look like the game; the second
+the chibi faces the official site prints on each mahjong tile, `hai-2x/chara/`, which they
+did not want either, "more like the character art"): the bust the official site shows for
+each character (`/wp-content/themes/officialsite/dist/webp/home/character-detail/<its
+key>/normal.webp`, 750x1006 on transparency, 3.1 MB for 37), cut to 480px wide and baked into
+`icons/holojong/art/<hololive Dreams roster id>.webp` (tracked, 1.8 MB; the owner approved
+the download), in a white tile frame on a blue back. A new character is one line in
+`holojong-members.ts` and its art fetched and baked the same way. The game's profile blurbs
+and voices are not carried. The game id in the code stays `holodori`,
 and no address moved: the guide is still `#/holodori/mahjong`.
 
 **hololive Dreams** (`#/holodori`, 54 holomems, the game's own word for its cast). The

@@ -4739,6 +4739,8 @@ $tile-back-deep: #d77a12;
 // blue back, which no theme changes, and the site's violet for what a character likes.
 $jong-back: #38c3f2;
 $jong-violet: #5d41e8;
+// What a character's art stands on: it is on transparency, and her own colours are the art's.
+$jong-art: linear-gradient(160deg, #fff, #ece5ff);
 
 #{$world} {
   .hl-page .hd-head,
@@ -4788,13 +4790,14 @@ $jong-violet: #5d41e8;
     }
   }
 
-  // A tile: the face on white, as the game prints it, on its blue back.
+  // A character's art in a tile's frame: white edge, blue back.
   .hl-game.jong .hl-faces img {
     flex-basis: 48px;
-    aspect-ratio: 377 / 508;
+    aspect-ratio: 480 / 644;
     border-radius: 8px;
-    background: #fff;
-    object-fit: contain;
+    background: $jong-art;
+    object-fit: cover;
+    object-position: top;
     box-shadow: 0 4px 0 $jong-back, 0 6px 8px $lift;
   }
 
@@ -4843,7 +4846,7 @@ $jong-violet: #5d41e8;
   .jong-tile {
     display: block;
     width: 100%;
-    aspect-ratio: 377 / 508;
+    aspect-ratio: 480 / 644;
     margin-bottom: var(--sp-6);
     padding: 3px;
     border-radius: 12px;
@@ -4854,7 +4857,10 @@ $jong-violet: #5d41e8;
       display: block;
       width: 100%;
       height: 100%;
-      object-fit: contain;
+      border-radius: 9px;
+      background: $jong-art;
+      object-fit: cover;
+      object-position: top;
     }
   }
 
@@ -4916,8 +4922,8 @@ $jong-violet: #5d41e8;
     gap: var(--sp-8) var(--sp-6);
 
     li {
-      width: 34px;
-      aspect-ratio: 377 / 508;
+      width: 38px;
+      aspect-ratio: 480 / 644;
       padding: 2px;
       border-radius: 6px;
       background: #fff;
@@ -4928,7 +4934,10 @@ $jong-violet: #5d41e8;
       display: block;
       width: 100%;
       height: 100%;
-      object-fit: contain;
+      border-radius: 4px;
+      background: $jong-art;
+      object-fit: cover;
+      object-position: top;
     }
   }
 
