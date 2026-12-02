@@ -1,0 +1,45 @@
+name: PR check
+
+# The deploy's build and checks, without the backup upload or the deploy, so a pull request
+# has a check for auto-merge to wait on.
+on:
+  pull_request:
+    branches: [master]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pr-check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          check-latest: true
+          cache: npm
+      - run: npm ci
+      # The deploy's last generated data, read only: a PR saves no cache of its own.
+      - uses: actions/cache/restore@v4
+        id: cache
+        with:
+          path: src/shared/generated
+          key: generated-${{ github.run_id }}
+          restore-keys: generated-
+      - if: steps.cache.outputs.cache-matched-key == ''
+        run: |
+          mkdir -p src/shared/generated
+          gh release download dossier-img-backup -p dossier-img.tar -O - | tar -x -C src/shared/generated || echo "No image backup to restore"
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - run: npm run build:index
+      - run: npx tsc --noEmit
+      - run: npx tsc --noEmit -p site
+      - run: npm run render-check
+      - run: npm run build -w site
+      - run: node scripts/site-check.mjs dist/astro /dossier
