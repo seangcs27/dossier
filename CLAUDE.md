@@ -1871,7 +1871,7 @@ the download), in a white tile frame on a blue back. A new character is one line
 full-length art the official site shows when a character is opened (`big.webp`, 700x1000 on
 transparency, baked to 560 wide in `icons/holojong/full/`), her favourite gifts and unlocks, her
 X, YouTube and official-page links, and previous and next. The art, the name lettering the site
-also has (`icons/holojong/name/`, baked, not shown yet) and `holojong-links.ts` come from the
+also has (`icons/holojong/name/`, on the violet plate) and `holojong-links.ts` come from the
 home page's `js-char-popup-data` JSON by `node scripts/bake-holojong-art.mjs` (by hand; `--force`
 to take every file again). **Her page also has** (2 December 2026, the owner's "focus on the
 characters' data and art"): **her in-game profile**, three or four lines in Japanese, with our
@@ -1883,7 +1883,10 @@ about 100 KB) in the browser's own `<audio>` with `preload="none"`, so no script
 and nothing is fetched until it is pressed; and **an Art section**: her full-length art, the
 bust and her two illustrations before and after her awakening (`icons/holojong/awaken/<id>-1`
 and `-2`, 640px, 3.5 MB for the 74, cut from the game by Gamerch's wiki, JPEG with a fade on the
-right edge). The same script bakes them, by hand (`--force` to take every file again). **The
+right edge), and **her mahjong tile** (`icons/holojong/tile/<id>.webp`, 360px, 572 KB for the 37,
+the official site's `hai-2x/chara/<key>.webp`: her chibi face on a white tile, the one the
+owner did not want for the roster's faces and asked for on 2 December 2026 as a picture of its
+own). The same scripts bake them, by hand (`--force` to take every file again). **The
 gifts, their values and the unlocks were checked on 2 December 2026** against Gamerch's table
 and its 37 character pages and, for the gifts, HJNote (`holojong.com`): no difference. They are
 all **fan-compiled; no official or datamined source exists** (searched in Japanese and English).
