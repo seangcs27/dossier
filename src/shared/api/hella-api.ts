@@ -72,6 +72,11 @@ export function endfieldSplashUrl(id: string): string {
   return `endfield/splash/${encodeURIComponent(id)}.webp`;
 }
 
+// The same operator's filmstrip frame, cut from that illustration's original by the same script.
+export function endfieldFrameUrl(id: string): string {
+  return `endfield/frames/${encodeURIComponent(id)}.webp`;
+}
+
 // One of Endfield's glyphs: an operator's class, element or weapon type, baked by the same
 // script. Named for the kind and the value's own name ('Great Sword' is weapon-great-sword).
 // A value the build has no glyph for is a 404, so callers hide the <img> on error.

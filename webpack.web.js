@@ -34,6 +34,7 @@ module.exports = {
         { from: 'src/shared/generated/event-banners', to: 'event-banners', noErrorOnMissing: true },
         { from: 'src/shared/generated/endfield/portraits', to: 'endfield/portraits', noErrorOnMissing: true },
         { from: 'src/shared/generated/endfield/splash', to: 'endfield/splash', noErrorOnMissing: true },
+        { from: 'src/shared/generated/endfield/frames', to: 'endfield/frames', noErrorOnMissing: true },
         { from: 'src/shared/generated/endfield/icons', to: 'endfield/icons', noErrorOnMissing: true },
         { from: 'src/shared/generated/endfield/operator-details', to: 'endfield/operator-details', noErrorOnMissing: true },
         { from: 'src/shared/generated/ptn/figures', to: 'ptn/figures', noErrorOnMissing: true },

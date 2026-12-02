@@ -121,6 +121,7 @@ scripts/
   lib/mode-order.mjs         ← where each mode-only operator sorts, recorded by hand
   lib/wiki-text.mjs          ← reads an arknights.wiki.gg operator page: templates, wiki markup to the game's
   lib/endfield-page.mjs      ← reads an endfield.wiki.gg operator page into its payload
+  lib/endfield-thumb.mjs     ← finds an operator's bust on their splash art, for the filmstrip's frame
   lib/ptn-page.mjs           ← reads a pathtonowhere.wiki.gg Sinner page into its payload
   lib/ptn-record.mjs         ← when each Sinner was released, and the files of five the wiki has
                                no page for: recorded by hand from S1N, one line a release
@@ -186,6 +187,7 @@ src/
       endfield/operators.json    ← the Endfield roster (33), bundled into the web target
       endfield/portraits/<id>.webp  ← its card art, 180x360, copied as static files
       endfield/splash/<id>.webp     ← each operator's full illustration at 1024px, copied as static files
+      endfield/frames/<id>.webp     ← each operator's filmstrip frame, 336x504, cut from the 2048px splash
       endfield/icons/<kind>-<name>.webp  ← 16 class, element and weapon glyphs, 64px
       endfield/operator-details/<id>.json  ← 33 payloads parsed from the wiki's pages; nothing reads them yet
       ptn/sinners.json           ← Path to Nowhere's roster (160, 11 of them CN only), bundled into the web target
@@ -349,7 +351,7 @@ src/
 Three config files:
 - **`webpack.base.js`** — shared TS loader, SCSS loader chain (`MiniCssExtractPlugin.loader` → `css-loader` → `sass-loader`), resolve settings
 - **`webpack.ext.js`** — extension entry (popup); copies `manifest.json`, `popup.html`, the four unsuffixed icon sizes, and `operator-details/` → `dist/ext/`
-- **`webpack.web.js`** — SPA entry (app); copies `index.html`, all of `icons/`, `operator-details/`, `branch-icons/`, `portraits/`, `faction-logos/`, `endfield/portraits/`, `endfield/splash/`, `endfield/icons/`, `endfield/operator-details/`, `ptn/figures/`, `ptn/sinner-details/`, `holodori/figures/`, `holodori/jackets/`, `holodori/card-art/`, `holodori/card-full/`, `holodori/card-details/`, `holodori/holomem-details/`, `holodori/stickers/`, `holodori/icons/`, `fgo/figures/`, `item-icons/`, `elite-icons/`, `potential-icons/` and `event-banners/` → `dist/web/`
+- **`webpack.web.js`** — SPA entry (app); copies `index.html`, all of `icons/`, `operator-details/`, `branch-icons/`, `portraits/`, `faction-logos/`, `endfield/portraits/`, `endfield/splash/`, `endfield/frames/`, `endfield/icons/`, `endfield/operator-details/`, `ptn/figures/`, `ptn/sinner-details/`, `holodori/figures/`, `holodori/jackets/`, `holodori/card-art/`, `holodori/card-full/`, `holodori/card-details/`, `holodori/holomem-details/`, `holodori/stickers/`, `holodori/icons/`, `fgo/figures/`, `item-icons/`, `elite-icons/`, `potential-icons/` and `event-banners/` → `dist/web/`
 
 `operator-details/` is ~32 MB, so both `dist/` folders are large. That's a known, accepted
 trade (see TODO.md, "Extension bundle size").
@@ -482,6 +484,7 @@ operatorPortraitUrl(id, '1' | '2')         // 180x360 bust     — yuanyan3060 C
 operatorPortraitLocalUrl(id)               // the same bust, bundle-relative portraits/ WebP
 endfieldPortraitUrl(id)                    // an Endfield operator's bust, bundle-relative endfield/portraits/
 endfieldSplashUrl(id)                      // the same operator's full illustration, bundle-relative endfield/splash/
+endfieldFrameUrl(id)                       // the same operator's filmstrip frame, bundle-relative endfield/frames/
 endfieldIconUrl(kind, name)                // an Endfield class, element or weapon glyph, bundle-relative endfield/icons/
 factionLogoUrl(nationId)                   // bundle-relative faction-logos/ — a mask; takes any faction id
 artUrl(rawUrl, width, quality?)            // full illustration, resized through wsrv.nl
@@ -1181,8 +1184,30 @@ the tags and an "Open dossier" bar in the yellow. Under it a filmstrip holds eve
 the search and the picks leave, in a group to each rarity; a frame, the plate's arrows or
 the arrow keys anywhere in the showcase put an operator up (only the feature is redrawn, so
 the strip keeps its scroll), and the operator up is kept across visits and through a search
-that keeps them. There are 34, the Endministrator's two forms as two. Under 900px the art
+that keeps them. There are 36, the Endministrator's two forms as two. Under 900px the art
 goes over the plate.
+
+**The filmstrip is a carousel of faces** (3 December 2026, the owner's picks: frame B of two,
+the carousel of two sizes, frames cut from the splash). A frame is 104x156, the operator's face
+and shoulders, with their element as a 3px rule along its foot; the one up is held in four
+yellow corner marks (the drafting grid's registration marks), and the pointer draws them in
+ink. The strip snaps to a frame (`scroll-snap-type: x proximity`) and the operator put up
+scrolls to its middle. It was a 54x108 frame of the whole 180x360 bust at 78% opacity, where a
+face was about 12px across and the owner found it poor beside the Arknights cards. **The
+frame is baked, not cropped in CSS**: `build-endfield-index.mjs` cuts it from the 2048px
+original of the splash at 336x504 (`endfield/frames/`, about 39 KB each), so it is sharp on a
+2x screen; the 180px bust, enlarged in CSS, was soft. **Where it is cut is found by matching**:
+`scripts/lib/endfield-thumb.mjs` finds the bust on the 1024px splash by normalised
+cross-correlation (a coarse search at 128px over every size, then a fine one at 512px; every
+operator scored 0.93 to 0.999 on 3 December 2026, about a second each), and the frame is the
+top two thirds of that box, so it is framed as the bust is. A match under 0.8 is taken as a
+miss and the frame left out with a warning. `FRAME_BOX` in the build overrides the match by
+hand, on the 1024px splash: Argent Flow's, whose bust is cut wide from his splash and left his
+face small at the frame's left. A frame on disk is kept, so a new operator costs one 2 to 7 MB
+download; delete `frames/` to cut them all again. A frame that will not load falls back to the
+bust, hung from its top, and then to the first letter. A 1440x900 window shows the strip whole
+at its foot (the feature is `100vh - 307px`); a window under 820px tall takes the frames to
+84x126.
 
 A design pass of 28 October 2026 (the owner's "further improve them") fitted it to the
 window. **The feature is the window's height less the topbar and the strip**, and the stage
