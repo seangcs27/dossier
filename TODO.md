@@ -139,8 +139,8 @@ site, approved 15 October 2026). Not built yet:
   Island's; `File:Site-logo.png` (137x137, 31 KB) and `File:MP Icon.png` (58x50, 1.7 KB)
   were found and not looked at. hololive Dreams' tile is hololive's triangle, not the
   game's own mark.
-- **A dossier page** for FGO, and the game's class icons for the circle and the frames
-  (Atlas Academy has them; a download to ask the owner for). Search and filters are built.
+- **A dossier page** for FGO, and the game's class icons on the circle (baked in
+  `icons/fgo/` on 2 December 2026; the frames have them). Search and filters are built.
 - **PtN's birthplace is not a filter**: it would need folding first (`WhiteSands Region`
   beside `WhiteSands`, and four ways of saying unknown).
 - **Credit on the site itself.** Atlas Academy's data is ODC-BY 1.0, which asks for credit

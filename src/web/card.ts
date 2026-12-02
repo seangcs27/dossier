@@ -107,6 +107,9 @@ export interface Roster<T> {
   // look and the order that are on. The count, the search box, the filter panel and the
   // switches stay this file's. A roster has this or `toCard`.
   draw?: (page: HTMLElement, items: T[], look: string, order: string) => void;
+  // `draw` is handed a search that leaves nobody too, and says so itself (FGO keeps its
+  // circle); without this such a page gets the shell's own "No results".
+  drawsEmpty?: boolean;
   // Two or more ways to draw the same cards, with a switch over the grid to choose between
   // them: a game whose own roster shows its cast in more than one kind of picture. `name` is
   // what the switch chooses, for a screen reader, where that is not the cards' art.
@@ -219,7 +222,7 @@ function deal<T>(container: HTMLElement, roster: Roster<T>, items: T[]): void {
   document.getElementById('count')!.innerHTML =
     `${items.length} <span class="count-noun">${escHtml(noun)}</span>`;
   document.getElementById('search-count')!.textContent = String(items.length);
-  if (items.length === 0) {
+  if (items.length === 0 && !(roster.drawsEmpty && roster.items.length)) {
     // With no roster at all it is the build that came back empty, not the filters.
     const words = roster.words ?? ENGLISH;
     container.innerHTML = roster.items.length
