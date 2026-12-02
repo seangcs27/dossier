@@ -133,8 +133,8 @@ function stickerHtml(c: HolodoriCharacter, soon: Soon, short = false): string {
 }
 
 // ── The sheet ──
-// Every holomem once, on the sheet the stickers come on: a block to a branch, a strip to a
-// generation beside its stickers, her name under each.
+// Every holomem once, on the sheet the stickers come on: a block to a branch, a block to a
+// generation round its stickers, her name under each.
 
 function sheetHtml(shown: Set<string>, soon: Soon): string {
   return branches.map(b => `

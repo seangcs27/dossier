@@ -18,8 +18,14 @@ const cardById = new Map(getHolodoriCards().map(c => [c.id, c]));
 
 // A banner with a start; the newest read from the dump has no end yet, and runs until it has.
 export const dated = (g: HolodoriGacha): boolean => Boolean(g.from) && !g.standing && !g.beginner;
-/** A dated banner the reader's clock has not yet seen end: running, or still to start. */
-export const isLive = (g: HolodoriGacha, now: number): boolean => dated(g) && (!g.to || now <= Date.parse(g.to));
+/** A dated banner the reader's clock has seen open and not yet seen end. */
+export const isLive = (g: HolodoriGacha, now: number): boolean =>
+  dated(g) && Date.parse(g.from!) <= now && (!g.to || now <= Date.parse(g.to));
+/** A dated banner still to open. */
+export const isUpcoming = (g: HolodoriGacha, now: number): boolean => dated(g) && now < Date.parse(g.from!);
+/** The banners still to open, the soonest first. */
+export const upNext = (now: number): HolodoriGacha[] =>
+  gachas.filter(g => isUpcoming(g, now)).sort((a, b) => Date.parse(a.from!) - Date.parse(b.from!));
 
 const whenHtml = (iso: string): string => `<time data-when="${iso}">${whenText(iso)}</time>`;
 
@@ -38,7 +44,7 @@ export function bannerHtml(g: HolodoriGacha, now: number): string {
   const cards = g.pickup.flatMap(id => cardById.get(id) ?? []);
   const live = isLive(g, now);
   return `
-    <article class="gacha${live ? ' live' : ''}">
+    <article class="gacha${live ? ' live' : isUpcoming(g, now) ? ' soon' : ''}">
       <div class="gacha-head">
         <span class="gacha-logo">
           <img src="${escHtml(gachaLogoUrl(g.gachas[0]))}" alt="" width="205" height="128" loading="lazy" decoding="async" onerror="this.remove()">
@@ -67,7 +73,7 @@ function upcomingHtml(now: number): string {
   if (!byStart.size) return '';
   const cards = [...byStart].map(([from, list]) => {
     return `
-      <article class="gacha live">
+      <article class="gacha soon">
         <div class="gacha-head">
           <div class="gacha-info">
             <p class="gacha-status" data-preview-from="${from}">${previewText(Date.parse(from), now)}</p>
@@ -110,8 +116,9 @@ export function gachasPageHtml(now: number): string {
       ${upcomingHtml(now)}
       ${gachas.length ? `
         ${groupHtml('Running Now', gachas.filter(g => isLive(g, now)), now)}
+        ${groupHtml('Up Next', upNext(now), now)}
         ${groupHtml('Always On', gachas.filter(g => !dated(g)), now)}
-        ${groupHtml('Past Banners',gachas.filter(g => dated(g) && !isLive(g, now)), now)}
+        ${groupHtml('Past Banners',gachas.filter(g => dated(g) && !isLive(g, now) && !isUpcoming(g, now)), now)}
       ` : '<div class="state-msg"><div class="label">No gachas</div>The last build had no record of them.</div>'}
     </div>
   `;

@@ -80,7 +80,7 @@ export function songTileHtml(s: HolodoriSong, disc: (song: HolodoriSong) => stri
         ${disc(s)}
       </div>
       <p class="song-title">${escHtml(s.title)}</p>
-      <p class="song-by">${faces}${more}<span>${escHtml(s.singers || 'Everyone')}</span></p>
+      <p class="song-by">${faces}${more}<span data-tip="${escHtml(s.singers || 'Everyone')}">${escHtml(s.singers || 'Everyone')}</span></p>
       ${levelsHtml(s)}
     </li>
   `;

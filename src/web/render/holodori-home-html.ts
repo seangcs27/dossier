@@ -5,7 +5,7 @@ import {
 import { getHolodoriAnnouncements, type HolodoriAnnouncement } from '../holodori-news';
 import { CAKE } from './holodori-calendar-html';
 import { birthdayText, daysAway, daysToBirthday, faceOf, holomemLinkAttrs, MONTHS, nextBirthday, ordinal, today } from './holodori-format';
-import { bannerHtml, isLive } from './holodori-gachas-html';
+import { bannerHtml, isLive, upNext } from './holodori-gachas-html';
 import { songBackTemplatesHtml, songTileHtml } from './holodori-songs-html';
 
 // hololive Dreams' front page (#/holodori), where its tile in the sidebar lands: a way into
@@ -129,6 +129,7 @@ export interface HomeOptions {
 /** The page's body, as of `now` (ms). */
 export function homeHtml(now: number, { disc, backs }: HomeOptions = {}): string {
   const live = gachas.filter(g => isLive(g, now));
+  const next = upNext(now);
   const day = today(new Date(now));
   const soon = [...cast].sort((a, b) => daysToBirthday(a, day) - daysToBirthday(b, day)).slice(0, BIRTHDAYS);
   const newest = [...songs].sort((a, b) => b.added.localeCompare(a.added)).slice(0, NEWEST);
@@ -152,6 +153,10 @@ export function homeHtml(now: number, { disc, backs }: HomeOptions = {}): string
         <section class="hm-section">
           <h3 class="hm-head">Gachas Running Now <small>${live.length}</small></h3>
           <div class="gacha-list">${live.map(g => bannerHtml(g, now)).join('')}</div>
+        </section>` : ''}${next.length ? `
+        <section class="hm-section">
+          <h3 class="hm-head">Gachas Up Next <small>${next.length}</small></h3>
+          <div class="gacha-list">${next.map(g => bannerHtml(g, now)).join('')}</div>
         </section>` : ''}${newsHtml(announced)}
       <section class="hm-section">
         <h3 class="hm-head">Upcoming Birthdays</h3>

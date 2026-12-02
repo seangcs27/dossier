@@ -1874,7 +1874,10 @@ did not want either, "more like the character art"): the bust the official site 
 each character (`/wp-content/themes/officialsite/dist/webp/home/character-detail/<its
 key>/normal.webp`, 750x1006 on transparency, 3.1 MB for 37), cut to 480px wide and baked into
 `icons/holojong/art/<hololive Dreams roster id>.webp` (tracked, 1.8 MB; the owner approved
-the download), in a white tile frame on a blue back. A new character is one line in
+the download), in a white tile frame on a blue back. **The tile stands as the guide's tiles do**
+(2 December 2026, the owner's pick): a pale band under the face and a thick blue back, lifted
+and tilted under the pointer, with her favourite gift as a violet tag on its top-right corner
+(it was a pill under the names, which left the names of a row at different heights). A new character is one line in
 `holojong-members.ts` and its art fetched and baked the same way. **Each character has a page** (2 December 2026, `#/holojong/<id>`,
 `render/hololive-html.ts`'s `holojongCharacterHtml`, `site/src/pages/holojong/[id].astro`): the
 full-length art the official site shows when a character is opened (`big.webp`, 700x1000 on
@@ -1958,7 +1961,7 @@ as a sticker album, the owner's pick from the fifth hand of directions, with the
 grid beside it; the sheet came before both on 16 October, and on 17 October the owner had
 the album and the grid taken out. **The sheet** is every sticker at once, the owner's ask
 for the whole cast on one page: a block to a branch, flowing on beside the last where
-there is room, a strip to a generation and her short name under each sticker, each holomem
+there is room, a block to a generation (a dashed die-cut line round its stickers, its name on a tab stood on that line; 3 December 2026, the owner's pick over a strip down its side, whose sideways lettering read oddly) and her short name under each sticker, each holomem
 once (Fubuki in her first group, Gen 1). The sticker's width is set from the sheet's (`--s`,
 56 to 84px) so that all 54 stand on a 1280x800 or 1440x900 screen; on a phone it scrolls.
 The branches are the game's own: DEV_IS is a Japanese branch, and the game has only ReGLOSS
@@ -2320,7 +2323,9 @@ table's other rows (a minigame's cries, quest and park talk) are in no category 
 out, as on holodori.best. The voices' audio is played from the CDN and is in the media backup.
 
 **Gachas** (`#/holodori/gachas`, `views/holodori-gachas.ts`, 18 October 2026): every
-banner, running now first (edged in the sun, with "Ends in 22h 36m"), then the standing and
+banner, running now first (edged in the sun, with "Ends in 22h 36m"), then **Up Next**, the
+recorded banners still to open, soonest first (the sun's edge dashed and the status outlined;
+3 December 2026: until then they stood under "Running Now", on the front page too), then the standing and
 beginner's gachas two or three to a line, then the past banners; each is its logo, name,
 dates in the reader's own clock and the cards it features, opening their pages. **The
 dump names a gacha by its id alone** (`Gacha`, 29 rows), so the names, dates and cards are

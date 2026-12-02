@@ -638,17 +638,38 @@ $world: "body:is([data-view='holodori'], [data-view='holodori-home'], [data-view
   .sheet-groups {
     display: flex;
     flex-wrap: wrap;
-    gap: var(--sp-12) var(--sp-20);
-    margin-top: var(--sp-8);
+    gap: var(--sp-20);
+    margin-top: var(--sp-16);
   }
 
+  // A generation is a block die-cut on the sheet, a dashed line round its stickers, with its
+  // name on a tab stood on that line (the owner's pick of 3 December 2026, over the strip down
+  // its side, whose sideways lettering read oddly). The tab is over the stickers, so that one
+  // lifted for a birthday never covers it.
   .sheet-group {
     display: flex;
+    flex-direction: column;
     align-items: flex-start;
-    gap: var(--sp-6);
+    padding: 0 var(--sp-6) var(--sp-6);
+    border: 2px dashed $slot;
+    border-radius: 14px;
 
-    .row-strip { width: 20px; }
-    .row-strip span { font-size: var(--fs-2xs); }
+    .row-strip {
+      position: relative;
+      z-index: 5;
+      width: auto;
+      height: auto;
+      margin: -11px 0 var(--sp-10) var(--sp-4);
+      padding: 2px 10px;
+      border-radius: var(--radius-pill);
+      box-shadow: 0 0 0 3px $paper;
+    }
+
+    .row-strip span {
+      font-size: var(--fs-2xs);
+      writing-mode: horizontal-tb;
+      transform: none;
+    }
   }
 
   .sheet-row {
@@ -664,8 +685,11 @@ $world: "body:is([data-view='holodori'], [data-view='holodori-home'], [data-view
     .sticker.next .date-tab { padding: 2px var(--sp-6); font-size: var(--fs-2xs); }
   }
 
+  // A name may take half the gap on each side, set a little tighter, before it is cut
+  // (Robocosan, on a phone).
   .sheet-name {
-    margin: var(--sp-4) 0 0;
+    margin: var(--sp-4) calc(var(--sp-6) / -2) 0;
+    letter-spacing: -0.02em;
     overflow: hidden;
     font-size: var(--fs-xs);
     font-weight: 900;
@@ -1112,9 +1136,6 @@ $world: "body:is([data-view='holodori'], [data-view='holodori-home'], [data-view
     z-index: 1;
     color: $ink-soft;
     font-size: var(--fs-xs);
-    width: 100%;
-    min-width: 0;
-    table-layout: fixed;
     font-variant-numeric: tabular-nums;
     font-weight: 800;
     line-height: 1;
@@ -1259,9 +1280,6 @@ $world: "body:is([data-view='holodori'], [data-view='holodori-home'], [data-view
     font-size: max(8px, 22cqw);
     font-style: normal;
     font-weight: 900;
-    width: 100%;
-    min-width: 0;
-    table-layout: fixed;
     font-variant-numeric: tabular-nums;
     line-height: 1;
     white-space: nowrap;
@@ -2744,9 +2762,6 @@ $world: "body:is([data-view='holodori'], [data-view='holodori-home'], [data-view
   .rv-time {
     color: rgb(255 255 255 / 85%);
     font-size: var(--fs-xs);
-    width: 100%;
-    min-width: 0;
-    table-layout: fixed;
     font-variant-numeric: tabular-nums;
   }
 
@@ -3264,9 +3279,6 @@ $world: "body:is([data-view='holodori'], [data-view='holodori-home'], [data-view
     flex: none;
     min-width: 68px;
     font-size: var(--fs-xs);
-    width: 100%;
-    min-width: 0;
-    table-layout: fixed;
     font-variant-numeric: tabular-nums;
     text-align: right;
   }
@@ -3558,7 +3570,7 @@ $world: "body:is([data-view='holodori'], [data-view='holodori-home'], [data-view
     small {
       padding: 0 var(--sp-8);
       border-radius: var(--radius-pill);
-      background: #fff;
+      background: $white;
       font-size: var(--fs-sm);
     }
   }
@@ -3653,9 +3665,6 @@ $world: "body:is([data-view='holodori'], [data-view='holodori-home'], [data-view
     font-size: 32px;
     font-weight: 900;
     line-height: 1;
-    width: 100%;
-    min-width: 0;
-    table-layout: fixed;
     font-variant-numeric: tabular-nums;
   }
 
@@ -3737,9 +3746,6 @@ $world: "body:is([data-view='holodori'], [data-view='holodori-home'], [data-view
     font-size: var(--fs-sm);
     font-style: normal;
     font-weight: 900;
-    width: 100%;
-    min-width: 0;
-    table-layout: fixed;
     font-variant-numeric: tabular-nums;
     line-height: 1;
 
@@ -3857,6 +3863,8 @@ $world: "body:is([data-view='holodori'], [data-view='holodori-home'], [data-view
     padding: var(--sp-16) 22px;
 
     &.live { border-color: $sun; }
+    // Still to open: the sun's edge dashed, and its status outlined, not filled.
+    &.soon { border-style: dashed; border-color: $sun; }
   }
 
   .gacha-head {
@@ -3895,6 +3903,7 @@ $world: "body:is([data-view='holodori'], [data-view='holodori-home'], [data-view
   }
 
   .gacha.live .gacha-status { background: $sun; color: $ink-print; }
+  .gacha.soon .gacha-status { box-shadow: inset 0 0 0 2px $sun; }
 
   .gacha-name {
     margin: var(--sp-6) 0 0;
@@ -3909,9 +3918,6 @@ $world: "body:is([data-view='holodori'], [data-view='holodori-home'], [data-view
     color: $ink-soft;
     font-size: var(--fs-sm);
     font-weight: 700;
-    width: 100%;
-    min-width: 0;
-    table-layout: fixed;
     font-variant-numeric: tabular-nums;
   }
 
@@ -4738,6 +4744,7 @@ $tile-back-deep: #d77a12;
 // A character is a mahjong tile, as the game's own site shows its cast: a white face on a
 // blue back, which no theme changes, and the site's violet for what a character likes.
 $jong-back: #38c3f2;
+$jong-back-deep: #1d8fc9; // the back's foot, in its shadow
 $jong-violet: #5d41e8;
 // What a character's art stands on: it is on transparency, and her own colours are the art's.
 $jong-art: linear-gradient(160deg, #fff, #ece5ff);
@@ -4832,6 +4839,7 @@ $jong-art: linear-gradient(160deg, #fff, #ece5ff);
   }
 
   .jong-member {
+    position: relative;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -4843,21 +4851,26 @@ $jong-art: linear-gradient(160deg, #fff, #ece5ff);
     b { font-size: var(--fs-sm); font-weight: 800; }
   }
 
+  // A tile standing up, as the guide's tiles are drawn: the white face, a pale band of its
+  // material, then the blue back, thick. Pointed at, it is picked up off the table.
   .jong-tile {
     display: block;
     width: 100%;
     aspect-ratio: 480 / 644;
-    margin-bottom: var(--sp-6);
-    padding: 3px;
+    margin-bottom: var(--sp-10);
+    padding: 4px;
     border-radius: 12px;
-    background: #fff;
-    box-shadow: 0 6px 0 $jong-back, 0 10px 12px $lift;
+    background: linear-gradient(#fff 80%, #eef0f3);
+    box-shadow: inset 0 0 0 1px #d9dde3, 0 3px 0 #dfe4ec, 0 9px 0 $jong-back, 0 11px 0 $jong-back-deep, 0 14px 12px $lift;
+    transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+
+    &:is(:hover, :focus-visible) { transform: translateY(-5px) rotate(-2deg); }
 
     img {
       display: block;
       width: 100%;
       height: 100%;
-      border-radius: 9px;
+      border-radius: 8px;
       background: $jong-art;
       object-fit: cover;
       object-position: top;
@@ -4874,8 +4887,18 @@ $jong-art: linear-gradient(160deg, #fff, #ece5ff);
     @media (max-width: 640px) { font-size: var(--fs-2xs); }
   }
 
+  // Her favourite gift, a tag stuck on the tile's corner, so that the names under the tiles
+  // line up whatever the gift is called.
   .jong-fav {
+    position: absolute;
+    top: -6px;
+    right: -6px;
+    z-index: 1;
     padding: var(--sp-2) var(--sp-8);
+    box-shadow: 0 0 0 2px #fff, 0 3px 5px $lift;
+    white-space: nowrap;
+    transform: rotate(4deg);
+    pointer-events: none;
     border-radius: var(--radius-pill);
     background: $jong-violet;
     color: #fff;
