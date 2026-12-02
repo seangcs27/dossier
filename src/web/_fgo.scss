@@ -39,10 +39,20 @@ $fg-mist: #9aa3bd;
 // The game's three metals, by rarity: bronze for one and two stars, silver for three, gold
 // for four and five. Each is a band of light across a metal, which is how its frames read.
 $fg-metals: (
-  'gold': (frame: linear-gradient(155deg, #fff3c2 0%, #c99a2e 30%, #fbe6a0 52%, #a8791e 78%, #f0d27e 100%), star: #f3de9a),
-  'silver': (frame: linear-gradient(155deg, #fff 0%, #8f99a6 30%, #eef2f6 52%, #6d7682 78%, #d5dbe2 100%), star: #e3e8ee),
-  'bronze': (frame: linear-gradient(155deg, #f7cda6 0%, #8e5228 30%, #dda170 52%, #6b3a1a 78%, #c98a57 100%), star: #e3a777),
+  'gold': (frame: linear-gradient(155deg, #fff3c2 0%, #c99a2e 30%, #fbe6a0 52%, #a8791e 78%, #f0d27e 100%), star: #f3de9a, edge: #e8c870),
+  'silver': (frame: linear-gradient(155deg, #fff 0%, #8f99a6 30%, #eef2f6 52%, #6d7682 78%, #d5dbe2 100%), star: #e3e8ee, edge: #c9d1da),
+  'bronze': (frame: linear-gradient(155deg, #f7cda6 0%, #8e5228 30%, #dda170 52%, #6b3a1a 78%, #c98a57 100%), star: #e3a777, edge: #d39a6a),
 );
+
+// The Saint Graph's corners: cut off at 45 degrees, the frame's by `$fg-cut` and the well's
+// inside it by less, so the metal is as thick across a corner as along a side.
+@function fg-chamfer($c) {
+  @return polygon($c 0, calc(100% - #{$c}) 0, 100% $c, 100% calc(100% - #{$c}),
+    calc(100% - #{$c}) 100%, $c 100%, 0 calc(100% - #{$c}), 0 $c);
+}
+
+$fg-cut: 10px;
+$fg-metal-w: 5px;
 
 // The shell takes every colour from the site's surface variables: these take it from
 // Dossier's blue to Chaldea's deeper navy, with the gold kept and brightened.
@@ -348,12 +358,32 @@ h1.fg-title { font-size: 40px; }
   gap: 22px var(--sp-12);
 }
 
-.fg-card { text-align: center; }
+// ── The Saint Graph ──
+// One object: the metal (`.fg-frame`, cut at the corners) round a dark well that holds the
+// figure, the stars on a metal rule, and the plate with the number and the name. A row's
+// cards are as tall as its tallest, the plate taking up what a short name leaves. The class
+// badge is the game's own, in the card's metal, over the top left corner.
+
+.fg-card {
+  position: relative;
+  display: flex;
+  text-align: center;
+  filter: drop-shadow(0 6px 10px rgb(0 0 0 / 50%));
+}
 
 .fg-frame {
-  padding: 3px;
-  border-radius: 3px;
-  box-shadow: 0 6px 16px rgb(0 0 0 / 45%);
+  flex: 1;
+  display: flex;
+  padding: $fg-metal-w;
+  clip-path: fg-chamfer($fg-cut);
+}
+
+.fg-well {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  background: $fg-night;
+  clip-path: fg-chamfer($fg-cut - 3px);
 }
 
 .fg-art {
@@ -361,7 +391,6 @@ h1.fg-title { font-size: 40px; }
   aspect-ratio: 1 / 2;
   overflow: hidden;
   background: $fg-navy;
-  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 60%);
 
   // The figure the game stands in a party slot, 148x375, baked as the 148x296 of it the
   // plate shows (build-fgo-index.mjs); one the build could not fetch is the whole figure,
@@ -374,54 +403,90 @@ h1.fg-title { font-size: 40px; }
   }
 }
 
-.fg-card-class {
-  position: absolute;
-  inset: 0 0 auto;
-  padding: var(--sp-4) var(--sp-2) 10px;
-  font-family: var(--fg-engraved);
-  font-weight: 700;
-  font-size: 9px;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: #f7ebc4;
-  background: linear-gradient(180deg, rgb(6 12 31 / 85%), transparent);
-}
-
 .fg-stars {
   position: absolute;
   inset: auto 0 0;
-  padding: 18px 0 5px;
+  padding: 28px 0 7px;
   font-size: var(--fs-sm);
+  line-height: 1;
   letter-spacing: 1px;
   text-shadow: 0 1px 2px #000;
-  background: linear-gradient(0deg, rgb(6 12 31 / 92%), transparent);
+  background: linear-gradient(0deg, $fg-night 8%, transparent);
+}
+
+// The metal rule between the figure and the plate, with a diamond at its middle, as the
+// headings have.
+.fg-rule {
+  position: relative;
+  height: 2px;
+  margin: 0 var(--sp-6);
+
+  &::before {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 8px;
+    height: 8px;
+    translate: -50% -50%;
+    rotate: 45deg;
+    background: inherit;
+    outline: 2px solid $fg-night;
+  }
+}
+
+.fg-plate {
+  flex: 1;
+  padding: var(--sp-8) var(--sp-6) 10px;
+}
+
+.fg-badge {
+  position: absolute;
+  top: -7px;
+  left: -7px;
+  width: 32px;
+  height: 32px;
+}
+
+// A five-star Saint Graph's well is lit along its inner edge and from above.
+.fg-five .fg-well { box-shadow: inset 0 0 0 1px rgb(255 241 196 / 35%); }
+
+.fg-five .fg-art::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse 80% 30% at 50% 0%, rgb(255 241 196 / 20%), transparent 70%);
+  pointer-events: none;
 }
 
 @each $metal, $spec in $fg-metals {
-  .fg-#{$metal} { background: map.get($spec, frame); }
+  .fg-#{$metal} .fg-frame,
+  .fg-#{$metal} .fg-rule { background: map.get($spec, frame); }
   .fg-#{$metal} .fg-stars { color: map.get($spec, star); }
+  .fg-#{$metal} .fg-card-no { color: map.get($spec, edge); }
 }
 
 .fg-card-no {
-  margin-top: var(--sp-8);
   font-family: var(--fg-engraved);
+  font-weight: 600;
   font-size: var(--fs-2xs);
-  letter-spacing: 0.14em;
-  color: $fg-gold;
+  letter-spacing: 0.16em;
 }
 
 .fg-jp { color: $fg-mist; }
 
 .fg-card-name {
+  margin-top: 2px;
   font-size: var(--fs-base);
-  line-height: 1.15;
-  color: $fg-cream;
+  line-height: 1.12;
+  color: #f7ebc4;
+  text-wrap: balance;
 }
 
 .fg-card-variant {
   font-size: var(--fs-md);
   font-style: italic;
-  line-height: 1.2;
+  line-height: 1.15;
   color: $fg-mist;
 }
 
@@ -440,6 +505,7 @@ h1.fg-title { font-size: 40px; }
   }
 
   .fg-grid { grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); }
+  .fg-badge { top: -6px; left: -6px; width: 28px; height: 28px; }
   .fg-title { font-size: 22px; }
   h1.fg-title { font-size: 28px; }
 }

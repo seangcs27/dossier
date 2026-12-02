@@ -59,27 +59,35 @@ function circleHtml(counts: Map<string, number>, total: number): string {
   `;
 }
 
-// A Servant on the game's frame: the metal of their rarity round the figure, their class
-// over it and their stars under it, then the number and the name. 'Altria Pendragon
-// (Alter)' is one Altria of several, and what is in the brackets goes on a line of its own;
-// the eight summoned under another name first have that name there instead.
+// A Servant's Saint Graph, the owner's pick of 2 December 2026: one object in the metal of
+// their rarity, with cut corners, the game's class badge (in the same metal) over its top
+// left corner, the figure, their stars on a metal rule, and the number and name on a plate
+// inside the frame. 'Altria Pendragon (Alter)' is one Altria of several, and what is in the
+// brackets goes on a line of its own; the eight summoned under another name first have that
+// name there instead.
 function cardHtml(s: FgoServant): string {
   const variant = /^(.+) \((.+)\)$/.exec(s.name);
   const name = variant ? variant[1] : s.name;
   const second = variant ? variant[2] : s.alias;
   const metal = metalOf(s.rarity);
+  const badge = `icons/fgo/${classOf(s).toLowerCase().replace(' ', '-')}-${metal}.webp`;
   return `
-    <article class="fg-card" aria-label="${escHtml(s.name)}">
-      <div class="fg-frame fg-${metal}">
-        <div class="fg-art">
-          <img src="${escHtml(s.art)}" alt="" loading="lazy" onerror="this.remove()">
-          <span class="fg-card-class">${escHtml(s.class)}</span>
-          <span class="fg-stars" role="img" aria-label="${s.rarity} ${s.rarity === 1 ? 'star' : 'stars'}">${'★'.repeat(s.rarity) || '0'}</span>
+    <article class="fg-card fg-${metal}${s.rarity === 5 ? ' fg-five' : ''}" aria-label="${escHtml(s.name)}">
+      <div class="fg-frame">
+        <div class="fg-well">
+          <div class="fg-art">
+            <img src="${escHtml(s.art)}" alt="" loading="lazy" onerror="this.remove()">
+            <span class="fg-stars" role="img" aria-label="${s.rarity} ${s.rarity === 1 ? 'star' : 'stars'}">${'★'.repeat(s.rarity) || '0'}</span>
+          </div>
+          <span class="fg-rule" aria-hidden="true"></span>
+          <div class="fg-plate">
+            <div class="fg-card-no">No. ${String(s.collectionNo).padStart(3, '0')}${s.jpOnly ? ' · <span class="fg-jp">JP</span>' : ''}</div>
+            <div class="fg-card-name">${escHtml(name)}</div>
+            ${second ? `<div class="fg-card-variant">${escHtml(second)}</div>` : ''}
+          </div>
         </div>
       </div>
-      <div class="fg-card-no">No. ${String(s.collectionNo).padStart(3, '0')}${s.jpOnly ? ' · <span class="fg-jp">JP</span>' : ''}</div>
-      <div class="fg-card-name">${escHtml(name)}</div>
-      ${second ? `<div class="fg-card-variant">${escHtml(second)}</div>` : ''}
+      <img class="fg-badge" src="${badge}" alt="${escHtml(s.class)}" width="80" height="80" loading="lazy">
     </article>
   `;
 }
