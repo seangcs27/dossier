@@ -1866,7 +1866,15 @@ each character (`/wp-content/themes/officialsite/dist/webp/home/character-detail
 key>/normal.webp`, 750x1006 on transparency, 3.1 MB for 37), cut to 480px wide and baked into
 `icons/holojong/art/<hololive Dreams roster id>.webp` (tracked, 1.8 MB; the owner approved
 the download), in a white tile frame on a blue back. A new character is one line in
-`holojong-members.ts` and its art fetched and baked the same way. The game's profile blurbs
+`holojong-members.ts` and its art fetched and baked the same way. **Each character has a page** (2 December 2026, `#/holojong/<id>`,
+`render/hololive-html.ts`'s `holojongCharacterHtml`, `site/src/pages/holojong/[id].astro`): the
+full-length art the official site shows when a character is opened (`big.webp`, 700x1000 on
+transparency, baked to 560 wide in `icons/holojong/full/`), her favourite gifts and unlocks, her
+X, YouTube and official-page links, and previous and next. The art, the name lettering the site
+also has (`icons/holojong/name/`, baked, not shown yet) and `holojong-links.ts` come from the
+home page's `js-char-popup-data` JSON by `node scripts/bake-holojong-art.mjs` (by hand; `--force`
+to take every file again). The site has no other per-character data but a voice clip
+(`/wp-content/uploads/<key>.mp3`), not carried. The game's profile blurbs
 and voices are not carried. The game id in the code stays `holodori`,
 and no address moved: the guide is still `#/holodori/mahjong`.
 
