@@ -1519,7 +1519,9 @@ div.op-card { cursor: grab; }
   top: 0;
   bottom: 0;
   width: 15px;
-  background: rgb(0 0 0 / 38%);
+  // Quiet on purpose (2 December 2026, the owner's pick): repeated full height on ~430 cards,
+  // at 38% / 50% it was the loudest texture on the grid, louder than the art.
+  background: rgb(0 0 0 / 22%);
   border-right: 1px solid rgb(255 255 255 / 9%);
   // Bottom-to-top. `vertical-rl` + a 180deg rotation is the portable way to get it, but
   // the rotation is why the letters visibly nudge when the card lifts on hover: grid
@@ -1536,7 +1538,7 @@ div.op-card { cursor: grab; }
   font-size: 8px;
   letter-spacing: 0.3em;
   text-transform: uppercase;
-  color: rgb(232 232 242 / 50%);
+  color: rgb(232 232 242 / 22%);
   white-space: nowrap;
   overflow: hidden;
   pointer-events: none;
@@ -1575,9 +1577,10 @@ div.op-card { cursor: grab; }
   color: var(--muted);
 }
 
-// The gradient itself. Transparent over the top 40% of the art, ~two-thirds opaque by
-// 67%, solid at the very bottom — the text lands where the art has already faded out,
-// so it stays legible without a panel behind it.
+// The gradient itself. Transparent over the top 55% of the art, 70% opaque by 74%, solid at
+// the very bottom — the text lands where the art has already faded out, so it stays legible
+// without a panel behind it. It began at 40%, which hid the chest and props for a text block
+// that needs only the bottom quarter.
 .op-overlay {
   position: absolute;
   inset: 0;
@@ -1586,8 +1589,8 @@ div.op-card { cursor: grab; }
   justify-content: flex-end;
   background: linear-gradient(
     to bottom,
-    transparent 40%,
-    rgb(11 22 34 / 67%) 67%,
+    transparent 55%,
+    rgb(11 22 34 / 70%) 74%,
     #21415f 100%
   );
 }
@@ -1606,21 +1609,17 @@ div.op-card { cursor: grab; }
   min-width: 0;
 }
 
-// Two lines reserved, three allowed. The reserve is what keeps the block below from
-// shifting between a one-line and a two-line name — alignment across the grid is the
-// point, since the name is what the eye lands on.
-//
-// Growing to a third line costs that alignment nothing: .op-overlay is anchored with
-// `justify-content: flex-end`, so a taller name extends upward and the class row and CTA
-// stay put. Exactly one operator of 427 needs it — "Violet Mizutsune Orchid", which at
-// 16px in a 96px column cannot fit two lines at any font size worth reading (the second
+// Up to three lines, nothing reserved. .op-overlay is anchored with `justify-content:
+// flex-end`, so a longer name extends upward and the class row and CTA stay put on every
+// card. A second line used to be reserved, which left a one-line name (most of them)
+// floating over an empty line. A third line is needed by exactly one operator of 427 —
+// "Violet Mizutsune Orchid", which at 16px in a 96px column cannot fit two lines at any font size worth reading (the second
 // line alone wants ~133px), so a clamp was the only thing standing between it and its
 // own name.
 .op-name {
   font-size: var(--fs-xl);
   font-weight: 600;
   line-height: 1.18;
-  min-height: calc(2 * 1.18em);
   display: -webkit-box;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 3;
@@ -1893,14 +1892,14 @@ $tab-taper: 0.94;          // the bottom slope starts at this share of the heigh
   .op-stars.r#{$tier} { color: var(--r#{$tier}); }
 }
 
-// ── Rarity bar / hover call-to-action ──
-// Always present as a 4px rarity-gradient rule along the card's bottom edge, and grows
-// into the "View operator" affordance on hover — same element doing both jobs, exactly
-// as the reference does it. The card is already a link, so this is affordance, not new
-// function: on touch it simply stays a rarity bar.
+// ── Hover call-to-action ──
+// Hidden at rest and grown out of the card's bottom edge into the "View operator"
+// affordance on hover. It used to rest as a 4px rarity bar, the third mark of rarity
+// beside the tab's height and its stars, so it was dropped (2 December 2026). The card is
+// already a link, so this is affordance, not new function: on touch nothing shows.
 .op-cta {
   flex: 0 0 auto;
-  height: 4px;
+  height: 0;
   overflow: hidden;
   text-align: center;
   font-size: var(--fs-sm);
