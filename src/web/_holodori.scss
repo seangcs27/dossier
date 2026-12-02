@@ -638,25 +638,37 @@ $world: "body:is([data-view='holodori'], [data-view='holodori-home'], [data-view
   .sheet-groups {
     display: flex;
     flex-wrap: wrap;
-    gap: var(--sp-12) var(--sp-20);
-    margin-top: var(--sp-8);
+    gap: var(--sp-20);
+    margin-top: var(--sp-16);
   }
 
+  // A generation is a block die-cut on the sheet, a dashed line round its stickers, with its
+  // name on a tab stood on that line (the owner's pick of 3 December 2026, over the strip down
+  // its side, whose sideways lettering read oddly). The tab is over the stickers, so that one
+  // lifted for a birthday never covers it.
   .sheet-group {
     display: flex;
+    flex-direction: column;
     align-items: flex-start;
-    gap: var(--sp-6);
+    padding: 0 var(--sp-6) var(--sp-6);
+    border: 2px dashed $slot;
+    border-radius: 14px;
 
-    // A name longer than the stickers are tall (ASOBI★MAWARI-TAI!) goes on in a second
-    // column, and the strip widens for it.
-    .row-strip { width: auto; min-width: 20px; padding-inline: 3px; }
+    .row-strip {
+      position: relative;
+      z-index: 5;
+      width: auto;
+      height: auto;
+      margin: -11px 0 var(--sp-10) var(--sp-4);
+      padding: 2px 10px;
+      border-radius: var(--radius-pill);
+      box-shadow: 0 0 0 3px $paper;
+    }
 
     .row-strip span {
-      max-height: var(--sh);
       font-size: var(--fs-2xs);
-      line-height: 1.15;
-      text-align: center;
-      white-space: normal;
+      writing-mode: horizontal-tb;
+      transform: none;
     }
   }
 

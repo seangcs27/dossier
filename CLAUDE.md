@@ -1949,7 +1949,7 @@ as a sticker album, the owner's pick from the fifth hand of directions, with the
 grid beside it; the sheet came before both on 16 October, and on 17 October the owner had
 the album and the grid taken out. **The sheet** is every sticker at once, the owner's ask
 for the whole cast on one page: a block to a branch, flowing on beside the last where
-there is room, a strip to a generation and her short name under each sticker, each holomem
+there is room, a block to a generation (a dashed die-cut line round its stickers, its name on a tab stood on that line; 3 December 2026, the owner's pick over a strip down its side, whose sideways lettering read oddly) and her short name under each sticker, each holomem
 once (Fubuki in her first group, Gen 1). The sticker's width is set from the sheet's (`--s`,
 56 to 84px) so that all 54 stand on a 1280x800 or 1440x900 screen; on a phone it scrolls.
 The branches are the game's own: DEV_IS is a Japanese branch, and the game has only ReGLOSS
