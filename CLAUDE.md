@@ -2311,7 +2311,9 @@ table's other rows (a minigame's cries, quest and park talk) are in no category 
 out, as on holodori.best. The voices' audio is played from the CDN and is in the media backup.
 
 **Gachas** (`#/holodori/gachas`, `views/holodori-gachas.ts`, 18 October 2026): every
-banner, running now first (edged in the sun, with "Ends in 22h 36m"), then the standing and
+banner, running now first (edged in the sun, with "Ends in 22h 36m"), then **Up Next**, the
+recorded banners still to open, soonest first (the sun's edge dashed and the status outlined;
+3 December 2026: until then they stood under "Running Now", on the front page too), then the standing and
 beginner's gachas two or three to a line, then the past banners; each is its logo, name,
 dates in the reader's own clock and the cards it features, opening their pages. **The
 dump names a gacha by its id alone** (`Gacha`, 29 rows), so the names, dates and cards are
