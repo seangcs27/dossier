@@ -927,7 +927,8 @@ set and information architecture all follow theirs, so read
 - **Page** — the selected artwork fills a fixed background at low opacity, faded into
   `--bg`. Art column left (breadcrumb, splash, a vertical skin-thumbnail rail overlaying
   the art, illustrator caption); a fixed data panel right, collapsing to one column below
-  1200px. Clicking the art opens `art-viewer.ts`: a centred modal `<dialog>` popup (960×840
+  1200px. The still holds its square before it loads (`.splash-art`), with the outfit's
+  avatar blurred in its middle (`.splash-wait`) until it does. Clicking the art opens `art-viewer.ts`: a centred modal `<dialog>` popup (960×840
   at most, the page dimmed around it, an X in its top-right corner) with the piece at 2048px;
   zoom, 50–400% (every piece opens at 100%, which fits the stage), by buttons, slider, wheel,
   a two-finger pinch on a screen or a trackpad; drag to pan once zoomed in; and every piece
@@ -994,8 +995,9 @@ set and information architecture all follow theirs, so read
   Flutter (small and low) and Nian's Unfettered Freedom (4% small): those two entries in
   `l2d-fit.json` are set from that match, checked by eye, and `measure-l2d-fit --force` would put
   the wrong ones back.
-- **Panel** — rarity-tinted strip with stars, then faction badge + serif operator name (the
-  alter epithet in `--dim`) + class / branch / position row. The badge is the operator's most
+- **Panel** — a 4px band in the rarity's colour, then faction badge + the stars over a serif
+  operator name (the alter epithet in `--dim`) + class / branch / position row (the stars sat
+  at 8px on a tinted strip until 2 December 2026; Endfield's dossier keeps that strip). The badge is the operator's most
   specific faction (team, else group, else nation), painted as a luminance mask in one colour
   for every operator (the accent's gold at 60%, as on the back of a card; it followed rarity
   until the owner found that odd, and gold was their pick over a pale neutral). A crossover
@@ -1014,7 +1016,9 @@ set and information architecture all follow theirs, so read
 - **Tabs** — Attributes, Talents, Skills, Modules, RIIC, Misc. Every panel opens with its
   own controls above a rule. **Elite and potential are shared state across panels**, unlike
   the reference, which resets them per tab.
-- **Attributes** — elite button group, level slider + typed input, module checkbox/pills,
+- **Attributes** — elite button group, level slider + typed input, module checkbox/pills
+  (never disabled: picking a pill turns the module on; 2 December 2026, with the words
+  "Elite" and "Potential" before their controls),
   trust checkbox + 0–200 input, and a potential menu of the game's rank badges with no words
   (a menu button, since a native `<select>` can't show images). Like the reference it offers
   Potential 1 plus only the ranks that change a stat shown here — Makoto Yuki gets 1, 2, 4, 6.

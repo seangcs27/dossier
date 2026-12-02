@@ -239,12 +239,14 @@ function buttonGroup(
   ).join('')}</div>`;
 }
 
+// Named in words beside the glyphs: the game's elite badges alone did not say what the
+// group sets (2 December 2026).
 function eliteGroup(act: string, phases: number[], current: number): string {
-  return buttonGroup(act, phases.map(p => ({
+  return `<div class="ctl-cluster"><span class="ctl-label" aria-hidden="true">Elite</span>${buttonGroup(act, phases.map(p => ({
     value: p,
     label: `${eliteIcon(p)}<span class="visually-hidden">Elite ${p}</span>`,
     on: p === current,
-  })), 'elite');
+  })), 'elite')}</div>`;
 }
 
 // The potential control: the game's rank badges alone, no words. As in the reference, it
@@ -261,6 +263,7 @@ function potentialMenu(s: DetailState, ranks: number[]): string {
   const badge = (v: number) => `<img class="pot-icon" src="${potentialIconUrl(v + 1)}" alt="">`;
   return `
     <div class="pot-menu">
+      <span class="ctl-label" aria-hidden="true">Potential</span>
       <button class="pot-trigger" data-act="pot-toggle" aria-haspopup="menu" aria-expanded="false"
               aria-label="Potential ${s.potential + 1}" data-tip="Potential ${s.potential + 1}"${values.length < 2 ? ' disabled' : ''}>
         ${badge(s.potential)}<span class="pot-caret" aria-hidden="true"></span>
@@ -403,12 +406,12 @@ function attributesPanel(s: DetailState): string {
       ${mods.length ? `
         <div class="ctl-cluster">
           ${checkbox('mod-on', 'Module', s.moduleOn)}
-          ${buttonGroup('module', mods.map((m, i) => ({
-            value: i, label: escHtml(modCodes[i] || `${i + 1}`), on: i === s.moduleIdx,
-          })), 'pill', !s.moduleOn)}
-          ${buttonGroup('module-lv', (mods[s.moduleIdx]?.data?.phases ?? []).map((p, i) => ({
-            value: i, label: String(p.equipLevel), on: i === s.moduleLevel,
-          })), 'pill', !s.moduleOn)}
+          ${buttonGroup('mod-pick', mods.map((m, i) => ({
+            value: i, label: escHtml(modCodes[i] || `${i + 1}`), on: s.moduleOn && i === s.moduleIdx,
+          })), 'pill')}
+          ${buttonGroup('mod-lv-pick', (mods[s.moduleIdx]?.data?.phases ?? []).map((p, i) => ({
+            value: i, label: String(p.equipLevel), on: s.moduleOn && i === s.moduleLevel,
+          })), 'pill')}
         </div>
       ` : ''}
       <div class="ctl-cluster ctl-cluster-end">
@@ -1012,11 +1015,11 @@ function headerHtml(s: DetailState): string {
     : faction && { id: faction.powerId, name: faction.powerName };
 
   return `
-    <div class="op-rarity-strip r${n}">
+    <div class="op-rarity-strip op-rarity-band r${n}">
       <span class="visually-hidden">Rarity: ${n}</span>
-      ${'<span class="strip-star">★</span>'.repeat(n)}
     </div>
     <div class="op-header">
+      <span class="op-header-stars r${n}" aria-hidden="true">${'★'.repeat(n)}</span>
       ${badge
         // A mask, as on the back of a card, so the stylesheet supplies the colour.
         ? `<span class="op-header-faction" role="img" style="--logo: url(${factionLogoUrl(badge.id)})" aria-label="${escHtml(badge.name)}" tabindex="0" data-tip="${escHtml(badge.name)}"></span>`
@@ -1100,8 +1103,10 @@ function splashHtml(op: Operator, artIdx: number): string {
                  data-act="art-open" role="button" tabindex="0" aria-label="Open ${escHtml(active.label)} at full size"></video>
         </div>
       ` : `
-        <img class="splash-img" src="${artUrl(active.url, 1024)}" alt="${escHtml(active.label)}"
-             fetchpriority="high" decoding="async"
+        <img class="splash-wait" src="${operatorSkinAvatarUrl(op.id, active.suffix)}" alt="" aria-hidden="true"
+             onerror="this.remove()">
+        <img class="splash-img splash-art" src="${artUrl(active.url, 1024)}" alt="${escHtml(active.label)}"
+             fetchpriority="high" decoding="async" onload="this.previousElementSibling?.classList.contains('splash-wait')&&this.previousElementSibling.remove()"
              data-act="art-open" role="button" tabindex="0" aria-label="Open ${escHtml(active.label)} at full size"
              onerror="this.onerror=null;this.src='${active.url.replace(/'/g, '%27')}'">
       `}
@@ -1356,6 +1361,12 @@ export async function mountDetail(container: HTMLElement, id: string): Promise<v
                         state.moduleLevel = Math.max(0, (visibleModules(state.op)[state.moduleIdx]?.data?.phases.length ?? 1) - 1);
                         break;
       case 'module-lv': state.moduleLevel = Number(value); break;
+      // On Attributes the module's pills are never disabled: picking one turns the module on.
+      case 'mod-pick':  state.moduleOn = true;
+                        state.moduleIdx = Number(value);
+                        state.moduleLevel = Math.max(0, (visibleModules(state.op)[state.moduleIdx]?.data?.phases.length ?? 1) - 1);
+                        break;
+      case 'mod-lv-pick': state.moduleOn = true; state.moduleLevel = Number(value); break;
       case 'module-diff': state.moduleDiff = value as DetailState['moduleDiff']; break;
       case 'pot-toggle':
         setPotentialMenu(el.getAttribute('aria-expanded') !== 'true');

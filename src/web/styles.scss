@@ -2348,6 +2348,30 @@ $tab-taper: 0.94;          // the bottom slope starts at this share of the heigh
   pointer-events: none;
 }
 
+// The Arknights art holds its square (every illustration is one) before it has loaded, so the
+// rail and the caption have a box to sit on and nothing jumps when it arrives. Until then the
+// outfit's avatar, already loaded by the rail, stands in its middle blurred (.splash-wait,
+// removed by the art's onload). 2 December 2026.
+.splash-art {
+  width: min(100%, calc(100vh - 180px));
+  aspect-ratio: 1;
+}
+
+.splash-wait {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: min(50%, 280px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  filter: blur(28px);
+  opacity: 0.45;
+  pointer-events: none;
+  animation: splash-wait 1.2s ease-in-out infinite alternate;
+}
+
+@keyframes splash-wait { to { opacity: 0.2; } }
+
 .splash-empty .splash-img {
   width: 180px;
   border-radius: var(--radius-lg);
@@ -2827,6 +2851,29 @@ $tab-taper: 0.94;          // the bottom slope starts at this share of the heigh
   }
 }
 
+// The Arknights dossier's strip is a 4px band in the rarity's own colour; its stars moved
+// up beside the name (.op-header-stars), where 8px stars on the strip were easy to miss.
+// Endfield's dossier keeps the strip with its stars.
+@each $tier, $spec in $rarities {
+  .op-rarity-band.r#{$tier} { height: 4px; padding: 0; background: var(--r#{$tier}); }
+  .op-header-stars.r#{$tier} { color: var(--r#{$tier}); }
+}
+
+.op-header:has(> .op-header-stars) {
+  grid-template-areas:
+    'icon stars'
+    'icon name'
+    'icon classes';
+  row-gap: var(--sp-4);
+}
+
+.op-header-stars {
+  grid-area: stars;
+  font-size: var(--fs-lg);
+  letter-spacing: 2px;
+  line-height: 1;
+}
+
 // The icon column is auto, sized by the faction badge. Every operator has one today; a
 // payload without would leave a zero-width track and only the column gap.
 .op-header {
@@ -3065,7 +3112,12 @@ input[type='number'] {
 
 // The potential control on Attributes and Talents: badge-only trigger and badges, since the
 // game's own rank art says which potential it is without a word. See potentialMenu().
-.pot-menu { position: relative; }
+.pot-menu {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-8);
+}
 
 .pot-trigger {
   display: inline-flex;
@@ -3206,14 +3258,15 @@ input[type='number'] {
 }
 
 // ── Attack range ──
+// A row like the stats over it, label left and grid right, under a hairline. It was a
+// padded box of its own, which gave a small grid more weight than the stats (2 December 2026).
 .range-block {
   display: grid;
   grid-template-columns: auto 1fr;
   align-items: center;
   gap: var(--sp-8);
-  padding: var(--sp-16);
-  border-radius: var(--radius-lg);
-  background: var(--border);
+  padding-top: var(--sp-16);
+  border-top: 1px solid var(--border);
   color: var(--muted);
   font-size: var(--fs-xl);
 }
@@ -4044,6 +4097,7 @@ a.pool-op:hover { text-decoration: underline; }
 
   .splash { min-height: 22rem; }
   .splash-img { max-height: 60vh; }
+  .splash-art { width: min(100%, 60vh); }
 }
 
 // ── Detail: phone ──
