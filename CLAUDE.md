@@ -2437,10 +2437,20 @@ the seven knight classes on its inner ring and the eight Extra classes round the
 three Beast classes are the one Beast here), each with how many the search and the filters
 leave, and dimmed at none. It is drawn in percent of its width and set in container units,
 so it is the same drawing at any size. On the right, the class picked, or every class in
-the circle's order under a heading each; a Servant is the game's frame, its metal by rarity
-as the game's own (bronze for one and two stars, silver for three, gold for four and five),
-the class over the figure and the stars under it, then `No. 002` (and "JP"), the name, and a
-bracketed variant ("Alter") or the name they are first summoned under on a line of its own.
+the circle's order under a heading each. **A Servant is a Saint Graph** (2 December 2026,
+the owner's pick of three directions after an impeccable critique: the old card was a 3px
+gradient border with "SABER" over every card of the Saber section and the name floating
+under it): one object in the metal of its rarity as the game's own (bronze for one and two
+stars, silver for three, gold for four and five), 5px thick with its corners cut at 45° (a
+`clip-path`, `fg-chamfer` in `_fgo.scss`), round a dark well holding the figure, its stars
+on a metal rule with a diamond, and a plate inside the frame with `No. 002` (and "JP"), the
+name, and a bracketed variant ("Alter") or the name they are first summoned under on a line
+of its own; a row's cards are as tall as its tallest. **The game's class badge**, in the
+card's metal, sits over the top left corner: Atlas Academy's `ClassIcons/class<1|2|3>_<id>.png`
+(bronze, silver, gold), 80px diamonds baked once by hand to lossless WebP in
+`icons/fgo/<class>-<metal>.webp` (45 files, 284 KB, tracked; the owner approved the download
+on 2 December 2026; Beast's is class 33, for all three Beasts). A five-star's well is lit
+along its inner edge and from above.
 The search looks in the name, that first name and the number; the filters are rarity,
 attribute, alignment and server; the order switch is Number, Rarity or Name, on the line of
 the list's first heading on a desktop. The circle is no taller than the window has room
@@ -2448,12 +2458,19 @@ for under the topbar (720px cut its foot off), its buttons and type grow on a ci
 phone's width, its dashed ring turns once in two minutes where the system allows motion,
 and a pick on a phone, where the list is under the circle, scrolls the list's head into
 view. The class
-picked is kept across visits until another game is shown, and a search that empties it goes back to every class. The
+picked is kept across visits until another game is shown, and **a new search or filter pick
+drops it** (3 December 2026, after a critique of the page: with Ruler picked, a search for
+"altria" showed one Altria of eleven). **A search that leaves nobody keeps the circle**, every
+class at 0, and says so in the list's place with a "Clear search and filters" button, which
+presses the topbar's own clear buttons; `card.ts` hands such a search to the page only for a
+roster that sets `drawsEmpty`, which FGO alone does. On a phone no class name is under 10px
+and every class button answers a press 44px tall, and the circle is 96% of its column so that
+the outer ring keeps off the screen's edge. The The
 world is Chaldea's navy and gold, Cinzel for what is engraved and EB Garamond for the rest
 (self-hosted, approved with Endfield's). The art sits 18% of its overhang down, which puts
 the two cut corners at the figure's top out of sight; the bake cuts at the same 18% (`LIFT`
-in the script), and the two have to agree. Not built: the game's class icons (Atlas Academy
-has them, a download to ask for), a dossier. Atlas Academy's data is ODC-BY 1.0
+in the script), and the two have to agree. Not built: the class icons on the circle's
+buttons (the files are in `icons/fgo/`), a dossier. Atlas Academy's data is ODC-BY 1.0
 and asks for credit, which the README and the footer (below) give.
 
 Not built for any of the three: glyphs; a release order for hololive Dreams or FGO (Path
