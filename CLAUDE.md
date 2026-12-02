@@ -1865,7 +1865,10 @@ did not want either, "more like the character art"): the bust the official site 
 each character (`/wp-content/themes/officialsite/dist/webp/home/character-detail/<its
 key>/normal.webp`, 750x1006 on transparency, 3.1 MB for 37), cut to 480px wide and baked into
 `icons/holojong/art/<hololive Dreams roster id>.webp` (tracked, 1.8 MB; the owner approved
-the download), in a white tile frame on a blue back. A new character is one line in
+the download), in a white tile frame on a blue back. **The tile stands as the guide's tiles do**
+(2 December 2026, the owner's pick): a pale band under the face and a thick blue back, lifted
+and tilted under the pointer, with her favourite gift as a violet tag on its top-right corner
+(it was a pill under the names, which left the names of a row at different heights). A new character is one line in
 `holojong-members.ts` and its art fetched and baked the same way. **Each character has a page** (2 December 2026, `#/holojong/<id>`,
 `render/hololive-html.ts`'s `holojongCharacterHtml`, `site/src/pages/holojong/[id].astro`): the
 full-length art the official site shows when a character is opened (`big.webp`, 700x1000 on
