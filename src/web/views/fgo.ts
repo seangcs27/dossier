@@ -17,6 +17,13 @@ const state = newRosterState();
 let picked = '';   // a class, or '' for every Servant
 onGameChange(() => { picked = ''; });
 
+// The search and the filter picks the class was picked under. A new search or pick drops the
+// class, so that a search for Altria shows every Altria and not only the one who is a Ruler
+// (2 December 2026, from a critique of the page).
+let pickedUnder = '';
+const searchKey = (): string =>
+  `${state.query.trim().toLowerCase()}|${Object.entries(state.picks).map(([k, v]) => `${k}:${[...v].join(',')}`).join(';')}`;
+
 const KNIGHTS = ['Saber', 'Archer', 'Lancer', 'Rider', 'Caster', 'Assassin', 'Berserker'];
 const EXTRAS = ['Shielder', 'Ruler', 'Avenger', 'Alter Ego', 'Moon Cancer', 'Foreigner', 'Pretender', 'Beast'];
 
@@ -105,15 +112,23 @@ const heading = (name: string, count: number, level: 'h1' | 'h2'): string => `
 function drawFgo(page: HTMLElement, items: FgoServant[]): void {
   const counts = new Map<string, number>();
   for (const s of items) counts.set(classOf(s), (counts.get(classOf(s)) ?? 0) + 1);
-  // A class the search has emptied is no longer the one shown.
-  if (picked && !counts.get(picked)) picked = '';
+  const key = searchKey();
+  if (key !== pickedUnder) { pickedUnder = key; picked = ''; }
   const shown = picked ? items.filter(s => classOf(s) === picked) : items;
   document.getElementById('count')!.innerHTML =
     `${shown.length} <span class="count-noun">${shown.length === 1 ? 'servant' : 'servants'}</span>`;
   document.getElementById('search-count')!.textContent = String(shown.length);
 
-  const list = picked
-    ? `${heading(picked, shown.length, 'h1')}<div class="fg-grid">${shown.map(cardHtml).join('')}</div>`
+  // A search that leaves nobody keeps the circle, every class at 0, and says so in the list's
+  // place, with a way back (card.ts hands it over: `drawsEmpty`).
+  const list = !items.length
+    ? `<div class="fg-empty">
+        <h1 class="fg-title">No Servant answers</h1>
+        <p>${state.query.trim() ? `Nobody on the Throne of Heroes matches “${escHtml(state.query.trim())}”` : 'Nobody matches these filters'}.</p>
+        <button type="button" class="fg-empty-clear">Clear search and filters</button>
+      </div>`
+    : picked
+    ?`${heading(picked, shown.length, 'h1')}<div class="fg-grid">${shown.map(cardHtml).join('')}</div>`
     : `<h1 class="visually-hidden">Every Servant</h1>${[...KNIGHTS, ...EXTRAS].filter(c => counts.get(c)).map(c => `
         <section class="fg-section">
           ${heading(c, counts.get(c)!, 'h2')}
@@ -130,6 +145,12 @@ function drawFgo(page: HTMLElement, items: FgoServant[]): void {
     </div>
   `;
   page.onclick = (ev) => {
+    // The topbar's own clear buttons do the work, so the box, the panel and the count follow.
+    if ((ev.target as Element).closest('.fg-empty-clear')) {
+      document.getElementById('clear-filters')!.click();
+      document.getElementById('search-clear')!.click();
+      return;
+    }
     const el = (ev.target as Element).closest<HTMLButtonElement>('[data-class]');
     if (!el || el.disabled) return;
     picked = el.dataset.class!;
@@ -164,6 +185,7 @@ export function mountFgo(container: HTMLElement): void {
   mountRoster(container, {
     items: getFgoServants(),
     draw: drawFgo,
+    drawsEmpty: true,
     orders: {
       state,
       options: [

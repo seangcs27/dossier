@@ -2449,7 +2449,14 @@ for under the topbar (720px cut its foot off), its buttons and type grow on a ci
 phone's width, its dashed ring turns once in two minutes where the system allows motion,
 and a pick on a phone, where the list is under the circle, scrolls the list's head into
 view. The class
-picked is kept across visits until another game is shown, and a search that empties it goes back to every class. The
+picked is kept across visits until another game is shown, and **a new search or filter pick
+drops it** (3 December 2026, after a critique of the page: with Ruler picked, a search for
+"altria" showed one Altria of eleven). **A search that leaves nobody keeps the circle**, every
+class at 0, and says so in the list's place with a "Clear search and filters" button, which
+presses the topbar's own clear buttons; `card.ts` hands such a search to the page only for a
+roster that sets `drawsEmpty`, which FGO alone does. On a phone no class name is under 10px
+and every class button answers a press 44px tall, and the circle is 96% of its column so that
+the outer ring keeps off the screen's edge. The The
 world is Chaldea's navy and gold, Cinzel for what is engraved and EB Garamond for the rest
 (self-hosted, approved with Endfield's). The art sits 18% of its overhang down, which puts
 the two cut corners at the figure's top out of sight; the bake cuts at the same 18% (`LIFT`

@@ -281,12 +281,20 @@ body[data-view='fgo'] {
 
 // On a circle a phone's width, the buttons and their type grow into the room between them,
 // which at the desktop's proportions left a class's name at 8px.
+// No name under 10px, the outer ones two lines where they need it ("Moon / Cancer"), and
+// every button answering a press 44px tall at least (2 December 2026: they were 8px and 35px).
 @container (max-width: 460px) {
   .fg-knight { width: 18cqw; height: 18cqw; }
-  .fg-extra { width: 19.5cqw; height: 9.6cqw; }
-  .fg-class-name { font-size: 2.4cqw; letter-spacing: 0.04em; }
-  .fg-extra .fg-class-name { font-size: 2.2cqw; letter-spacing: 0.02em; }
-  .fg-class-count { font-size: 2.9cqw; }
+  .fg-extra { width: 19cqw; height: 10cqw; }
+  .fg-class-name { font-size: max(10px, 2.4cqw); letter-spacing: 0; }
+  .fg-extra .fg-class-name { font-size: max(10px, 2.2cqw); letter-spacing: 0; }
+  .fg-class-count { font-size: max(11px, 2.9cqw); }
+
+  .fg-class::before {
+    content: '';
+    position: absolute;
+    inset: min(0px, calc((44px - 100%) / 2)) 0;
+  }
 }
 
 // ── The list ──
@@ -309,9 +317,40 @@ body[data-view='fgo'] {
   }
 
   .fg-list > .fg-heading:first-of-type,
-  .fg-list > .fg-section:first-of-type > .fg-heading { padding-right: 270px; }
+  .fg-list > .fg-section:first-of-type > .fg-heading,
+  .fg-empty .fg-title { padding-right: 270px; }
 }
 .fg-section + .fg-section { margin-top: 36px; }
+
+// A search that leaves nobody: said in the page's own type, with the way back beside it.
+.fg-empty {
+  padding-top: var(--sp-8);
+
+  p {
+    margin: var(--sp-8) 0 var(--sp-20);
+    font-size: var(--fs-2xl);
+    font-style: italic;
+    color: $fg-mist;
+  }
+}
+
+.fg-empty-clear {
+  padding: 10px var(--sp-20);
+  border: 1px solid $fg-gold;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: $fg-gold-light;
+  font-family: var(--fg-engraved);
+  font-weight: 600;
+  font-size: var(--fs-sm);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background-color 0.2s, color 0.2s;
+
+  &:hover { background: $fg-gold; color: $fg-navy; }
+  &:focus-visible { outline: 2px solid $fg-gold-light; outline-offset: 3px; }
+}
 
 .fg-heading {
   display: flex;
@@ -503,6 +542,10 @@ h1.fg-title { font-size: 40px; }
     width: min(100%, 420px);
     margin: 0 auto;
   }
+
+  // The outer ring's buttons stand out past the circle's own box; drawn a little smaller, they
+  // stay clear of the screen's edge.
+  .fg-circle { width: 96%; margin-inline: auto; }
 
   .fg-grid { grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); }
   .fg-badge { top: -6px; left: -6px; width: 28px; height: 28px; }
