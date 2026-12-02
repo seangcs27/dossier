@@ -65,7 +65,7 @@ const CREDITS: Record<Exclude<FooterGame, 'hololive'>, GameCredits> = {
         from: [['Holojang official site', 'https://www.holo-jong.com/'], ['COVER', 'https://hololivepro.com/news/20261009-01-309/'], ['Mahjong Soul', 'https://mahjongsoul.yo-star.com/']],
       },
       {
-        what: 'Characters and their art; gifts and unlocks',
+        what: 'Characters, their art and profiles; gifts and unlocks',
         from: [['Holojang official site', 'https://www.holo-jong.com/'], ['Gamerch', 'https://gamerch.com/holo-jong/']],
       },
     ],

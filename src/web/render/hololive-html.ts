@@ -1,6 +1,8 @@
 import { crumbsHtml, escHtml } from '../format';
-import { AFFECTION, GIFTS, GROUPS, UNLOCKS, type Gift, type Member } from '../holojong-members';
+import { AFFECTION, AFFINITY_UNLOCKS, AFFINITY_WAYS, GIFTS, GROUPS, UNLOCKS, type Gift, type Member } from '../holojong-members';
 import { LINKS } from '../holojong-links';
+import { PROFILES } from '../holojong-profiles';
+import { PROFILES_EN } from '../holojong-profiles-en';
 
 // The Hololive page (#/hololive), where the sidebar's tile lands, which leads to hololive's two
 // games; and Holojang's characters (#/holojong). Both in hololive Dreams' world
@@ -64,6 +66,18 @@ function giftHtml(gift: Gift): string {
     </li>`;
 }
 
+// The rows of a set of unlocks, as the characters page and a character's own both draw them.
+const rowsHtml = (rows: [string, string][]): string =>
+  `<dl class="jong-unlocks">${rows.map(([when, what]) => `
+            <div><dt>${when}</dt><dd>${what}</dd></div>`).join('')}
+          </dl>`;
+
+// Affection: how it is raised and what it unlocks, the same for every character.
+const affinityHtml = (): string => `
+          <h3 class="hm-head">Affection <small>raised by playing</small></h3>
+          ${rowsHtml(AFFINITY_WAYS)}
+          ${rowsHtml(AFFINITY_UNLOCKS)}`;
+
 /** Holojang's characters, their favourite gifts and what each one unlocks. */
 export function holojongHtml(): string {
   return `
@@ -83,10 +97,11 @@ export function holojongHtml(): string {
         <ul class="jong-gifts">${(Object.keys(GIFTS) as Gift[]).map(giftHtml).join('')}</ul>
       </section>
       <section class="hm-section">
-        <h3 class="hm-head">Unlocks <small>the same for every character</small></h3>
-        <dl class="jong-unlocks">${UNLOCKS.map(([when, what]) => `
-          <div><dt>${when}</dt><dd>${what}</dd></div>`).join('')}
-        </dl>
+        <h3 class="hm-head">Star rank unlocks <small>the same for every character</small></h3>
+        ${rowsHtml(UNLOCKS)}
+      </section>
+      <section class="hm-section jong-affinity">
+        ${affinityHtml()}
       </section>
     </div>
   `;
@@ -105,6 +120,43 @@ function jongStep(m: Member, group: string, rel: 'prev' | 'next'): string {
       <svg viewBox="0 0 16 16" aria-hidden="true">${arrow}</svg>
       <span><small>${escHtml(group)}</small>${escHtml(m[1])}</span>
     </a>`;
+}
+
+// Her in-game profile: the English (ours) over the Japanese the game prints.
+function profileHtml(id: string): string {
+  const p = PROFILES[id];
+  if (!p) return '';
+  const en = PROFILES_EN[id] ?? [];
+  return `
+          <h3 class="hm-head">Profile</h3>
+          <div class="jc-profile-text">
+            ${en.length ? `<p class="jc-en">${en.map(escHtml).join(' ')}</p>` : ''}
+            <p class="jc-jp" lang="ja">${p.ja.map(escHtml).join('<br>')}</p>
+            <p class="jc-note">The game's own text, in Japanese${en.length ? "; the English is an unofficial translation" : ''}. <a href="${escHtml(p.source)}" target="_blank" rel="noopener noreferrer">Source</a></p>
+          </div>`;
+}
+
+// Every picture of her the pages have: the game's full-length art and bust, and her two
+// illustrations, before and after her awakening. Each opens at its own size.
+function galleryHtml(id: string, name: string): string {
+  const shots: [string, string, string][] = [
+    ['Full-length', `icons/holojong/full/${id}.webp`, '560 / 800'],
+    ['Bust', `icons/holojong/art/${id}.webp`, '480 / 644'],
+    ['Before awakening', `icons/holojong/awaken/${id}-1.webp`, '1 / 1'],
+    ['After awakening', `icons/holojong/awaken/${id}-2.webp`, '1 / 1'],
+  ];
+  return `
+      <section class="hm-section jc-gallery" aria-labelledby="jc-art">
+        <h3 class="hm-head" id="jc-art">Art <small>${shots.length}</small></h3>
+        <ul>${shots.map(([label, src, ratio]) => `
+          <li>
+            <a href="${src}" target="_blank" rel="noopener" style="--r: ${ratio}">
+              <img src="${src}" alt="${escHtml(name)}: ${escHtml(label)}" loading="lazy" decoding="async" onerror="this.closest('li').remove()">
+            </a>
+            <span>${label}</span>
+          </li>`).join('')}
+        </ul>
+      </section>`;
 }
 
 /** One Holojang character's page: the game's full-length art of her, who she is and what she likes. */
@@ -143,16 +195,21 @@ export function holojongCharacterHtml(id: string): string {
           ${link ? `<nav class="jc-links" aria-label="${escHtml(name)} elsewhere">
             ${ext(link[1], 'X')}${ext(link[2], 'YouTube')}${ext(`https://www.holo-jong.com/#popup-${link[0]}`, 'Official page')}
           </nav>` : ''}
+          ${profileHtml(id)}
+          ${link ? `<div class="jc-voice">
+            <h3 class="hm-head">Voice sample</h3>
+            <audio controls preload="none" src="https://www.holo-jong.com/wp-content/uploads/${link[0]}.mp3"></audio>
+          </div>` : ''}
           <h3 class="hm-head">Favourite gifts <small>affection given</small></h3>
           <ul class="jong-items">${GIFTS[gift].map(([ja, en], n) => `
             <li><b>${escHtml(en)}</b> <span lang="ja">${escHtml(ja)}</span> <small>+${AFFECTION[n].toLocaleString('en-US')}</small></li>`).join('')}
           </ul>
-          <h3 class="hm-head">Unlocks</h3>
-          <dl class="jong-unlocks">${UNLOCKS.map(([when, what]) => `
-            <div><dt>${when}</dt><dd>${what}</dd></div>`).join('')}
-          </dl>
+          <h3 class="hm-head">Star rank unlocks</h3>
+          ${rowsHtml(UNLOCKS)}
+          ${affinityHtml()}
         </div>
       </section>
+      ${galleryHtml(id, name)}
     </div>
   `;
 }

@@ -91,3 +91,20 @@ export const GROUPS: [group: string, members: Member[]][] = [
     ['outside-kikirara-vivi', 'Kikirara Vivi', '綺々羅々ヴィヴィ', 'cosmetics'],
   ]],
 ];
+
+/**
+ * Affection, the other way a character unlocks things (added 2 December 2026, from Game8's,
+ * HJNote's and Gamerch's guides, which agree; the game has no official page for it). Apart
+ * from the star rank above: that is raised by drawing the character again, this by playing.
+ */
+export const AFFINITY_WAYS: [how: string, what: string][] = [
+  ['A gift', 'Three times as much if she likes it (the gifts above). A daily limit, shared by every character'],
+  ['A match with her', 'With her as your character or support. In single mode it is a fixed +20, for 5 matches a day'],
+  ['Missions', 'The ones about her affection and about matches played with her'],
+];
+
+export const AFFINITY_UNLOCKS: [when: string, what: string][] = [
+  ['Each of 5 levels', 'The next of her stories, in order, and new voices'],
+  ['Missions on the way', 'Titles and accessories'],
+  ['At the top, with the items it takes', 'Form a bond: a bond story and voice, and her exclusive stamp'],
+];
