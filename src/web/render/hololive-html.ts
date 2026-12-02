@@ -137,13 +137,14 @@ function profileHtml(id: string): string {
 }
 
 // Every picture of her the pages have: the game's full-length art and bust, and her two
-// illustrations, before and after her awakening. Each opens at its own size.
+// illustrations, before and after her awakening, and her mahjong tile. Each opens at its own size.
 function galleryHtml(id: string, name: string): string {
   const shots: [string, string, string][] = [
     ['Full-length', `icons/holojong/full/${id}.webp`, '560 / 800'],
     ['Bust', `icons/holojong/art/${id}.webp`, '480 / 644'],
     ['Before awakening', `icons/holojong/awaken/${id}-1.webp`, '1 / 1'],
     ['After awakening', `icons/holojong/awaken/${id}-2.webp`, '1 / 1'],
+    ['Mahjong tile', `icons/holojong/tile/${id}.webp`, '377 / 508'],
   ];
   return `
       <section class="hm-section jc-gallery" aria-labelledby="jc-art">

@@ -441,10 +441,15 @@ backgrounds).
 - `.op-card-body` is a plain rectangle — `overflow: hidden`, no corner treatment. The
   hover lift (`translateY(-2px)`) sits on the `<a>`, so card and rarity tab travel
   together as one object.
-- `.op-overlay` paints a transparent → black gradient over the lower art and holds name,
-  alter epithet, class glyph + class label, the branch line (`.op-serial`: branch glyph +
-  branch name, so each glyph sits beside the name it stands for), and `.op-cta` (a 4px bar that
-  grows to 32px on hover to become the "View operator" CTA).
+- `.op-overlay` paints a transparent → navy gradient over the lower art (clear to 55%, so the
+  chest and props show) and holds name, alter epithet, class glyph + class label, the branch
+  line (`.op-serial`: branch glyph + branch name, so each glyph sits beside the name it stands
+  for), and `.op-cta` (nothing at rest; it grows to 32px on hover to become the "View
+  operator" CTA). The name reserves no second line: the overlay is bottom-anchored, so a long
+  name grows upward and the rows under it stay aligned. The nation strip up the left edge
+  (`.op-edge`) is kept faint, 22%, since it repeats on every card. Polished 2 December 2026,
+  the owner's pick of three mocked directions (a black roster plate and a PRTS hazard-tape
+  tag were the others).
 - `.op-stars` is a **sibling** of `.op-card-body`, not a child — a folded-corner tab
   at `left: 100%`, abutting the card's right edge with no overlap and extending into the
   24px column gutter. Its height *is* the rarity. `.op-card` itself must stay unclipped
@@ -925,7 +930,8 @@ set and information architecture all follow theirs, so read
 - **Page** — the selected artwork fills a fixed background at low opacity, faded into
   `--bg`. Art column left (breadcrumb, splash, a vertical skin-thumbnail rail overlaying
   the art, illustrator caption); a fixed data panel right, collapsing to one column below
-  1200px. Clicking the art opens `art-viewer.ts`: a centred modal `<dialog>` popup (960×840
+  1200px. The still holds its square before it loads (`.splash-art`), with the outfit's
+  avatar blurred in its middle (`.splash-wait`) until it does. Clicking the art opens `art-viewer.ts`: a centred modal `<dialog>` popup (960×840
   at most, the page dimmed around it, an X in its top-right corner) with the piece at 2048px;
   zoom, 50–400% (every piece opens at 100%, which fits the stage), by buttons, slider, wheel,
   a two-finger pinch on a screen or a trackpad; drag to pan once zoomed in; and every piece
@@ -992,8 +998,9 @@ set and information architecture all follow theirs, so read
   Flutter (small and low) and Nian's Unfettered Freedom (4% small): those two entries in
   `l2d-fit.json` are set from that match, checked by eye, and `measure-l2d-fit --force` would put
   the wrong ones back.
-- **Panel** — rarity-tinted strip with stars, then faction badge + serif operator name (the
-  alter epithet in `--dim`) + class / branch / position row. The badge is the operator's most
+- **Panel** — a 4px band in the rarity's colour, then faction badge + the stars over a serif
+  operator name (the alter epithet in `--dim`) + class / branch / position row (the stars sat
+  at 8px on a tinted strip until 2 December 2026; Endfield's dossier keeps that strip). The badge is the operator's most
   specific faction (team, else group, else nation), painted as a luminance mask in one colour
   for every operator (the accent's gold at 60%, as on the back of a card; it followed rarity
   until the owner found that odd, and gold was their pick over a pale neutral). A crossover
@@ -1012,7 +1019,9 @@ set and information architecture all follow theirs, so read
 - **Tabs** — Attributes, Talents, Skills, Modules, RIIC, Misc. Every panel opens with its
   own controls above a rule. **Elite and potential are shared state across panels**, unlike
   the reference, which resets them per tab.
-- **Attributes** — elite button group, level slider + typed input, module checkbox/pills,
+- **Attributes** — elite button group, level slider + typed input, module checkbox/pills
+  (never disabled: picking a pill turns the module on; 2 December 2026, with the words
+  "Elite" and "Potential" before their controls),
   trust checkbox + 0–200 input, and a potential menu of the game's rank badges with no words
   (a menu button, since a native `<select>` can't show images). Like the reference it offers
   Potential 1 plus only the ranks that change a stat shown here — Makoto Yuki gets 1, 2, 4, 6.
@@ -1896,7 +1905,7 @@ the download), in a white tile frame on a blue back. A new character is one line
 full-length art the official site shows when a character is opened (`big.webp`, 700x1000 on
 transparency, baked to 560 wide in `icons/holojong/full/`), her favourite gifts and unlocks, her
 X, YouTube and official-page links, and previous and next. The art, the name lettering the site
-also has (`icons/holojong/name/`, baked, not shown yet) and `holojong-links.ts` come from the
+also has (`icons/holojong/name/`, on the violet plate) and `holojong-links.ts` come from the
 home page's `js-char-popup-data` JSON by `node scripts/bake-holojong-art.mjs` (by hand; `--force`
 to take every file again). **Her page also has** (2 December 2026, the owner's "focus on the
 characters' data and art"): **her in-game profile**, three or four lines in Japanese, with our
@@ -1908,7 +1917,10 @@ about 100 KB) in the browser's own `<audio>` with `preload="none"`, so no script
 and nothing is fetched until it is pressed; and **an Art section**: her full-length art, the
 bust and her two illustrations before and after her awakening (`icons/holojong/awaken/<id>-1`
 and `-2`, 640px, 3.5 MB for the 74, cut from the game by Gamerch's wiki, JPEG with a fade on the
-right edge). The same script bakes them, by hand (`--force` to take every file again). **The
+right edge), and **her mahjong tile** (`icons/holojong/tile/<id>.webp`, 360px, 572 KB for the 37,
+the official site's `hai-2x/chara/<key>.webp`: her chibi face on a white tile, the one the
+owner did not want for the roster's faces and asked for on 2 December 2026 as a picture of its
+own). The same scripts bake them, by hand (`--force` to take every file again). **The
 gifts, their values and the unlocks were checked on 2 December 2026** against Gamerch's table
 and its 37 character pages and, for the gifts, HJNote (`holojong.com`): no difference. They are
 all **fan-compiled; no official or datamined source exists** (searched in Japanese and English).

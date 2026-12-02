@@ -2,8 +2,8 @@
 //   node scripts/bake-holojong-art.mjs [--force]
 // The home page carries each character's popup as one JSON blob (`js-char-popup-data`): the
 // full-length art (`big`, 700x1000 on transparency), the name lettering (`nameImg`, 670x250),
-// her X and YouTube. The art is baked to icons/holojong/full/<roster id>.webp (560 wide) and
-// icons/holojong/name/<roster id>.webp (480 wide), tracked, and the links are written to
+// her mahjong tile (`hai2x`, her chibi face on a white tile, 754x1016), her X and YouTube. The art is baked to icons/holojong/full/<roster id>.webp (560 wide) and
+// icons/holojong/name/<roster id>.webp (480 wide) and icons/holojong/tile/<roster id>.webp (360 wide), tracked, and the links are written to
 // src/web/holojong-links.ts. A character is matched to the hololive Dreams roster id by her
 // Japanese name in src/web/holojong-members.ts. Not part of the build: it would fail on a site
 // that changed, and the art does not.
@@ -38,7 +38,7 @@ for (const [, id, nameJa] of members) {
   }
   const p = popups[key];
   links[id] = [key, p.x, p.youtube.replace(/\?sub_confirmation=1$/, '')];
-  for (const [dir, src, width] of [['full', p.big, 560], ['name', p.nameImg, 480]]) {
+  for (const [dir, src, width] of [['full', p.big, 560], ['name', p.nameImg, 480], ['tile', p.hai2x, 360]]) {
     const file = path.join(root, 'icons/holojong', dir, `${id}.webp`);
     if (!force && await exists(file)) continue;
     const r = await fetch(new URL(src, SITE), { headers: { 'user-agent': 'Mozilla/5.0 (dossier bake)' } });
