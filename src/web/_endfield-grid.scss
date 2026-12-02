@@ -147,9 +147,9 @@ $ef-world: "body:is([data-view='endfield'], [data-view='endfield-detail'])";
   --ef-el: #{map.get($ef-elements, physical)};
   display: grid;
   grid-template-columns: minmax(0, 1.4fr) minmax(360px, 1fr);
-  // What the window has under the topbar (77px) and over the strip (about 180px), so that
+  // What the window has under the topbar (77px) and over the strip (about 230px), so that
   // the strip stands at the foot of a desktop window; a plate taller than that wins.
-  min-height: clamp(440px, calc(100vh - 258px), 880px);
+  min-height: clamp(440px, calc(100vh - 307px), 880px);
   border-bottom: var(--ef-line);
 
   @each $name, $colour in $ef-elements {
@@ -420,8 +420,9 @@ $ef-world: "body:is([data-view='endfield'], [data-view='endfield-detail'])";
   --fade-r: 0px;
   display: flex;
   gap: 18px;
-  padding: 18px 32px 22px;
+  padding: 18px 32px 14px;
   overflow-x: auto;
+  scroll-snap-type: x proximity;
   // An edge with more past it fades out (the view marks which); the fade is a mask, so it
   // takes the art with it and not just a colour laid over the paper.
   mask-image: linear-gradient(90deg, transparent, #000 var(--fade-l), #000 calc(100% - var(--fade-r)), transparent);
@@ -450,39 +451,75 @@ $ef-world: "body:is([data-view='endfield'], [data-view='endfield-detail'])";
   margin-top: var(--sp-8);
 }
 
+// A frame: the operator's face and shoulders, which the build cuts from the splash on the
+// bust's own framing (scripts/lib/endfield-thumb.mjs) at about twice this size, the element as a
+// rule along its foot, and the one picked held in four yellow corner marks, the drafting
+// grid's registration marks. The strip is a carousel: it snaps to a frame, and the one put up
+// scrolls to its middle (views/endfield.ts).
 .ef-thumb {
+  --el: #{$ef-ink-soft};
+  position: relative;
+  flex: none;
+  width: 104px;
+  height: 156px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  scroll-snap-align: center;
+
+  @each $name, $colour in $ef-elements {
+    &[data-element='#{$name}'] { --el: #{$colour}; }
+  }
+
+  &::before {
+    --c: transparent;
+    content: '';
+    position: absolute;
+    inset: -6px;
+    background:
+      linear-gradient(var(--c), var(--c)) 0 0 / 14px 3px,
+      linear-gradient(var(--c), var(--c)) 0 0 / 3px 14px,
+      linear-gradient(var(--c), var(--c)) 100% 0 / 14px 3px,
+      linear-gradient(var(--c), var(--c)) 100% 0 / 3px 14px,
+      linear-gradient(var(--c), var(--c)) 0 100% / 14px 3px,
+      linear-gradient(var(--c), var(--c)) 0 100% / 3px 14px,
+      linear-gradient(var(--c), var(--c)) 100% 100% / 14px 3px,
+      linear-gradient(var(--c), var(--c)) 100% 100% / 3px 14px;
+    background-repeat: no-repeat;
+    pointer-events: none;
+  }
+
+  &:hover::before { --c: #{$ef-ink}; }
+  &[aria-pressed='true']::before { --c: #{$ef-yellow}; }
+  &:focus-visible { outline: 3px solid $ef-ink; outline-offset: 8px; }
+}
+
+.ef-thumb-art {
   position: relative;
   display: grid;
   place-items: center;
-  width: 54px;
-  height: 108px;
-  padding: 0;
-  border: 0;
+  height: 100%;
   overflow: hidden;
   background: $ef-rule;
-  cursor: pointer;
-  opacity: 0.78;
-  transition: opacity 0.16s;
 
+  // A bust in place of a frame is twice as tall as it is wide; it shows from its top.
   img {
     position: absolute;
     inset: 0;
     width: 100%;
     height: 100%;
     object-fit: cover;
-    object-position: 50% 8%;
+    object-position: 50% 0;
   }
 
-  &:hover { opacity: 1; }
-
-  &[aria-pressed='true'] {
-    opacity: 1;
-    outline: 3px solid $ef-yellow;
-    outline-offset: 2px;
-    box-shadow: 0 0 0 5px $ef-ink;
+  &::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 0;
+    height: 3px;
+    background: var(--el);
   }
-
-  &:focus-visible { outline: 3px solid $ef-ink; outline-offset: 2px; }
 }
 
 .ef-thumb-letter {
@@ -543,7 +580,7 @@ $ef-world: "body:is([data-view='endfield'], [data-view='endfield-detail'])";
   .ef-quote { font-size: var(--fs-base); }
   .ef-facts { display: none; }
   .ef-strip { padding-block: var(--sp-12) var(--sp-16); }
-  .ef-thumb { width: 46px; height: 92px; }
+  .ef-thumb { width: 84px; height: 126px; }
 }
 
 // Under 900px the art goes over the file, a little under a phone's width tall.

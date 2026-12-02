@@ -1,4 +1,4 @@
-import { endfieldIconUrl, endfieldPortraitUrl, endfieldSplashUrl } from '../../shared/api/hella-api';
+import { endfieldFrameUrl, endfieldIconUrl, endfieldPortraitUrl, endfieldSplashUrl } from '../../shared/api/hella-api';
 import { getEndfieldOperators, type EndfieldOperator } from '../endfield-index';
 import { escHtml } from '../format';
 import { focusSelector, riseLines, settlePress, sinkLines, unsink, watchFilterTab } from '../filter-box';
@@ -100,8 +100,8 @@ function featureHtml(op: EndfieldOperator, at: number, of: number): string {
 }
 
 // The strip, a group to each rarity there is, highest first as the roster is baked. A frame
-// is the bust from the card, with the name's first letter under it for an operator the
-// build has no bust of (Si, today).
+// is the face and shoulders the build cut from the splash, then the bust from the card where
+// it has none, with the name's first letter under it for an operator the build has no bust of.
 function stripHtml(ops: EndfieldOperator[], current: string): string {
   const rarities = [...new Set(ops.map(op => op.rarity))].sort((a, b) => b - a);
   return rarities.map((r) => {
@@ -112,10 +112,14 @@ function stripHtml(ops: EndfieldOperator[], current: string): string {
         <div class="ef-strip-row">
           ${group.map(op => `
             <button type="button" class="ef-thumb" data-id="${escHtml(op.id)}" aria-pressed="${op.id === current}"
+                    data-element="${escHtml(op.element.toLowerCase())}"
                     data-tip="${escHtml(op.name + (op.variant ? ` (${op.variant})` : ''))}"
                     aria-label="${escHtml(op.name + (op.variant ? ` (${op.variant})` : ''))}">
-              <span class="ef-thumb-letter" aria-hidden="true">${escHtml(op.name[0])}</span>
-              ${op.noPortrait ? '' : `<img src="${endfieldPortraitUrl(op.id)}" alt="" loading="lazy" onerror="this.remove()">`}
+              <span class="ef-thumb-art">
+                <span class="ef-thumb-letter" aria-hidden="true">${escHtml(op.name[0])}</span>
+                ${op.noPortrait ? '' : `<img src="${endfieldFrameUrl(op.id)}" alt="" loading="lazy"
+                      onerror="this.onerror = () => this.remove(); this.src = '${endfieldPortraitUrl(op.id)}'">`}
+              </span>
             </button>`).join('')}
         </div>
       </div>`;
@@ -197,7 +201,7 @@ function render(container: HTMLElement): void {
     show.querySelectorAll<HTMLElement>('.ef-thumb').forEach((thumb) => {
       const on = thumb.dataset.id === state.featured;
       thumb.setAttribute('aria-pressed', String(on));
-      if (on) thumb.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+      if (on) thumb.scrollIntoView({ block: 'nearest', inline: 'center' });
     });
     // The arrow pressed was rebuilt with the plate; the focus goes to its replacement.
     if (focusStep) slot.querySelector<HTMLElement>(`[data-step="${focusStep}"]`)?.focus();

@@ -21,6 +21,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
 import { known, parseOperatorPage } from './lib/endfield-page.mjs';
+import { findBust } from './lib/endfield-thumb.mjs';
 
 const outDir = path.join(
   path.dirname(fileURLToPath(import.meta.url)), '..', 'src', 'shared', 'generated', 'endfield',
@@ -28,6 +29,7 @@ const outDir = path.join(
 const OPERATORS_FILE = path.join(outDir, 'operators.json');
 const portraitDir = path.join(outDir, 'portraits');
 const splashDir = path.join(outDir, 'splash');
+const frameDir = path.join(outDir, 'frames');
 const iconDir = path.join(outDir, 'icons');
 const detailDir = path.join(outDir, 'operator-details');
 
@@ -81,8 +83,22 @@ const WARFARIN_ICONS = 'https://static.warfarin.wiki/v5/charicon';
 // The glyphs are shown at 11 to 28px.
 const GLYPH_SIZE = 64;
 
+// The filmstrip's frame of each operator, cut from the 2048px original of their splash at
+// about twice the 104x156 it is shown at. Where it is cut is the top two thirds of their bust,
+// found on the splash by matching (lib/endfield-thumb.mjs), so a frame is framed as the bust
+// is, a face and shoulders, and three times as sharp. A box here, on the splash as baked at
+// SPLASH_WIDTH and as wide as the frame's 2:3 needs, overrides the match where the bust's
+// own framing put the face badly: Argent Flow's bust is cut from his splash, wide, and his
+// face sat small at the frame's left.
+const FRAME = { width: 336, height: 504 };
+const FRAME_BOX = {
+  chr_0037_minghe: { left: 465, top: 180, width: 120 },
+};
+// A match below this is taken to have found the wrong place, and the frame is left out.
+const FRAME_MIN_SCORE = 0.8;
+
 // Downloads the images of one set that are not already on disk, each re-encoded to WebP by
-// `encode`, which is handed the download as a sharp pipeline. An image is { file, name,
+// `encode`, which is handed the download as a sharp pipeline and the image it is. An image is { file, name,
 // label }: the wiki's file, the name it is baked under, and what the summary line calls it.
 // With `width`, what is fetched is the wiki's own thumbnail that wide in place of the
 // original. An image that cannot be had is left out, and whatever shows it falls back.
@@ -114,7 +130,7 @@ async function bakeImages(set, dir, images, encode, width) {
         if (!url) throw new Error('not on the wiki');
         const res = await timedFetch(url);
         if (!res.ok) throw new Error(String(res.status));
-        const webp = await encode(sharp(Buffer.from(await res.arrayBuffer()))).toBuffer();
+        const webp = await (await encode(sharp(Buffer.from(await res.arrayBuffer())), img)).toBuffer();
         await writeFile(path.join(dir, `${img.name}.webp`), webp);
         onDisk.add(`${img.name}.webp`);
       } catch (err) {
@@ -232,6 +248,36 @@ async function buildRoster() {
       console.warn(`endfield portraits: no card icon of ${Id} on warfarin.wiki (${err.message})`);
     }
   }
+  // The frames: a box for each operator without one on disk who has a splash and a bust.
+  const framesOnDisk = new Set(await readdir(frameDir).catch(() => []));
+  const frameBox = new Map();
+  for (const { Id } of rows) {
+    if (framesOnDisk.has(`${Id}.webp`) || !portraits.has(`${Id}.webp`)) continue;
+    if (FRAME_BOX[Id]) { frameBox.set(Id, FRAME_BOX[Id]); continue; }
+    try {
+      const bust = await findBust(path.join(portraitDir, `${Id}.webp`), path.join(splashDir, `${Id}.webp`), SPLASH_WIDTH);
+      if (bust.score < FRAME_MIN_SCORE) throw new Error(`best match ${bust.score.toFixed(2)}`);
+      const unit = bust.width / 180;
+      frameBox.set(Id, { left: bust.left + 30 * unit, top: bust.top, width: 120 * unit });
+    } catch (err) {
+      console.warn(`endfield frames: no frame of ${Id} (${err.message})`);
+    }
+  }
+  // The originals are 2048px PNGs of 2 to 7 MB, fetched once each and kept as the frame.
+  await bakeImages(
+    'frames', frameDir, art('Splash').filter(img => frameBox.has(img.name) || framesOnDisk.has(`${img.name}.webp`)),
+    async (pipeline, img) => {
+      const box = frameBox.get(img.name);
+      const k = (await pipeline.metadata()).width / SPLASH_WIDTH;
+      return pipeline
+        .extract({
+          left: Math.round(box.left * k), top: Math.round(box.top * k),
+          width: Math.round(box.width * k), height: Math.round(box.width * 1.5 * k),
+        })
+        .resize(FRAME.width, FRAME.height)
+        .webp({ quality: 80, effort: 4 });
+    },
+  );
   // A glyph for each class, element and weapon type the roster has, named as
   // endfieldIconUrl() asks for it. The wiki files one under the value's own name
   // ('Guard.png', 'Great Sword.png') and draws it beside the word on its own pages: white on
