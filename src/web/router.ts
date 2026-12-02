@@ -13,6 +13,7 @@ export type Route =
   | { view: 'holodori-mahjong' }
   | { view: 'hololive' }
   | { view: 'holojong' }
+  | { view: 'holojong-character'; id: string }
   | { view: 'holodori-holomem'; id: string }
   | { view: 'holodori-card'; id: string }
   | { view: RosterGame };
@@ -40,6 +41,8 @@ export function parseHash(hash: string): Route {
   // The Hololive page leads to hololive's two games, and Holojang's characters are its own.
   if (hash === '#/hololive') return { view: 'hololive' };
   if (hash === '#/holojong') return { view: 'holojong' };
+  const jong = /^#\/holojong\/([^/]+)$/.exec(hash);
+  if (jong) return { view: 'holojong-character', id: decodeURIComponent(jong[1]) };
   // hololive Dreams opens on its front page; its roster, the sticker sheet, is a page under it.
   if (hash === '#/holodori') return { view: 'holodori-home' };
   if (hash === '#/holodori/holomems') return { view: 'holodori' };

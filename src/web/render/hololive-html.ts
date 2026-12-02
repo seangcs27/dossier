@@ -1,5 +1,6 @@
-import { escHtml } from '../format';
+import { crumbsHtml, escHtml } from '../format';
 import { AFFECTION, GIFTS, GROUPS, UNLOCKS, type Gift, type Member } from '../holojong-members';
+import { LINKS } from '../holojong-links';
 
 // The Hololive page (#/hololive), where the sidebar's tile lands, which leads to hololive's two
 // games; and Holojang's characters (#/holojong). Both in hololive Dreams' world
@@ -43,8 +44,8 @@ export function hololiveHtml(): string {
 function memberHtml([id, name, nameJa, gift]: Member): string {
   return `
     <li class="jong-member">
-      <span class="jong-tile">${portrait(id)}</span>
-      <b>${escHtml(name)}</b>
+      <a class="jong-tile" href="#/holojong/${id}" aria-label="${escHtml(name)}">${portrait(id)}</a>
+      <b><a href="#/holojong/${id}">${escHtml(name)}</a></b>
       <span class="jong-ja" lang="ja">${escHtml(nameJa)}</span>
       <span class="jong-fav">${escHtml(GIFTS[gift][0][1])}</span>
     </li>`;
@@ -86,6 +87,68 @@ export function holojongHtml(): string {
         <dl class="jong-unlocks">${UNLOCKS.map(([when, what]) => `
           <div><dt>${when}</dt><dd>${what}</dd></div>`).join('')}
         </dl>
+      </section>
+    </div>
+  `;
+}
+
+/** Whether Holojang has the character. */
+export const knowsJongMember = (id: string): boolean => members.some(m => m[0] === id);
+
+const full = (id: string, alt: string): string =>
+  `<img src="icons/holojong/full/${id}.webp" alt="${escHtml(alt)}" width="560" height="800" decoding="async" onerror="this.remove()">`;
+
+function jongStep(m: Member, group: string, rel: 'prev' | 'next'): string {
+  const arrow = rel === 'prev' ? '<path d="M10 3.5L5.5 8l4.5 4.5"></path>' : '<path d="M6 3.5L10.5 8 6 12.5"></path>';
+  return `
+    <a class="hm-step ${rel}" href="#/holojong/${m[0]}" rel="${rel}" aria-label="${rel === 'prev' ? 'Previous' : 'Next'}: ${escHtml(m[1])}">
+      <svg viewBox="0 0 16 16" aria-hidden="true">${arrow}</svg>
+      <span><small>${escHtml(group)}</small>${escHtml(m[1])}</span>
+    </a>`;
+}
+
+/** One Holojang character's page: the game's full-length art of her, who she is and what she likes. */
+export function holojongCharacterHtml(id: string): string {
+  const i = members.findIndex(m => m[0] === id);
+  const trail = crumbsHtml(i < 0 ? undefined : members[i][1], '#/holojong', 'Characters');
+  if (i < 0) {
+    return `<div class="roster-page jong-page"><div class="hm-trail">${trail}</div><p class="hm-none">Unknown character</p></div>`;
+  }
+  const [, name, nameJa, gift] = members[i];
+  const group = GROUPS.find(([, list]) => list.some(m => m[0] === id))![0];
+  const prev = members[(i - 1 + members.length) % members.length];
+  const next = members[(i + 1) % members.length];
+  const groupOf = (m: Member): string => GROUPS.find(([, list]) => list.includes(m))![0];
+  const link = LINKS[id];
+  const ext = (href: string, label: string): string =>
+    `<a class="jc-link" href="${escHtml(href)}" target="_blank" rel="noopener noreferrer">${label}</a>`;
+  return `
+    <div class="roster-page jong-page jc-page">
+      <div class="hm-trail">
+        ${trail}
+        <nav class="hm-steps" aria-label="Other characters">
+          ${jongStep(prev, groupOf(prev), 'prev')}
+          ${jongStep(next, groupOf(next), 'next')}
+        </nav>
+      </div>
+      <section class="jc-top">
+        <div class="jc-stage">${full(id, name)}</div>
+        <div class="jc-profile">
+          <p class="hm-no">${escHtml(group)} · ${i + 1} of ${members.length}</p>
+          <h2 class="lettered hm-name">${escHtml(name)}</h2>
+          <p class="jc-ja" lang="ja">${escHtml(nameJa)}</p>
+          ${link ? `<nav class="jc-links" aria-label="${escHtml(name)} elsewhere">
+            ${ext(link[1], 'X')}${ext(link[2], 'YouTube')}${ext(`https://www.holo-jong.com/#popup-${link[0]}`, 'Official page')}
+          </nav>` : ''}
+          <h3 class="hm-head">Favourite gifts <small>affection given</small></h3>
+          <ul class="jong-items">${GIFTS[gift].map(([ja, en], n) => `
+            <li><b>${escHtml(en)}</b> <span lang="ja">${escHtml(ja)}</span> <small>+${AFFECTION[n].toLocaleString('en-US')}</small></li>`).join('')}
+          </ul>
+          <h3 class="hm-head">Unlocks</h3>
+          <dl class="jong-unlocks">${UNLOCKS.map(([when, what]) => `
+            <div><dt>${when}</dt><dd>${what}</dd></div>`).join('')}
+          </dl>
+        </div>
       </section>
     </div>
   `;

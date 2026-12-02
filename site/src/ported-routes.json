@@ -5,6 +5,7 @@
   "#/ptn": "ptn/",
   "#/hololive": "hololive/",
   "#/holojong": "holojong/",
+  "#/holojong/": "holojong/",
   "#/holodori": "holodori/",
   "#/holodori/holomems": "holodori/holomems/",
   "#/holodori/songs": "holodori/songs/",

@@ -1,4 +1,4 @@
-import { hololiveHtml, holojongHtml } from '../render/hololive-html';
+import { hololiveHtml, holojongCharacterHtml, holojongHtml } from '../render/hololive-html';
 import { hideSearch } from '../shell';
 
 // The Hololive page (#/hololive) and Holojang's characters (#/holojong). Both are drawn whole
@@ -12,4 +12,9 @@ export function mountHololive(container: HTMLElement): void {
 export function mountHolojong(container: HTMLElement): void {
   hideSearch();
   container.innerHTML = holojongHtml();
+}
+
+export function mountHolojongCharacter(container: HTMLElement, id: string): void {
+  hideSearch();
+  container.innerHTML = holojongCharacterHtml(id);
 }

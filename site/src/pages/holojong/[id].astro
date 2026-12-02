@@ -1,0 +1,26 @@
+---
+import Shell from '../../layouts/Shell.astro';
+import { GROUPS } from '@web/holojong-members';
+import { holojongCharacterHtml } from '@web/render/hololive-html';
+
+export function getStaticPaths() {
+  return GROUPS.flatMap(([group, list]) => list.map(([id, name]) => ({ params: { id }, props: { name, group } })));
+}
+
+const { id } = Astro.params;
+const { name, group } = Astro.props;
+---
+<Shell
+  view="holojong-character"
+  title={`${name} — Holojang — Dossier`}
+  description={`${name} (${group}) in hololive Mahjong -Holojang-: the game's art of her, her favourite gifts and what she unlocks.`}
+>
+  <Fragment set:html={holojongCharacterHtml(id!)} />
+</Shell>
+
+<script>
+  import { hideSearch } from '@web/shell';
+  import { onPage } from '../../lib/page';
+
+  onPage('holojong-character', () => hideSearch());
+</script>
