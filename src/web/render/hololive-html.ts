@@ -1,5 +1,5 @@
 import { crumbsHtml, escHtml } from '../format';
-import { AFFECTION, GIFTS, GROUPS, UNLOCKS, type Gift, type Member } from '../holojong-members';
+import { AFFECTION, AFFINITY_UNLOCKS, AFFINITY_WAYS, GIFTS, GROUPS, UNLOCKS, type Gift, type Member } from '../holojong-members';
 import { LINKS } from '../holojong-links';
 import { PROFILES } from '../holojong-profiles';
 import { PROFILES_EN } from '../holojong-profiles-en';
@@ -66,6 +66,18 @@ function giftHtml(gift: Gift): string {
     </li>`;
 }
 
+// The rows of a set of unlocks, as the characters page and a character's own both draw them.
+const rowsHtml = (rows: [string, string][]): string =>
+  `<dl class="jong-unlocks">${rows.map(([when, what]) => `
+            <div><dt>${when}</dt><dd>${what}</dd></div>`).join('')}
+          </dl>`;
+
+// Affection: how it is raised and what it unlocks, the same for every character.
+const affinityHtml = (): string => `
+          <h3 class="hm-head">Affection <small>raised by playing</small></h3>
+          ${rowsHtml(AFFINITY_WAYS)}
+          ${rowsHtml(AFFINITY_UNLOCKS)}`;
+
 /** Holojang's characters, their favourite gifts and what each one unlocks. */
 export function holojongHtml(): string {
   return `
@@ -85,10 +97,11 @@ export function holojongHtml(): string {
         <ul class="jong-gifts">${(Object.keys(GIFTS) as Gift[]).map(giftHtml).join('')}</ul>
       </section>
       <section class="hm-section">
-        <h3 class="hm-head">Unlocks <small>the same for every character</small></h3>
-        <dl class="jong-unlocks">${UNLOCKS.map(([when, what]) => `
-          <div><dt>${when}</dt><dd>${what}</dd></div>`).join('')}
-        </dl>
+        <h3 class="hm-head">Star rank unlocks <small>the same for every character</small></h3>
+        ${rowsHtml(UNLOCKS)}
+      </section>
+      <section class="hm-section jong-affinity">
+        ${affinityHtml()}
       </section>
     </div>
   `;
@@ -191,10 +204,9 @@ export function holojongCharacterHtml(id: string): string {
           <ul class="jong-items">${GIFTS[gift].map(([ja, en], n) => `
             <li><b>${escHtml(en)}</b> <span lang="ja">${escHtml(ja)}</span> <small>+${AFFECTION[n].toLocaleString('en-US')}</small></li>`).join('')}
           </ul>
-          <h3 class="hm-head">Unlocks</h3>
-          <dl class="jong-unlocks">${UNLOCKS.map(([when, what]) => `
-            <div><dt>${when}</dt><dd>${what}</dd></div>`).join('')}
-          </dl>
+          <h3 class="hm-head">Star rank unlocks</h3>
+          ${rowsHtml(UNLOCKS)}
+          ${affinityHtml()}
         </div>
       </section>
       ${galleryHtml(id, name)}

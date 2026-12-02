@@ -1889,8 +1889,13 @@ and its 37 character pages and, for the gifts, HJNote (`holojong.com`): no diffe
 all **fan-compiled; no official or datamined source exists** (searched in Japanese and English).
 The unlocks as listed (stamp, cut-in and home voice by star rank) are Gamerch's alone; the
 other system, **affection** (5 levels, each unlocking a story and voices; at the top, with
-materials, "forming a bond", which gives a bond story, voice and an exclusive stamp), is
-described by Game8, HJNote and Gamerch and **not carried yet**. The game id in the code stays `holodori`,
+the items it takes, "forming a bond", which gives a bond story, voice and an exclusive stamp),
+is described by Game8, HJNote and Gamerch, which agree, and is **carried since 2 December
+2026** (`AFFINITY_WAYS` and `AFFINITY_UNLOCKS` in `holojong-members.ts`, on the characters page
+and on each character's, under "Affection"): a gift gives three times as much if she likes it,
+with a daily limit shared by every character; a match with her gives a fixed +20 in single mode
+for 5 matches a day; missions give titles and accessories. A commenter's "50 blue and 10 gold
+liked gifts to form a bond" is one unverified remark and is not carried. The game id in the code stays `holodori`,
 and no address moved: the guide is still `#/holodori/mahjong`.
 
 **hololive Dreams** (`#/holodori`, 54 holomems, the game's own word for its cast). The

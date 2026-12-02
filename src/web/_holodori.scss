@@ -4941,6 +4941,9 @@ $jong-art: linear-gradient(160deg, #fff, #ece5ff);
     }
   }
 
+  // Rows that follow one another (the ways to raise affection, then what it unlocks).
+  .jong-unlocks + .jong-unlocks { margin-top: var(--sp-8); }
+
   .jong-unlocks {
     @include paper;
 
