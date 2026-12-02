@@ -43,7 +43,7 @@ $dots: var(--hd-dots);          // the paper's dots
 }
 
 // The roster, the game's two pages of its own, its songs and its cards, and a holomem's page.
-$world: "body:is([data-view='holodori'], [data-view='holodori-home'], [data-view='holodori-gachas'], [data-view='holodori-songs'], [data-view='holodori-cards'], [data-view='holodori-holomem'], [data-view='holodori-card'], [data-view='holodori-calendar'], [data-view='holodori-mahjong'], [data-view='hololive'], [data-view='holojong'])";
+$world: "body:is([data-view='holodori'], [data-view='holodori-home'], [data-view='holodori-gachas'], [data-view='holodori-songs'], [data-view='holodori-cards'], [data-view='holodori-holomem'], [data-view='holodori-card'], [data-view='holodori-calendar'], [data-view='holodori-mahjong'], [data-view='hololive'], [data-view='holojong'], [data-view='holojong-character'])";
 
 // A sheet of the album's paper, dotted as a sticker's back is, that a page's stickers,
 // jackets or cards are laid out on.
@@ -4096,7 +4096,7 @@ $tile-back-deep: #d77a12;
       width: 22px;
       height: 22px;
       border-radius: 50%;
-      background: $cover-deep;
+      background: var(--accent);
       color: #fff;
       font-size: var(--fs-xs);
     }
@@ -4127,7 +4127,7 @@ $tile-back-deep: #d77a12;
 
     p { margin: 0 0 var(--sp-12); }
     > :last-child { margin-bottom: 0; }
-    a { color: $cover-deep; font-weight: 800; text-underline-offset: 2px; }
+    a { color: var(--link); font-weight: 800; text-underline-offset: 2px; }
   }
 
   .hj-sub {
@@ -4163,7 +4163,7 @@ $tile-back-deep: #d77a12;
 
     b { font-weight: 900; }
     p { margin: var(--sp-2) 0 0; }
-    li::marker { color: $cover-deep; font-weight: 900; }
+    li::marker { color: var(--link); font-weight: 900; }
   }
 
   // A button's label as the app shows it.
@@ -4171,7 +4171,7 @@ $tile-back-deep: #d77a12;
     display: inline-block;
     padding: 0 var(--sp-8);
     border-radius: var(--radius-sm);
-    background: $cover-deep;
+    background: var(--accent);
     color: #fff;
     font-weight: 800;
     white-space: nowrap;
@@ -4325,7 +4325,7 @@ $tile-back-deep: #d77a12;
 
     thead th {
       padding: var(--sp-6) var(--sp-8);
-      background: $cover-deep;
+      background: var(--accent);
       color: #fff;
       font-size: var(--fs-xs);
       font-weight: 800;
@@ -4353,7 +4353,7 @@ $tile-back-deep: #d77a12;
 
     tbody tr:hover { background: $panel; }
 
-    .hj-read { color: $cover-deep; font-weight: 800; white-space: nowrap; }
+    .hj-read { color: var(--link); font-weight: 800; white-space: nowrap; }
     .hj-en { font-weight: 800; }
     .hj-han { font-weight: 900; text-align: center; }
   }
@@ -4373,7 +4373,7 @@ $tile-back-deep: #d77a12;
     display: inline-block;
     padding: 0 var(--sp-8);
     border-radius: var(--radius-pill);
-    background: $cover-deep;
+    background: var(--accent);
     color: #fff;
     font-size: var(--fs-xs);
     font-weight: 800;
@@ -4401,7 +4401,7 @@ $tile-back-deep: #d77a12;
     border-radius: var(--radius-lg);
     background: $panel;
 
-    &:focus-visible { outline: 3px solid $cover-deep; outline-offset: 2px; }
+    &:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
   }
 
   .hj-demo-steps { margin: 0; padding: 0; list-style: none; }
@@ -4498,14 +4498,14 @@ $tile-back-deep: #d77a12;
     font-size: var(--fs-xl);
     font-weight: 900;
 
-    b { font-size: 28px; color: $cover-deep; }
+    b { font-size: 28px; color: var(--link); }
   }
 
   .hj-demo-pay {
     font-size: var(--fs-sm);
     font-weight: 700;
 
-    b { color: $cover-deep; }
+    b { color: var(--link); }
     b.minus { color: $tile-red; }
   }
 
@@ -4514,7 +4514,7 @@ $tile-back-deep: #d77a12;
     margin: 0;
 
     .hj-btn { background: $sun; color: $ink-print; }
-    .hj-read { margin-right: var(--sp-4); color: $cover-deep; font-weight: 800; }
+    .hj-read { margin-right: var(--sp-4); color: var(--link); font-weight: 800; }
   }
 
   .hj-demo-nav {
@@ -4571,7 +4571,7 @@ $tile-back-deep: #d77a12;
     transition: transform 0.15s;
 
     &:hover { transform: translateY(-2px); }
-    &:focus-visible { outline: 3px solid $cover-deep; outline-offset: 2px; }
+    &:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
   }
 
   .hj-cheat-btn {
@@ -4599,7 +4599,7 @@ $tile-back-deep: #d77a12;
   .hj-top {
     width: 48px;
     height: 48px;
-    background: $cover-deep;
+    background: var(--accent);
     color: #fff;
     opacity: 0;
     visibility: hidden;
@@ -4739,6 +4739,8 @@ $tile-back-deep: #d77a12;
 // blue back, which no theme changes, and the site's violet for what a character likes.
 $jong-back: #38c3f2;
 $jong-violet: #5d41e8;
+// What a character's art stands on: it is on transparency, and her own colours are the art's.
+$jong-art: linear-gradient(160deg, #fff, #ece5ff);
 
 #{$world} {
   .hl-page .hd-head,
@@ -4788,10 +4790,14 @@ $jong-violet: #5d41e8;
     }
   }
 
+  // A character's art in a tile's frame: white edge, blue back.
   .hl-game.jong .hl-faces img {
     flex-basis: 48px;
-    aspect-ratio: 4 / 5;
+    aspect-ratio: 480 / 644;
     border-radius: 8px;
+    background: $jong-art;
+    object-fit: cover;
+    object-position: top;
     box-shadow: 0 4px 0 $jong-back, 0 6px 8px $lift;
   }
 
@@ -4840,9 +4846,9 @@ $jong-violet: #5d41e8;
   .jong-tile {
     display: block;
     width: 100%;
-    aspect-ratio: 4 / 5;
+    aspect-ratio: 480 / 644;
     margin-bottom: var(--sp-6);
-    padding: 5px;
+    padding: 3px;
     border-radius: 12px;
     background: #fff;
     box-shadow: 0 6px 0 $jong-back, 0 10px 12px $lift;
@@ -4851,8 +4857,10 @@ $jong-violet: #5d41e8;
       display: block;
       width: 100%;
       height: 100%;
-      border-radius: 8px;
+      border-radius: 9px;
+      background: $jong-art;
       object-fit: cover;
+      object-position: top;
     }
   }
 
@@ -4907,18 +4915,29 @@ $jong-violet: #5d41e8;
     small { margin-left: auto; font-size: var(--fs-xs); white-space: nowrap; }
   }
 
+  // Who likes a set, as small tiles.
   .jong-fans {
     display: flex;
     flex-wrap: wrap;
-    gap: var(--sp-6);
+    gap: var(--sp-8) var(--sp-6);
+
+    li {
+      width: 38px;
+      aspect-ratio: 480 / 644;
+      padding: 2px;
+      border-radius: 6px;
+      background: #fff;
+      box-shadow: 0 3px 0 $jong-back;
+    }
 
     img {
       display: block;
-      width: 40px;
-      height: 40px;
-      border: 2px solid #fff;
-      border-radius: 50%;
-      box-shadow: 0 2px 6px $lift;
+      width: 100%;
+      height: 100%;
+      border-radius: 4px;
+      background: $jong-art;
+      object-fit: cover;
+      object-position: top;
     }
   }
 
@@ -4932,5 +4951,178 @@ $jong-violet: #5d41e8;
 
     dt { color: $ink-soft; font-size: var(--fs-xs); font-weight: 700; }
     dd { margin: var(--sp-2) 0 0; font-size: var(--fs-md); font-weight: 800; }
+  }
+
+  // A tile and a name on the characters page open the character's own page.
+  a.jong-tile { text-decoration: none; }
+  .jong-member b a { color: inherit; text-decoration: none; }
+
+  // ── A character's page: the game's full-length art, then who she is ──
+  .jc-top {
+    display: grid;
+    grid-template-columns: minmax(0, 560px) minmax(0, 1fr);
+    gap: var(--sp-24);
+    align-items: start;
+
+    @media (max-width: 900px) { grid-template-columns: minmax(0, 1fr); }
+  }
+
+  // The art is on transparency; it stands on a white tile with a blue back, as the roster's do.
+  .jc-stage {
+    padding: 6px;
+    border-radius: 18px;
+    background: #fff;
+    margin-bottom: 10px;
+    box-shadow: 0 10px 0 $jong-back, 0 16px 20px $lift;
+
+    img {
+      display: block;
+      width: 100%;
+      height: auto;
+      aspect-ratio: 560 / 800;
+      border-radius: 13px;
+      background: $jong-art;
+      object-fit: contain;
+    }
+  }
+
+  .jc-profile {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-12);
+    min-width: 0;
+
+    .hm-name { margin: 0; }
+    .hm-head { margin: var(--sp-8) 0 0; }
+  }
+
+  .jc-ja { margin: 0; color: $ink-soft; font-size: var(--fs-lg); font-weight: 700; }
+
+  // The game's own name lettering (group badge, Japanese and Roman name, white on transparency)
+  // on a violet plate. The names under it stay for a screen reader; they show only where the
+  // lettering has not come, which is the plate's `bare` state.
+  .jc-plate {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-4);
+
+    img {
+      display: block;
+      width: min(100%, 480px);
+      height: auto;
+      border-radius: 16px;
+      background: linear-gradient(135deg, $jong-violet, #8a6cf5);
+      box-shadow: 0 5px 0 #3b25a8, 0 10px 14px $lift;
+    }
+
+    &:not(.bare) {
+      .hm-name,
+      .jc-ja {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+      }
+    }
+  }
+
+  .jc-links { display: flex; flex-wrap: wrap; gap: var(--sp-8); }
+
+  .jc-link {
+    padding: var(--sp-6) var(--sp-16);
+    border-radius: var(--radius-pill);
+    background: $jong-violet;
+    color: #fff;
+    font-size: var(--fs-sm);
+    font-weight: 800;
+    text-decoration: none;
+
+    &:hover { filter: brightness(1.12); }
+  }
+}
+
+// ── Holojang's own look ──
+// The official site's: a pastel sky running to lavender, pink and cream, violet for what is
+// filled, and titles in white outlined in violet, as its logo is lettered. It is the world
+// above with its colours restated, on the two pages of the Holojang section. After $world,
+// which it matches in specificity, so that it wins.
+$jong-world: "body:is([data-view='holojong'], [data-view='holojong-character'], [data-view='holodori-mahjong'])";
+
+#{$jong-world} {
+  --jong-sky: linear-gradient(115deg, #cfefff, #ded3ff 36%, #ffdcea 70%, #fff5d6);
+  --hd-ground: #e8e2ff;
+  --hd-ink: #2a1a6b;
+  --hd-ink-soft: #665a9e;
+  --hd-ink-fill: #{$jong-violet};
+  --hd-paper: #fffcff;
+  --hd-panel: #f1ecff;
+  --hd-slot: #cabff2;
+  --hd-print: #ebe5fc;
+  --hd-line: #e4dbff;
+  --hd-dots: #ece5fb;
+  --surface2: #f6f2ff;
+  --chip: #ece5ff;
+  --accent: #{$jong-violet};
+  --link: #{$jong-violet};
+
+  // At night: the official site's navy, with a violet light enough to read on it as text.
+  @include dark {
+    --jong-sky: linear-gradient(115deg, #0f1c3d, #1b1248 40%, #2a1246);
+    --hd-ground: #15103a;
+    --hd-ink: #ece8ff;
+    --hd-ink-soft: #b3aadf;
+    --hd-ink-fill: #7556f5;
+    --hd-white: #231b57;
+    --hd-paper: #1d1649;
+    --hd-panel: #2a2166;
+    --hd-slot: #4a3d99;
+    --hd-print: #2b2269;
+    --hd-line: #392e7d;
+    --hd-dots: #2d2468;
+    --surface2: #251d5c;
+    --chip: #392e7d;
+    --accent: #7556f5;
+    --link: #b9a9ff;
+  }
+
+  // The sky stays put while the page scrolls: a fixed layer, not a fixed background, which
+  // would be painted again at every scroll.
+  &::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    background: var(--jong-sky);
+  }
+
+  &.is-scrolling { --thumb: var(--accent); }
+  .side-game.active .side-mark { background: rgb(93 65 232 / 10%); }
+
+  // The section shown is filled, as the official site's group buttons are.
+  .sections-blob,
+  .sections-drop { background: var(--accent); }
+  .section-link.active { color: #fff; }
+
+  .hd-title,
+  .jc-profile .hm-name {
+    color: #fff;
+    text-shadow:
+      0 3px $jong-violet, 3px 0 $jong-violet, 0 -3px $jong-violet, -3px 0 $jong-violet,
+      2px 2px $jong-violet, -2px 2px $jong-violet, 2px -2px $jong-violet, -2px -2px $jong-violet,
+      0 6px 10px rgb(60 30 150 / 35%);
+  }
+
+  .jong-page .hm-head {
+    width: fit-content;
+    padding: var(--sp-4) var(--sp-8) var(--sp-4) var(--sp-12);
+    border-radius: var(--radius-lg);
+    background: var(--accent);
+    color: #fff;
+    font-size: var(--fs-lg);
+
+    small { background: #fff; color: $jong-violet; }
   }
 }

@@ -33,7 +33,7 @@ function gameOf(page: Route['view']): Game {
   if (page === 'endfield' || page === 'endfield-detail') return 'endfield';
   if (page === 'ptn-detail') return 'ptn';
   // The sidebar's Hololive tile is hololive Dreams' and Holojang's both.
-  if (page.startsWith('holodori') || page === 'hololive' || page === 'holojong') return 'holodori';
+  if (page.startsWith('holodori') || page === 'hololive' || page.startsWith('holojong')) return 'holodori';
   if (page === 'ptn' || page === 'fgo') return page;
   return 'arknights';
 }
@@ -80,7 +80,7 @@ export function showShell(page: Route['view']): void {
   const game = gameOf(page);
   // Under Hololive: its own page, which has no sections, then Holojang's pages and Dreams'.
   const hub = page === 'hololive';
-  const jong = page === 'holojong' || page === 'holodori-mahjong';
+  const jong = page === 'holojong' || page === 'holojong-character' || page === 'holodori-mahjong';
   const dreams = game === 'holodori' && !hub && !jong;
   // The rosters forget their search and picks on a change of game (game-change.ts).
   if (shownGame && game !== shownGame) gameChanged();
@@ -131,7 +131,7 @@ export function showShell(page: Route['view']): void {
   document.getElementById('theme-toggle')!.hidden = game === 'arknights' || game === 'fgo';
   markSection(hub ? undefined : front ? homeLink : own ?? operatorsLink);
   // The footer's sources are the game's.
-  const foot = footerHtml(jong ? 'holojong' : game);
+  const foot = footerHtml(hub ? 'hololive' : jong ? 'holojong' : game);
   document.getElementById('foot-credits')!.innerHTML = foot.credits;
   document.getElementById('foot-note')!.textContent = foot.note;
 }

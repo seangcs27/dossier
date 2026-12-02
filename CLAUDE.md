@@ -1854,9 +1854,28 @@ both games' pages. **Holojang's section** is its characters (`#/holojong`: each 
 tile with its favourite gift, then the eight gift sets with who likes each, and what a
 character unlocks) and the guide, as the section links Characters and Guide, with a footer of
 its own. Both pages are `render/hololive-html.ts` and `views/hololive.ts`, in hololive
-Dreams' world. The data is `holojong-members.ts`, **recorded by hand** from the official site
-and the Gamerch wiki; the faces are the YouTube avatars the Dreams pages use. The game's
-profile blurbs, art and voices are not carried. The game id in the code stays `holodori`,
+Dreams' world; **the Holojang section restates that world's colours as the official site's**
+(2 December 2026, the owner's "violet look"; `$jong-world` at the foot of `_holodori.scss`: a
+pastel sky or navy, violet fills, white titles outlined violet), on its characters and its
+guide, not on the Hololive page. The data is `holojong-members.ts`, **recorded by hand** from the official site
+and the Gamerch wiki. **The faces are the game's own character art** (2 December 2026: the
+first pass was YouTube avatars, which the owner found did not look like the game; the second
+the chibi faces the official site prints on each mahjong tile, `hai-2x/chara/`, which they
+did not want either, "more like the character art"): the bust the official site shows for
+each character (`/wp-content/themes/officialsite/dist/webp/home/character-detail/<its
+key>/normal.webp`, 750x1006 on transparency, 3.1 MB for 37), cut to 480px wide and baked into
+`icons/holojong/art/<hololive Dreams roster id>.webp` (tracked, 1.8 MB; the owner approved
+the download), in a white tile frame on a blue back. A new character is one line in
+`holojong-members.ts` and its art fetched and baked the same way. **Each character has a page** (2 December 2026, `#/holojong/<id>`,
+`render/hololive-html.ts`'s `holojongCharacterHtml`, `site/src/pages/holojong/[id].astro`): the
+full-length art the official site shows when a character is opened (`big.webp`, 700x1000 on
+transparency, baked to 560 wide in `icons/holojong/full/`), her favourite gifts and unlocks, her
+X, YouTube and official-page links, and previous and next. The art, the name lettering the site
+also has (`icons/holojong/name/`, baked, not shown yet) and `holojong-links.ts` come from the
+home page's `js-char-popup-data` JSON by `node scripts/bake-holojong-art.mjs` (by hand; `--force`
+to take every file again). The site has no other per-character data but a voice clip
+(`/wp-content/uploads/<key>.mp3`), not carried. The game's profile blurbs
+and voices are not carried. The game id in the code stays `holodori`,
 and no address moved: the guide is still `#/holodori/mahjong`.
 
 **hololive Dreams** (`#/holodori`, 54 holomems, the game's own word for its cast). The

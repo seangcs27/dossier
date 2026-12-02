@@ -7,9 +7,10 @@ type Link = [name: string, href: string];
 interface Credit { what: string; from: Link[]; }
 interface GameCredits { owners: string; credits: Credit[]; }
 
-export type FooterGame = 'arknights' | 'endfield' | 'ptn' | 'holodori' | 'holojong' | 'fgo';
+// 'hololive' is the Hololive page, which shows both of its games' faces and so credits both.
+export type FooterGame = 'arknights' | 'endfield' | 'ptn' | 'holodori' | 'holojong' | 'hololive' | 'fgo';
 
-const CREDITS: Record<FooterGame, GameCredits> = {
+const CREDITS: Record<Exclude<FooterGame, 'hololive'>, GameCredits> = {
   arknights: {
     owners: 'Hypergryph and Yostar',
     credits: [
@@ -64,10 +65,9 @@ const CREDITS: Record<FooterGame, GameCredits> = {
         from: [['Holojang official site', 'https://www.holo-jong.com/'], ['COVER', 'https://hololivepro.com/news/20261009-01-309/'], ['Mahjong Soul', 'https://mahjongsoul.yo-star.com/']],
       },
       {
-        what: 'Characters, gifts and unlocks',
+        what: 'Characters and their art; gifts and unlocks',
         from: [['Holojang official site', 'https://www.holo-jong.com/'], ['Gamerch', 'https://gamerch.com/holo-jong/']],
       },
-      { what: 'Channel avatars', from: [['YouTube', 'https://www.youtube.com']] },
     ],
   },
   fgo: {
@@ -86,7 +86,9 @@ const links = (from: Link[]): string =>
 
 /** The footer's credit list and its disclaimer for a game, as markup for #foot-credits and #foot-note. */
 export function footerHtml(game: FooterGame): { credits: string; note: string } {
-  const { owners, credits } = CREDITS[game];
+  const { owners, credits } = game === 'hololive'
+    ? { owners: CREDITS.holodori.owners, credits: [...CREDITS.holodori.credits, ...CREDITS.holojong.credits] }
+    : CREDITS[game];
   return {
     credits: credits.map(c => `<li><span class="foot-what">${c.what}</span>${links(c.from)}</li>`).join(''),
     note: `Dossier is a fan-made, unofficial site and is not affiliated with ${owners}. All game art, names and trademarks belong to their owners.`,
