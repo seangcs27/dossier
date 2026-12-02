@@ -135,8 +135,11 @@ export function holojongCharacterHtml(id: string): string {
         <div class="jc-stage">${full(id, name)}</div>
         <div class="jc-profile">
           <p class="hm-no">${escHtml(group)} · ${i + 1} of ${members.length}</p>
-          <h2 class="lettered hm-name">${escHtml(name)}</h2>
-          <p class="jc-ja" lang="ja">${escHtml(nameJa)}</p>
+          <div class="jc-plate">
+            <img src="icons/holojong/name/${id}.webp" alt="" width="480" height="179" decoding="async" onerror="this.parentElement.classList.add('bare')">
+            <h2 class="lettered hm-name">${escHtml(name)}</h2>
+            <p class="jc-ja" lang="ja">${escHtml(nameJa)}</p>
+          </div>
           ${link ? `<nav class="jc-links" aria-label="${escHtml(name)} elsewhere">
             ${ext(link[1], 'X')}${ext(link[2], 'YouTube')}${ext(`https://www.holo-jong.com/#popup-${link[0]}`, 'Official page')}
           </nav>` : ''}

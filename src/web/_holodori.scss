@@ -4998,6 +4998,37 @@ $jong-art: linear-gradient(160deg, #fff, #ece5ff);
 
   .jc-ja { margin: 0; color: $ink-soft; font-size: var(--fs-lg); font-weight: 700; }
 
+  // The game's own name lettering (group badge, Japanese and Roman name, white on transparency)
+  // on a violet plate. The names under it stay for a screen reader; they show only where the
+  // lettering has not come, which is the plate's `bare` state.
+  .jc-plate {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-4);
+
+    img {
+      display: block;
+      width: min(100%, 480px);
+      height: auto;
+      border-radius: 16px;
+      background: linear-gradient(135deg, $jong-violet, #8a6cf5);
+      box-shadow: 0 5px 0 #3b25a8, 0 10px 14px $lift;
+    }
+
+    &:not(.bare) {
+      .hm-name,
+      .jc-ja {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+      }
+    }
+  }
+
   .jc-links { display: flex; flex-wrap: wrap; gap: var(--sp-8); }
 
   .jc-link {
