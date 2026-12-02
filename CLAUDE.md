@@ -1873,9 +1873,24 @@ transparency, baked to 560 wide in `icons/holojong/full/`), her favourite gifts 
 X, YouTube and official-page links, and previous and next. The art, the name lettering the site
 also has (`icons/holojong/name/`, baked, not shown yet) and `holojong-links.ts` come from the
 home page's `js-char-popup-data` JSON by `node scripts/bake-holojong-art.mjs` (by hand; `--force`
-to take every file again). The site has no other per-character data but a voice clip
-(`/wp-content/uploads/<key>.mp3`), not carried. The game's profile blurbs
-and voices are not carried. The game id in the code stays `holodori`,
+to take every file again). **Her page also has** (2 December 2026, the owner's "focus on the
+characters' data and art"): **her in-game profile**, three or four lines in Japanese, with our
+English over it (`holojong-profiles.ts`, written by `node scripts/bake-holojong-profiles.mjs`
+from Gamerch's page for her, which Game8's character page prints word for word; the English,
+`holojong-profiles-en.ts`, is **ours, by hand, unofficial**, and has to have as many lines as
+the Japanese); **a voice sample**, the official site's MP3 (`/wp-content/uploads/<key>.mp3`,
+about 100 KB) in the browser's own `<audio>` with `preload="none"`, so no script of ours runs
+and nothing is fetched until it is pressed; and **an Art section**: her full-length art, the
+bust and her two illustrations before and after her awakening (`icons/holojong/awaken/<id>-1`
+and `-2`, 640px, 3.5 MB for the 74, cut from the game by Gamerch's wiki, JPEG with a fade on the
+right edge). The same script bakes them, by hand (`--force` to take every file again). **The
+gifts, their values and the unlocks were checked on 2 December 2026** against Gamerch's table
+and its 37 character pages and, for the gifts, HJNote (`holojong.com`): no difference. They are
+all **fan-compiled; no official or datamined source exists** (searched in Japanese and English).
+The unlocks as listed (stamp, cut-in and home voice by star rank) are Gamerch's alone; the
+other system, **affection** (5 levels, each unlocking a story and voices; at the top, with
+materials, "forming a bond", which gives a bond story, voice and an exclusive stamp), is
+described by Game8, HJNote and Gamerch and **not carried yet**. The game id in the code stays `holodori`,
 and no address moved: the guide is still `#/holodori/mahjong`.
 
 **hololive Dreams** (`#/holodori`, 54 holomems, the game's own word for its cast). The
