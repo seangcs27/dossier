@@ -145,7 +145,7 @@ function sheetHtml(shown: Set<string>, soon: Soon): string {
         if (!own.length) return '';
         return `
         <div class="sheet-group">
-          <h4 class="row-strip"><span>${escHtml(s.name)}</span></h4>
+          <h4 class="row-strip"><span>${escHtml(s.name).replace('★', '★<wbr>')}</span></h4>
           <ul class="sheet-row">${own.map(c => `
             <li class="slot${shown.has(c.id) ? '' : ' ghost'}"${shown.has(c.id) ? '' : ' aria-hidden="true"'}>
               ${shown.has(c.id) && soon.next.has(c.id) && soon.nextIn <= LIFT_DAYS ? '<span class="next-rays" aria-hidden="true"></span>' : ''}
