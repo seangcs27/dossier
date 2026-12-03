@@ -76,28 +76,28 @@ function suspectHtml(s: PtnSinner, look: string, dated: boolean, soon: Soon, byB
   // the Sinners the Chinese wiki alone has pictures of have no mugshot.
   const figure = look === 'original' ? s.figureOriginal ?? s.figure : s.figure ?? s.figureOriginal;
   const cm = s.height ?? USUAL_CM;
+  // A birthday this soon lifts the figure and puts the day on a tab over their head.
+  const away = soon.days.get(s.id);
+  const near = s.birthday !== undefined && away !== undefined && away <= BIRTHDAY_DAYS;
+  const when = near ? `${birthdayText(s.birthday!)} · ${daysAway(away)}` : '';
+  const tag = near ? `<span class="plate-bday" aria-hidden="true">${escHtml(when)}</span>` : '';
   // The picture's shape is known before the picture is, so the figure's place is held, and
   // outlined until it comes (.stand.in). One with no picture at all stays an outline.
   const stand = figure
     ? `<span class="stand" data-cm="${cm}">
          <img class="fig" src="${escHtml(figure.art)}" alt="" loading="lazy" decoding="async" draggable="false"
-              style="aspect-ratio: ${figure.ratio}" onload="this.parentNode.classList.add('in')">
+              style="aspect-ratio: ${figure.ratio}" onload="this.parentNode.classList.add('in')">${tag}
        </span>`
-    : `<span class="stand none" data-cm="${cm}"><span class="fig">${t('noPhoto')}</span></span>`;
+    : `<span class="stand none" data-cm="${cm}"><span class="fig">${t('noPhoto')}</span>${tag}</span>`;
   let kind = `${tendencyName(s.tendency)} · ${libramName(s.libram)}`;
   if (byBirthday && s.birthday) kind = birthdayText(s.birthday);
   else if (s.cnOnly) kind = t('cnOnly');
   else if (dated && s.released) kind = `${t('arrived')} ${monthOf(s.released)}`;
-  // A birthday this soon lifts the figure and puts the day on a tab over the placard.
-  const away = soon.days.get(s.id);
-  const near = s.birthday !== undefined && away !== undefined && away <= BIRTHDAY_DAYS;
-  const when = near ? `${birthdayText(s.birthday!)} · ${daysAway(away)}` : '';
   return `
     <a class="suspect${near ? ' bday' : ''}${away === 0 ? ' today' : ''}" href="#/ptn/sinner/${encodeURIComponent(s.id)}" data-id="${escHtml(s.id)}"
        draggable="false" style="--cm: ${cm}">
       ${stand}
       <span class="plate">
-        ${near ? `<span class="plate-bday" aria-hidden="true">${escHtml(when)}</span>` : ''}
         <span class="plate-no">${escHtml(codeOf(s))}</span>
         <span class="plate-name">${escHtml(nameOf(s))}</span>
         <span class="plate-rank" aria-hidden="true">${s.rank}</span>
