@@ -614,7 +614,7 @@ $world: "body:is([data-view='holodori'], [data-view='holodori-home'], [data-view
   .sheet {
     // A sticker's width: as many as a full sheet needs to stand on one screen, at most the
     // album's own size and at least what still shows a face.
-    --s: clamp(56px, (100cqw - 120px) / 19, 84px);
+    --s: clamp(72px, (100cqw - 120px) / 15, 108px);
     // A card's own shape (256x363).
     --sh: calc(var(--s) * 363 / 256);
 
@@ -720,8 +720,8 @@ $world: "body:is([data-view='holodori'], [data-view='holodori-home'], [data-view
 
     &::before { display: none; }
     &.turned { --side: 180deg; }
-    &:has(.turn-edge.left:hover) { --peek: 24deg; }
-    &:has(.turn-edge.right:hover) { --peek: -24deg; }
+    &:has(.turn-edge.left:hover) { --peek: -18deg; }
+    &:has(.turn-edge.right:hover) { --peek: 18deg; }
   }
 
   .turn-link {
@@ -746,7 +746,7 @@ $world: "body:is([data-view='holodori'], [data-view='holodori-home'], [data-view
   }
 
   @keyframes hd-nudge {
-    40% { transform: rotateY(calc(var(--side) - 32deg)); }
+    40% { transform: rotateY(calc(var(--side) + 24deg)); }
   }
 
   .turn-side {
@@ -823,38 +823,35 @@ $world: "body:is([data-view='holodori'], [data-view='holodori-home'], [data-view
     @media (pointer: coarse) { width: 33%; }
   }
 
-  // The sign that it turns: two arrows round each other on a white disc, in the top right
-  // corner; pointed at an edge, it spins and takes the sun.
-  .turn-chip {
+  // A page about to be turned: the corner at the edge pointed at curls up off the sheet, as a
+  // book's page does under a thumb. The back side is turned about, so its corners are swapped.
+  .turn-side::before {
+    content: '';
     position: absolute;
-    top: 4px;
-    right: 4px;
-    z-index: 4;
-    display: grid;
-    place-items: center;
-    width: calc(var(--s) * 0.28);
+    bottom: -2px;
+    z-index: 3;
+    width: 0;
     aspect-ratio: 1;
-    border-radius: 50%;
-    background: #fff;
-    color: $ink-print;
-    box-shadow: 0 1px 3px rgb(16 60 110 / 30%);
+    background: linear-gradient(var(--curl), #{$paper} 0 46%, #c9d6df 50%, #fff 78%);
+    box-shadow: 0 0 4px rgb(16 60 110 / 22%);
+    transition: width 0.25s cubic-bezier(0.22, 1, 0.36, 1);
     pointer-events: none;
-    transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1), background 0.15s;
-
-    svg {
-      width: 70%;
-      height: 70%;
-      fill: none;
-      stroke: currentColor;
-      stroke-width: 1.8;
-      stroke-linecap: round;
-      stroke-linejoin: round;
-    }
   }
 
-  .sticker.turn:has(.turn-edge:hover, .turn-edge:focus-visible) .turn-chip {
-    background: $sun;
-    transform: rotate(180deg) scale(1.15);
+  .sticker.turn:has(.turn-edge.right:hover) .front::before,
+  .sticker.turn:has(.turn-edge.left:hover) .back::before {
+    right: -2px;
+    width: 34%;
+    border-radius: 100% 0 0;
+    --curl: 315deg;
+  }
+
+  .sticker.turn:has(.turn-edge.left:hover) .front::before,
+  .sticker.turn:has(.turn-edge.right:hover) .back::before {
+    left: -2px;
+    width: 34%;
+    border-radius: 0 100% 0 0;
+    --curl: 45deg;
   }
 
   // The date tab stays over the edges.
