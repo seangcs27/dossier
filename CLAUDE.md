@@ -1884,7 +1884,7 @@ ranges, costs and voice lines are the Chinese wiki's (above).
 **Hololive** (1 December 2026, the owner's ask: a Holojang section, with it and hololive
 Dreams under one "Hololive"). The sidebar tile that read Holodori reads Hololive and opens
 `#/hololive`, a page with a way into each game and no section links; the tile stays lit on
-both games' pages. **Holojang's section** is its characters (`#/holojong`: each as a mahjong
+both games' pages. **A pill after the wordmark crosses to the other game** (`#nav-sister`, `.brand` in `index.html`, set by `showShell`; 4 December 2026, the owner's ask): "Holojang" on hololive Dreams' pages, "hololive Dreams" on Holojang's, none on the Hololive page; outside the `<h1>`, so the heading stays "Dossier", and under 360px its arrow alone. **Holojang's section** is its characters (`#/holojong`: each as a mahjong
 tile with its favourite gift, then the eight gift sets with who likes each, and what a
 character unlocks) and the guide, as the section links Characters and Guide, with a footer of
 its own. Both pages are `render/hololive-html.ts` and `views/hololive.ts`, in hololive

@@ -57,7 +57,11 @@
       <button type="button" class="side-toggle" id="side-toggle" aria-label="Games" aria-controls="sidebar" aria-expanded="false">
         <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 4h11M2.5 8h11M2.5 12h11"></path></svg>
       </button>
-      <h1><a href="#/" id="home"><img class="logo-mark" src="icons/icon-96.png" alt="" width="44" height="44"><span class="wordmark">DOSSIER</span></a></h1>
+      <div class="brand">
+        <h1><a href="#/" id="home"><img class="logo-mark" src="icons/icon-96.png" alt="" width="44" height="44"><span class="wordmark">DOSSIER</span></a></h1>
+        <!-- Hololive's other game, beside the wordmark on hololive Dreams' and Holojang's pages (shell.ts). -->
+        <a class="sister" id="nav-sister" href="#/holojong" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 5.5h9.5M10 3l2.5 2.5L10 8M13 10.5H3.5M6 8l-2.5 2.5L6 13"></path></svg><span class="sister-name">Holojang</span></a>
+      </div>
       <div class="topbar-actions">
         <!-- One box in two parts: the field you type in, and at its right end the Filters
              button's part, which becomes the filter panel's tab while the panel is open. -->
