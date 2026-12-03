@@ -1896,7 +1896,7 @@ ranges, costs and voice lines are the Chinese wiki's (above).
 **Hololive** (1 December 2026, the owner's ask: a Holojang section, with it and hololive
 Dreams under one "Hololive"). The sidebar tile that read Holodori reads Hololive and opens
 `#/hololive`, a page with a way into each game and no section links; the tile stays lit on
-both games' pages. **Holojang's section** is its characters (`#/holojong`: each as a mahjong
+both games' pages. **A pill after the wordmark crosses to the other game** (`#nav-sister`, `.brand` in `index.html`, set by `showShell`; 4 December 2026, the owner's ask): "Holojang" on hololive Dreams' pages, "hololive Dreams" on Holojang's, none on the Hololive page; outside the `<h1>`, so the heading stays "Dossier", and under 360px its arrow alone. **Holojang's section** is its characters (`#/holojong`: each as a mahjong
 tile with its favourite gift, then the eight gift sets with who likes each, and what a
 character unlocks) and the guide, as the section links Characters and Guide, with a footer of
 its own. Both pages are `render/hololive-html.ts` and `views/hololive.ts`, in hololive
@@ -2046,10 +2046,18 @@ birthday are both lit (none of the 54 do today).
 Hakos Baelz's 29 February is the 28th in a year without one. All of it goes by the reader's
 clock. **A search or a filter greys the other slots** to their printed outline in place, so
 nobody's place moves. The filters are Branch and Generation, the generations sorted by
-branch. **Pressing a sticker turns it over** (the Web Animations API, a turn to its edge and
-the back turning on from it) to her back: her colours as stripes, number and groups, name,
-branch, greeting, fan name, debut, birthday, colour swatches and a link to her page; Escape,
-the close button or a press elsewhere turn it back.
+branch. **A holomem in the game is her two cards, one on each side** (4 December 2026, the
+owner's ask, in place of the bust sticker): her one ★3 in front, its art a little closer in
+since its generation is lettered round her, and behind it her standard ★5, the first of her
+★5s that no pickup banner in `gachas.json` features (her launch card, or for the six who came
+later their first), each in its rarity's frame as on the Cards page, with no stars. **A press
+near either side edge turns it over** (a strip a quarter of its width, a third under a finger;
+a CSS transition of 0.55 s, only between those two sides) **and a press in the middle opens her
+page**. What says it turns: a chip of two arrows in its top right corner, which spins and takes
+the sun while an edge is pointed at, the card turned a little toward that edge meanwhile, and,
+the first time the sheet is drawn in a visit, every card turning a little and back one after
+another. Which are turned is kept while the page is open, through a search. The talent the
+game lacks keep the avatar sticker, which opens her official profile.
 
 **The calendar** (`#/holodori/calendar`, "Calendar" and not "Birthday Calendar" since it holds
 debut anniversaries too, 10 November 2026; `views/holodori-calendar.ts`, 9 November 2026, the
