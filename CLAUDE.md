@@ -2034,10 +2034,13 @@ birthday are both lit (none of the 54 do today).
 Hakos Baelz's 29 February is the 28th in a year without one. All of it goes by the reader's
 clock. **A search or a filter greys the other slots** to their printed outline in place, so
 nobody's place moves. The filters are Branch and Generation, the generations sorted by
-branch. **Pressing a sticker turns it over** (the Web Animations API, a turn to its edge and
-the back turning on from it) to her back: her colours as stripes, number and groups, name,
-branch, greeting, fan name, debut, birthday, colour swatches and a link to her page; Escape,
-the close button or a press elsewhere turn it back.
+branch. **A holomem in the game is her two cards, one on each side** (4 December 2026, the
+owner's ask, in place of the bust sticker): her standard ★5 in front, the first of her ★5s that
+no pickup banner in `gachas.json` features (her launch card, or for the six who came later
+their first), and her one ★3 behind, each in its rarity's frame as on the Cards page. A press
+turns it over about the upright (a CSS transition of 0.55 s), and only between those two sides;
+which are turned is kept while the page is open, through a search. Her name under it opens her
+page. The talent the game lacks keep the avatar sticker, which opens her official profile.
 
 **The calendar** (`#/holodori/calendar`, "Calendar" and not "Birthday Calendar" since it holds
 debut anniversaries too, 10 November 2026; `views/holodori-calendar.ts`, 9 November 2026, the

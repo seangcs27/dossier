@@ -615,7 +615,8 @@ $world: "body:is([data-view='holodori'], [data-view='holodori-home'], [data-view
     // A sticker's width: as many as a full sheet needs to stand on one screen, at most the
     // album's own size and at least what still shows a face.
     --s: clamp(56px, (100cqw - 120px) / 19, 84px);
-    --sh: calc(var(--s) * 1.29);
+    // A card's own shape (256x363).
+    --sh: calc(var(--s) * 363 / 256);
 
     display: flex;
     isolation: isolate;
@@ -700,6 +701,88 @@ $world: "body:is([data-view='holodori'], [data-view='holodori-home'], [data-view
   }
 
   .slot.ghost .sheet-name { opacity: 0.4; }
+
+  // Under her cards, her name is the way to her page.
+  a.sheet-name {
+    display: block;
+    color: inherit;
+    text-decoration: none;
+
+    &:hover { text-decoration: underline; }
+    &:focus-visible { outline: 2px solid $ink; outline-offset: 2px; border-radius: 4px; }
+  }
+
+  // ── Her two cards ──
+  // Her standard ★5 in front and her ★3 behind, in their rarities' frames (the Cards page's),
+  // turned over about the upright by a press: two sides and no more (views/holodori.ts).
+  .sheet-row .sticker.turn {
+    border: 0;
+    border-radius: 9px;
+    background: none;
+    perspective: 700px;
+
+    &::before { display: none; }
+  }
+
+  .turn-card {
+    position: absolute;
+    inset: 0;
+    transform-style: preserve-3d;
+    transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .turned .turn-card { transform: rotateY(180deg); }
+
+  .turn-side {
+    position: absolute;
+    inset: 0;
+    border-radius: 9px;
+    background: var(--frame);
+    backface-visibility: hidden;
+
+    &.back { transform: rotateY(180deg); }
+    &.r3 { --frame: linear-gradient(150deg, #e2f7fe, #8fd8f2 60%); }
+    &.r5 { --frame: linear-gradient(150deg, #fff6cf, #{$sun} 45%, #ff9fc8); }
+
+    // The gloss the sticker had, on each side.
+    &::after {
+      content: '';
+      position: absolute;
+      inset: 3px;
+      border-radius: 6px;
+      background: linear-gradient(125deg, rgb(255 255 255 / 45%) 0 10%, rgb(255 255 255 / 0%) 28%);
+      pointer-events: none;
+    }
+
+    .hcard-stars { top: 5px; left: 5px; }
+    .hcard-stars svg { width: calc(var(--s) * 0.12); height: calc(var(--s) * 0.12); stroke-width: 1.6; }
+
+    // The type's icon alone: its word does not fit a card this small.
+    .hcard-type {
+      right: 4px;
+      bottom: 4px;
+      padding: 1px;
+      font-size: 0;
+      gap: 0;
+
+      img { width: calc(var(--s) * 0.2); height: calc(var(--s) * 0.2); }
+    }
+  }
+
+  .turn-art {
+    position: absolute;
+    inset: 3px;
+    overflow: hidden;
+    border-radius: 6px;
+    background: color-mix(in srgb, var(--a) 30%, #{$white});
+
+    img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+  }
 
   // ── The calendar ──
   // A month at a time (views/holodori-calendar.ts): a grid of days with a face on each date

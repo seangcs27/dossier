@@ -1,14 +1,20 @@
 import { mountRoster, newRosterState, type RosterFilter } from '../card';
 import { escHtml } from '../format';
-import { getHolodoriTalent, type HolodoriCharacter } from '../holodori-index';
+import {
+  getHolodoriCards, getHolodoriGachas, getHolodoriTalent, type HolodoriCard, type HolodoriCharacter,
+} from '../holodori-index';
+import { starsHtml, typeHtml } from '../render/holodori-cards-html';
 import {
   MONTHS, birthdayText, daysToBirthday, faceOf, groupsOf, holomemLinkAttrs, nextBirthday, no, place, today,
 } from '../render/holodori-format';
 
 // hololive Dreams' roster as the stickers the game would hand you, on the sheet they come
 // on, all of them at once (the owner's ask of 16 October 2026): the game's 54 and the talent
-// it does not have yet. A sticker whose birthday is coming stands lifted with the date on a
-// tab; one pressed opens her page, or her official profile where the game has none. The
+// it does not have yet. A holomem in the game is her two standing cards, one on each side:
+// her standard ★5 in front and her ★3 behind, turned over by a press (4 December 2026, the
+// owner's ask); her name under it opens her page. One the game does not have is a sticker of
+// her channel avatar that opens her official profile. One whose birthday is coming stands
+// lifted with the date on a tab. The
 // birthdays and debut anniversaries are the calendar's (views/holodori-calendar.ts). The album
 // and the grid beside them were taken out on 17 October 2026, at the owner's ask.
 
@@ -18,6 +24,23 @@ const LIFT_DAYS = 60;
 const cast = getHolodoriTalent();
 
 const state = newRosterState();
+
+// ── Her two cards ──
+// Her ★3 is her one card of that rarity. Her standard ★5 is her first that no pickup banner
+// has featured, the one the standing gacha has; for most it is her launch card.
+
+const pickedUp = new Set(getHolodoriGachas().flatMap(g => g.pickup));
+const numberOf = (card: HolodoriCard): number => Number(card.asset.split('-')[3]);
+const cardsOf = new Map<string, { five: HolodoriCard; three: HolodoriCard }>();
+for (const c of cast) {
+  const own = getHolodoriCards().filter(card => card.holomem === c.id).sort((a, b) => numberOf(a) - numberOf(b));
+  const five = own.find(card => card.rarity === 5 && !pickedUp.has(card.id));
+  const three = own.find(card => card.rarity === 3);
+  if (five && three) cardsOf.set(c.id, { five, three });
+}
+
+// The cards turned to their ★3 side, kept while the page is open so that a search keeps them.
+const turned = new Set<string>();
 
 // ── Generations ──
 
@@ -119,17 +142,42 @@ function stickerHtml(c: HolodoriCharacter, soon: Soon, short = false): string {
     tab = `${next ? 'Next · ' : ''}${shortDate(nextBirthday(c, soon.now))}${short ? '' : ` · ${days === 1 ? 'tomorrow' : `${days} days`}`}`;
     said = `, birthday ${birthdayText(c, true)}, ${days === 1 ? 'tomorrow' : `in ${days} days`}`;
   }
+  const classes = `sticker${up ? ' up' : ''}${on ? ' today' : ''}${next ? ' next' : ''}`;
+  const style = `--a: ${escHtml(c.colors[0] ?? '#18c9f0')}; --r: ${tilt}deg`;
+  const dateTab = tab ? `<em class="date-tab" aria-hidden="true">${escHtml(tab)}</em>` : '';
+  const pair = cardsOf.get(c.id);
+  if (pair) {
+    const back = turned.has(c.id);
+    return `
+    <button type="button" class="${classes} turn${back ? ' turned' : ''}" data-turn="${escHtml(c.id)}" aria-pressed="${back}"
+            aria-label="${escHtml(`${c.name}, No. ${no(c)}${said}: her ★5 and ★3 cards, press to turn over`)}"
+            style="${style}">
+      <span class="turn-card">${sideHtml(pair.five, 'front', back)}${sideHtml(pair.three, 'back', !back)}</span>
+      ${dateTab}
+    </button>
+  `;
+  }
   return `
-    <a class="sticker${up ? ' up' : ''}${on ? ' today' : ''}${next ? ' next' : ''}" ${holomemLinkAttrs(c)}
+    <a class="${classes}" ${holomemLinkAttrs(c)}
             aria-label="${escHtml(`${c.name}, No. ${no(c)}${said}`)}"
-            style="--a: ${escHtml(c.colors[0] ?? '#18c9f0')}; --r: ${tilt}deg">
+            style="${style}">
       <span class="sticker-face">
         <span class="sticker-initial" aria-hidden="true">${escHtml([...c.shortName][0] ?? '?')}</span>
         ${c.art ? `<img src="${escHtml(c.art)}" alt="" width="176" height="232" loading="lazy" decoding="async" onerror="this.remove()">` : ''}
       </span>
-      ${tab ? `<em class="date-tab" aria-hidden="true">${escHtml(tab)}</em>` : ''}
+      ${dateTab}
     </a>
   `;
+}
+
+/** One side of her card: its portrait in its rarity's frame, its stars and its type. */
+function sideHtml(card: HolodoriCard, side: 'front' | 'back', hidden: boolean): string {
+  return `
+      <span class="turn-side ${side} r${card.rarity}"${hidden ? ' aria-hidden="true"' : ''}>
+        <span class="turn-art">${card.art ? `<img src="${escHtml(card.art)}" alt="${escHtml(`${card.rarity}-star card: ${card.name}`)}" width="256" height="363" loading="lazy" decoding="async" onerror="this.remove()">` : ''}</span>
+        <span class="hcard-stars" aria-hidden="true">${starsHtml(card.rarity)}</span>
+        ${card.type ? typeHtml(card.type, true) : ''}
+      </span>`;
 }
 
 // ── The sheet ──
@@ -151,7 +199,9 @@ function sheetHtml(shown: Set<string>, soon: Soon): string {
               ${shown.has(c.id) && soon.next.has(c.id) && soon.nextIn <= LIFT_DAYS ? '<span class="next-rays" aria-hidden="true"></span>' : ''}
               <span class="slot-print" aria-hidden="true">${no(c)}</span>
               ${shown.has(c.id) ? stickerHtml(c, soon, true) : ''}
-              <p class="sheet-name">${escHtml(c.shortName)}</p>
+              ${cardsOf.has(c.id)
+                ? `<a class="sheet-name" ${holomemLinkAttrs(c)}>${escHtml(c.shortName)}</a>`
+                : `<p class="sheet-name">${escHtml(c.shortName)}</p>`}
             </li>`).join('')}
           </ul>
         </div>`;
@@ -170,11 +220,23 @@ function draw(page: HTMLElement, items: HolodoriCharacter[]): void {
   page.innerHTML = `
     <header class="hd-head">
       <h2 class="hd-title">Holomem Stickers</h2>
-      <p class="hd-sub">Every holomem on one sheet · lifted: a birthday in the next ${LIFT_DAYS} days · a channel avatar: not in the game yet</p>
+      <p class="hd-sub">Every holomem on one sheet · press a card to turn it between her ★5 and ★3 · her name opens her page · lifted: a birthday in the next ${LIFT_DAYS} days · a channel avatar: not in the game yet</p>
     </header>
     ${spotlightHtml(soon)}
     <div class="sheet-wrap"><div class="sheet">${sheetHtml(shown, soon)}</div></div>
   `;
+  // Assigned, not added: the page is drawn again on every search.
+  page.onclick = (e) => {
+    const card = (e.target as Element).closest<HTMLElement>('[data-turn]');
+    if (!card) return;
+    const id = card.dataset.turn!;
+    const back = !turned.delete(id);
+    if (back) turned.add(id);
+    card.classList.toggle('turned', back);
+    card.setAttribute('aria-pressed', String(back));
+    card.querySelector('.front')!.toggleAttribute('aria-hidden', back);
+    card.querySelector('.back')!.toggleAttribute('aria-hidden', !back);
+  };
 }
 
 export function mountHolodori(container: HTMLElement): void {
