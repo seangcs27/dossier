@@ -2035,12 +2035,17 @@ Hakos Baelz's 29 February is the 28th in a year without one. All of it goes by t
 clock. **A search or a filter greys the other slots** to their printed outline in place, so
 nobody's place moves. The filters are Branch and Generation, the generations sorted by
 branch. **A holomem in the game is her two cards, one on each side** (4 December 2026, the
-owner's ask, in place of the bust sticker): her standard ★5 in front, the first of her ★5s that
-no pickup banner in `gachas.json` features (her launch card, or for the six who came later
-their first), and her one ★3 behind, each in its rarity's frame as on the Cards page. A press
-turns it over about the upright (a CSS transition of 0.55 s), and only between those two sides;
-which are turned is kept while the page is open, through a search. Her name under it opens her
-page. The talent the game lacks keep the avatar sticker, which opens her official profile.
+owner's ask, in place of the bust sticker): her one ★3 in front, its art a little closer in
+since its generation is lettered round her, and behind it her standard ★5, the first of her
+★5s that no pickup banner in `gachas.json` features (her launch card, or for the six who came
+later their first), each in its rarity's frame as on the Cards page, with no stars. **A press
+near either side edge turns it over** (a strip a quarter of its width, a third under a finger;
+a CSS transition of 0.55 s, only between those two sides) **and a press in the middle opens her
+page**. What says it turns: a chip of two arrows in its top right corner, which spins and takes
+the sun while an edge is pointed at, the card turned a little toward that edge meanwhile, and,
+the first time the sheet is drawn in a visit, every card turning a little and back one after
+another. Which are turned is kept while the page is open, through a search. The talent the
+game lacks keep the avatar sticker, which opens her official profile.
 
 **The calendar** (`#/holodori/calendar`, "Calendar" and not "Birthday Calendar" since it holds
 debut anniversaries too, 10 November 2026; `views/holodori-calendar.ts`, 9 November 2026, the
