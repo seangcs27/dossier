@@ -45,7 +45,6 @@ const turned = new Set<string>();
 // The cards nudge once, the first time the sheet is drawn in a visit, to show that they turn.
 let nudged = false;
 
-const TURN_ICON = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 6.5a5 5 0 0 1 9-2M12.5 2v2.8H9.7M13 9.5a5 5 0 0 1-9 2M3.5 14v-2.8h2.8"></path></svg>';
 
 const turnLabel = (c: HolodoriCharacter, back: boolean): string =>
   `Turn ${c.shortName}'s card to her ${back ? '★3' : '★5'}`;
@@ -166,7 +165,6 @@ function stickerHtml(c: HolodoriCharacter, soon: Soon, short = false): string {
       <button type="button" class="turn-edge left" data-turn="${escHtml(c.id)}" tabindex="-1" aria-hidden="true"></button>
       <button type="button" class="turn-edge right" data-turn="${escHtml(c.id)}" aria-pressed="${back}"
               aria-label="${escHtml(turnLabel(c, back))}"></button>
-      <span class="turn-chip" aria-hidden="true">${TURN_ICON}</span>
       ${dateTab}
     </div>
   `;

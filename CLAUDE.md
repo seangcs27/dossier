@@ -2041,10 +2041,10 @@ since its generation is lettered round her, and behind it her standard ★5, the
 later their first), each in its rarity's frame as on the Cards page, with no stars. **A press
 near either side edge turns it over** (a strip a quarter of its width, a third under a finger;
 a CSS transition of 0.55 s, only between those two sides) **and a press in the middle opens her
-page**. What says it turns: a chip of two arrows in its top right corner, which spins and takes
-the sun while an edge is pointed at, the card turned a little toward that edge meanwhile, and,
-the first time the sheet is drawn in a visit, every card turning a little and back one after
-another. Which are turned is kept while the page is open, through a search. The talent the
+page**. What says it turns (4 December 2026, the owner's ask for a book's page): the corner at
+the edge pointed at curls up off the sheet, the card inclining away from that edge meanwhile,
+and, the first time the sheet is drawn in a visit, every card turning a little and back one
+after another. Cards are 72 to 108px wide. Which are turned is kept while the page is open, through a search. The talent the
 game lacks keep the avatar sticker, which opens her official profile.
 
 **The calendar** (`#/holodori/calendar`, "Calendar" and not "Birthday Calendar" since it holds
