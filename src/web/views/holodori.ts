@@ -3,7 +3,7 @@ import { escHtml } from '../format';
 import {
   getHolodoriCards, getHolodoriGachas, getHolodoriTalent, type HolodoriCard, type HolodoriCharacter,
 } from '../holodori-index';
-import { starsHtml, typeHtml } from '../render/holodori-cards-html';
+import { typeHtml } from '../render/holodori-cards-html';
 import {
   MONTHS, birthdayText, daysToBirthday, faceOf, groupsOf, holomemLinkAttrs, nextBirthday, no, place, today,
 } from '../render/holodori-format';
@@ -11,8 +11,8 @@ import {
 // hololive Dreams' roster as the stickers the game would hand you, on the sheet they come
 // on, all of them at once (the owner's ask of 16 October 2026): the game's 54 and the talent
 // it does not have yet. A holomem in the game is her two standing cards, one on each side:
-// her standard ★5 in front and her ★3 behind, turned over by a press (4 December 2026, the
-// owner's ask); her name under it opens her page. One the game does not have is a sticker of
+// her ★3 in front and her standard ★5 behind (4 December 2026, the owner's ask). A press near
+// either side edge turns it over; a press in the middle opens her page. One the game does not have is a sticker of
 // her channel avatar that opens her official profile. One whose birthday is coming stands
 // lifted with the date on a tab. The
 // birthdays and debut anniversaries are the calendar's (views/holodori-calendar.ts). The album
@@ -39,8 +39,16 @@ for (const c of cast) {
   if (five && three) cardsOf.set(c.id, { five, three });
 }
 
-// The cards turned to their ★3 side, kept while the page is open so that a search keeps them.
+// The cards turned to their ★5 side, kept while the page is open so that a search keeps them.
 const turned = new Set<string>();
+
+// The cards nudge once, the first time the sheet is drawn in a visit, to show that they turn.
+let nudged = false;
+
+const TURN_ICON = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 6.5a5 5 0 0 1 9-2M12.5 2v2.8H9.7M13 9.5a5 5 0 0 1-9 2M3.5 14v-2.8h2.8"></path></svg>';
+
+const turnLabel = (c: HolodoriCharacter, back: boolean): string =>
+  `Turn ${c.shortName}'s card to her ${back ? '★3' : '★5'}`;
 
 // ── Generations ──
 
@@ -148,13 +156,19 @@ function stickerHtml(c: HolodoriCharacter, soon: Soon, short = false): string {
   const pair = cardsOf.get(c.id);
   if (pair) {
     const back = turned.has(c.id);
+    // The card is the link to her page; the two edge strips over it, buttons beside it, turn it.
+    // Only the right one is reached by Tab, so that a card costs two stops and not three.
     return `
-    <button type="button" class="${classes} turn${back ? ' turned' : ''}" data-turn="${escHtml(c.id)}" aria-pressed="${back}"
-            aria-label="${escHtml(`${c.name}, No. ${no(c)}${said}: her ★5 and ★3 cards, press to turn over`)}"
-            style="${style}">
-      <span class="turn-card">${sideHtml(pair.five, 'front', back)}${sideHtml(pair.three, 'back', !back)}</span>
+    <div class="${classes} turn${back ? ' turned' : ''}" style="${style}; --i: ${place.get(c.id)!}">
+      <a class="turn-link" ${holomemLinkAttrs(c)} aria-label="${escHtml(`${c.name}, No. ${no(c)}${said}`)}">
+        <span class="turn-card">${sideHtml(pair.three, 'front')}${sideHtml(pair.five, 'back')}</span>
+      </a>
+      <button type="button" class="turn-edge left" data-turn="${escHtml(c.id)}" tabindex="-1" aria-hidden="true"></button>
+      <button type="button" class="turn-edge right" data-turn="${escHtml(c.id)}" aria-pressed="${back}"
+              aria-label="${escHtml(turnLabel(c, back))}"></button>
+      <span class="turn-chip" aria-hidden="true">${TURN_ICON}</span>
       ${dateTab}
-    </button>
+    </div>
   `;
   }
   return `
@@ -170,12 +184,11 @@ function stickerHtml(c: HolodoriCharacter, soon: Soon, short = false): string {
   `;
 }
 
-/** One side of her card: its portrait in its rarity's frame, its stars and its type. */
-function sideHtml(card: HolodoriCard, side: 'front' | 'back', hidden: boolean): string {
+/** One side of her card: its portrait in its rarity's frame, and its type. */
+function sideHtml(card: HolodoriCard, side: 'front' | 'back'): string {
   return `
-      <span class="turn-side ${side} r${card.rarity}"${hidden ? ' aria-hidden="true"' : ''}>
-        <span class="turn-art">${card.art ? `<img src="${escHtml(card.art)}" alt="${escHtml(`${card.rarity}-star card: ${card.name}`)}" width="256" height="363" loading="lazy" decoding="async" onerror="this.remove()">` : ''}</span>
-        <span class="hcard-stars" aria-hidden="true">${starsHtml(card.rarity)}</span>
+      <span class="turn-side ${side} r${card.rarity}">
+        <span class="turn-art">${card.art ? `<img src="${escHtml(card.art)}" alt="" width="256" height="363" loading="lazy" decoding="async" onerror="this.remove()">` : ''}</span>
         ${card.type ? typeHtml(card.type, true) : ''}
       </span>`;
 }
@@ -199,9 +212,7 @@ function sheetHtml(shown: Set<string>, soon: Soon): string {
               ${shown.has(c.id) && soon.next.has(c.id) && soon.nextIn <= LIFT_DAYS ? '<span class="next-rays" aria-hidden="true"></span>' : ''}
               <span class="slot-print" aria-hidden="true">${no(c)}</span>
               ${shown.has(c.id) ? stickerHtml(c, soon, true) : ''}
-              ${cardsOf.has(c.id)
-                ? `<a class="sheet-name" ${holomemLinkAttrs(c)}>${escHtml(c.shortName)}</a>`
-                : `<p class="sheet-name">${escHtml(c.shortName)}</p>`}
+              <p class="sheet-name">${escHtml(c.shortName)}</p>
             </li>`).join('')}
           </ul>
         </div>`;
@@ -220,22 +231,24 @@ function draw(page: HTMLElement, items: HolodoriCharacter[]): void {
   page.innerHTML = `
     <header class="hd-head">
       <h2 class="hd-title">Holomem Stickers</h2>
-      <p class="hd-sub">Every holomem on one sheet · press a card to turn it between her ★5 and ★3 · her name opens her page · lifted: a birthday in the next ${LIFT_DAYS} days · a channel avatar: not in the game yet</p>
+      <p class="hd-sub">Every holomem on one sheet · press a card's edge to turn it between her ★3 and ★5, its middle to open her page · lifted: a birthday in the next ${LIFT_DAYS} days · a channel avatar: not in the game yet</p>
     </header>
     ${spotlightHtml(soon)}
-    <div class="sheet-wrap"><div class="sheet">${sheetHtml(shown, soon)}</div></div>
+    <div class="sheet-wrap"><div class="sheet${nudged ? '' : ' nudge'}">${sheetHtml(shown, soon)}</div></div>
   `;
+  nudged = true;
   // Assigned, not added: the page is drawn again on every search.
   page.onclick = (e) => {
-    const card = (e.target as Element).closest<HTMLElement>('[data-turn]');
-    if (!card) return;
-    const id = card.dataset.turn!;
+    const edge = (e.target as Element).closest<HTMLElement>('[data-turn]');
+    if (!edge) return;
+    const id = edge.dataset.turn!;
     const back = !turned.delete(id);
     if (back) turned.add(id);
+    const card = edge.parentElement!;
     card.classList.toggle('turned', back);
-    card.setAttribute('aria-pressed', String(back));
-    card.querySelector('.front')!.toggleAttribute('aria-hidden', back);
-    card.querySelector('.back')!.toggleAttribute('aria-hidden', !back);
+    const button = card.querySelector('.turn-edge.right')!;
+    button.setAttribute('aria-pressed', String(back));
+    button.setAttribute('aria-label', turnLabel(cast.find(c => c.id === id)!, back));
   };
 }
 
