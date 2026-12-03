@@ -97,6 +97,121 @@ body {
   color: var(--accent);
 }
 
+// The settings button: a tile like a game's, at the sidebar's foot, its glyph drawn in the
+// tile's colour.
+.side-settings {
+  margin-top: auto;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-family: inherit;
+  cursor: pointer;
+
+  svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+}
+
+// The settings panel, over the dimmed page. It lives in the sidebar, which a phone hides
+// while the drawer is shut, so it says it is visible itself.
+.settings {
+  width: min(400px, calc(100vw - 32px));
+  // Centred, as a modal is by default: the reset takes every margin away.
+  margin: auto;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  color: var(--text);
+  visibility: visible;
+
+  &::backdrop { background: rgb(5 12 20 / 60%); }
+}
+
+.settings-body {
+  display: grid;
+  gap: var(--sp-12);
+  padding: var(--sp-16) var(--sp-20) var(--sp-20);
+}
+
+.settings-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  h2 { margin: 0; font-size: var(--fs-lg); }
+}
+
+.settings-close {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--bg);
+  color: var(--muted);
+  cursor: pointer;
+
+  svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; }
+
+  &:hover { color: var(--text); border-color: var(--muted); }
+  &:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+}
+
+.settings-label {
+  margin: var(--sp-8) 0 0;
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.settings-note { margin: calc(-1 * var(--sp-6)) 0 0; font-size: var(--fs-sm); color: var(--muted); }
+
+// A row: what it is for, then its choices as one segmented control.
+.settings-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-12);
+  margin: 0;
+  padding: 0;
+  border: 0;
+
+  legend { float: left; font-size: var(--fs-base); }
+}
+
+.settings-seg {
+  display: inline-flex;
+  padding: var(--sp-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--bg);
+
+  label { position: relative; }
+
+  input { position: absolute; opacity: 0; pointer-events: none; }
+
+  span {
+    display: block;
+    padding: var(--sp-4) var(--sp-10);
+    border-radius: var(--radius-sm);
+    font-size: var(--fs-sm);
+    color: var(--muted);
+    cursor: pointer;
+  }
+
+  label:hover span { color: var(--text); }
+
+  input:checked + span {
+    color: var(--text);
+    background: var(--surface);
+    box-shadow: inset 0 0 0 1px var(--accent);
+  }
+
+  input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 1px; }
+}
+
 // The menu button that pulls the drawer out, and the dimmed page behind it: a phone's
 // alone (see the phone rules at the foot of the file).
 .side-toggle,
@@ -4384,6 +4499,44 @@ a.pool-op:hover { text-decoration: underline; }
   .events { padding: var(--sp-12); }
 
   .search-wrap { flex: 1; width: auto; }
+
+  // The search box fixed at the window's foot, where a thumb reaches it (the reader's choice
+  // in the settings, settings.ts). The topbar stops being a size container here: a container
+  // is the box a fixed element is placed in, and the bar's own phone rules above do its
+  // layout anyway. The filter panel then opens upwards: the panel's shape and the box are
+  // mirrored top to bottom, which puts the folder's body over the box and keeps every corner
+  // where it joins, and what is written in them is mirrored back upright.
+  :root[data-search='bottom'] {
+    .topbar { container-type: normal; }
+
+    .topbar-actions {
+      position: fixed;
+      inset: auto 0 0;
+      z-index: 30;
+      padding: var(--sp-8) var(--sp-12) calc(var(--sp-8) + env(safe-area-inset-bottom));
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+    }
+
+    // Its foot at the box's top edge: the bar's top padding up from its own top.
+    .filter-pop {
+      top: auto;
+      bottom: calc(100% - var(--sp-8));
+      left: var(--sp-12);
+      right: var(--sp-12);
+      transform: scaleY(-1);
+    }
+
+    .search-wrap,
+    #more-filters,
+    .search-field > *,
+    .filter-tab > * { transform: scaleY(-1); }
+
+    #more-filters { max-height: calc(100vh - 180px); }
+
+    // Room under the page for the bar, wherever the search box is shown.
+    body:has(.topbar-actions:not([style*='none'])) { padding-bottom: calc(64px + env(safe-area-inset-bottom)); }
+  }
 
   #search {
     font-size: var(--fs-xl); // < 16px makes iOS Safari zoom on focus

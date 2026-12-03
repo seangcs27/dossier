@@ -698,21 +698,27 @@ body[data-view='ptn'] #view {
   line-height: 1;
 }
 
-// A birthday close by: the figure stands lifted, and a red tab tops the placard with the day
-// and how far off it is. Today's is bone with the red as its edge. Under the pointer the tab
-// goes ink, as the placard goes red.
+// A birthday close by: the figure stands lifted, and a red tab over their head gives the day
+// and how far off it is, where the height is read off under the pointer; that reading then
+// stands above it. Over the head and not on the placard, which it made taller than its
+// neighbours'. Today's is bone with the red as its edge. Under the pointer the tab goes ink,
+// as the placard goes red.
 .plate-bday {
-  grid-column: 1 / -1;
-  margin: -5px -9px var(--sp-4);
-  padding: 2px 9px;
-  overflow: hidden;
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 6px);
+  z-index: 3;
+  transform: translateX(-50%);
+  padding: 1px var(--sp-6);
+  font-family: var(--ptn-placard);
+  font-weight: 500;
   background: $red;
   color: $bone;
   font-stretch: 85%;
   font-size: var(--fs-sm);
   letter-spacing: 0.06em;
-  text-overflow: ellipsis;
   white-space: nowrap;
+  pointer-events: none;
   transition: background-color 0.18s var(--ptn-ease), color 0.18s var(--ptn-ease);
 
   .suspect.today & {
@@ -729,6 +735,8 @@ body[data-view='ptn'] #view {
     color: $bone;
   }
 }
+
+.suspect.bday .stand::before { bottom: calc(100% + 6px + 1.5rem); }
 
 .suspect.bday .stand.in .fig { transform: translateY(-6px); }
 .suspect.bday .stand.in:hover .fig,

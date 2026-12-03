@@ -36,6 +36,8 @@ npm run build:ext    # Production build — extension only  → dist/ext/
 npm run build:web    # Production build — web SPA only   → dist/web/
 npm run build:site   # The Astro site (site/), one page so far (see "The Astro site")  → dist/astro/
 npm run dev:site     # Its dev server, http://localhost:4321/dossier/
+npm run serve [-- <folder>]  # Serves a build (dist/astro by default) on 4173, or the next free port
+                     # while 4173 is held by another checkout's or worktree's server
 
 npm run build:index  # Regenerate everything under src/shared/generated/ (runs automatically
                      # via prebuild:*/predev:* hooks — rarely needed by hand)
@@ -391,9 +393,17 @@ the computed style and never in the pixels, so the page's scroll events light th
 **The dark theme** (3 November 2026, the owner's ask: every game, the system's choice with a
 switch to override it). It is on when the system asks for dark and the reader has not chosen
 light, or when they have chosen dark: `theme.ts` keeps the choice in `localStorage`
-(`dossier-theme`) and puts it on `<html>` as `data-theme`, an inline script in
-`index.html`'s head sets it before the first paint, and it is put on the next page's `<html>`
-on `astro:before-swap`, since Astro's router swaps the root's attributes. The switch is in the
+**per game** (`dossier-theme-endfield`, `-ptn`, `-holodori`; 4 December 2026, the owner's ask;
+it was one `dossier-theme` for all) and puts the shown game's on `<html>` as `data-theme`
+(`setThemeGame`, from `showShell`), an inline script in `index.html`'s head sets it before the
+first paint from the address (`themeGameOf`, whose pattern the script repeats), and it is put on
+the next page's `<html>` on `astro:before-swap`, since Astro's router swaps the root's
+attributes. **The settings panel** (`settings.ts`, a `<dialog>` opened by the gear tile at the
+sidebar's foot, `#settings-open`) sets each game's theme (System, Light, Dark) and where a
+phone's search box sits: Top, or Bottom, fixed at the window's foot (`dossier-search`, put on
+`<html>` as `data-search`; the filter panel then opens upward by mirroring the box and the
+panel's shape top to bottom and their contents back, the phone rules at the foot of
+`styles.scss`). The switch is in the
 topbar just before the section links (`#theme-toggle`, pressed while dark is on; 4 November
 2026, moved there from the sidebar's foot at the owner's ask): a track whose knob is the sun or
 the moon, placed by the `dark` mixin so a page that opens dark does not slide it over. A light
@@ -1682,8 +1692,10 @@ in `build-ptn-index.mjs`: 'March 17', 'Dec 27' and 'December 14th' on the Englis
 Unknown", and the four with no wiki page (`UNFILED`) have theirs recorded from S1N's Birthday
 Calendar (`/guides/birthdays`, a month at a time). The date helpers are hololive Dreams'
 (`render/holodori-dates.ts`, the same `'MM-DD'`), and like hers it all goes by the reader's own
-clock. **A birthday within 14 days lifts the figure and tops the placard with a red tab**, the
-day and how far off ("7 Nov · Tomorrow"; today's is bone edged in red), in every order. **The
+clock. **A birthday within 14 days lifts the figure and puts a red tab over its head**, the
+day and how far off ("7 Nov · Tomorrow"; today's is bone edged in red), in every order; the
+height read off under the pointer stands above it. It topped the placard until 4 December 2026,
+which made that placard taller than its neighbours' (the owner's ask). **The
 first line-up's band carries the notice**, the MBCC's own word for it: who has a birthday today
 ("Happy birthday") and who is next with the day and the days to go, names linking to their
 files; it is of the whole roster whatever a search leaves, and a phone has no room for it, the

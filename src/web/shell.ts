@@ -5,7 +5,8 @@ import type { Route } from './router';
 import { gameChanged } from './game-change';
 import { markSection } from './sections';
 import { mountScrollbars } from './scrollbar';
-import { mountThemeSwitch } from './theme';
+import { mountSettings, syncSettings } from './settings';
+import { mountThemeSwitch, setThemeGame } from './theme';
 import { mountTooltips } from './tooltip';
 import { bindImageMirror } from '../shared/api/hella-api';
 
@@ -38,13 +39,14 @@ function gameOf(page: Route['view']): Game {
   return 'arknights';
 }
 
-/** What happens once, when the page loads: the logo, the image mirror, tooltips, scrollbars, the theme switch and the drawer. */
+/** What happens once, when the page loads: the logo, the image mirror, tooltips, scrollbars, the theme switch, the settings and the drawer. */
 export function initShell(): void {
   applyRandomLogo();
   bindImageMirror(document);
   mountTooltips();
   mountScrollbars();
-  mountThemeSwitch();
+  mountThemeSwitch(syncSettings);
+  mountSettings();
   mountCalendarMenu();
 
   const sideToggle = document.getElementById('side-toggle')!;
@@ -128,7 +130,10 @@ export function showShell(page: Route['view']): void {
   guideLink.hidden = !jong;
   // Arknights and Fate/Grand Order are drawn dark and look the same in both themes, so the
   // switch would do nothing there.
-  document.getElementById('theme-toggle')!.hidden = game === 'arknights' || game === 'fgo';
+  const oneLook = game === 'arknights' || game === 'fgo';
+  document.getElementById('theme-toggle')!.hidden = oneLook;
+  // Each game keeps its own light or dark choice (theme.ts).
+  setThemeGame(oneLook ? null : game);
   markSection(hub ? undefined : front ? homeLink : own ?? operatorsLink);
   // The footer's sources are the game's.
   const foot = footerHtml(hub ? 'hololive' : jong ? 'holojong' : game);

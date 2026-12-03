@@ -23,6 +23,7 @@
     "routes": "node scripts/route-inventory.mjs",
     "shots": "node scripts/shots.mjs",
     "render-check": "node scripts/render-check.mjs",
+    "serve": "node scripts/serve.mjs",
     "l2d-check": "node scripts/l2d-check.mjs",
     "ak-l2d-check": "node scripts/ak-l2d-check.mjs",
     "prebuild:ext": "npm run build:index",

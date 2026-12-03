@@ -12,8 +12,10 @@
        DNS + TLS round trip, measured at about 220 ms. -->
   <link rel="preconnect" href="https://raw.githubusercontent.com" crossorigin>
   <link rel="stylesheet" href="styles.css">
-  <!-- The reader's light or dark choice, before the first paint (theme.ts keeps it after). -->
-  <script>try { var theme = localStorage.getItem('dossier-theme'); if (theme) document.documentElement.dataset.theme = theme; } catch (e) {}</script>
+  <!-- The reader's settings, before the first paint (theme.ts and settings.ts keep them after):
+       the light or dark choice of the game the address belongs to, and where a phone's search
+       box sits. The game is read as theme.ts's themeGameOf reads it. -->
+  <script>try { var game = /\/(endfield|ptn|holodori|hololive|holojong)(?=[/#?]|$)/.exec(location.pathname + location.hash); if (game) { var theme = localStorage.getItem('dossier-theme-' + (game[1] === 'endfield' || game[1] === 'ptn' ? game[1] : 'holodori')); if (theme) document.documentElement.dataset.theme = theme; } if (localStorage.getItem('dossier-search') === 'bottom') document.documentElement.dataset.search = 'bottom'; } catch (e) {}</script>
 </head>
 <body>
   <!-- The games, down the window's left edge. On a phone it is a drawer instead, pulled out
@@ -49,6 +51,38 @@
       <span class="side-mark" aria-hidden="true"><span class="side-logo" style="--logo:url('icons/games/fgo.webp')"></span></span>
       <span class="side-name">FGO</span>
     </a>
+    <!-- The reader's settings, at the sidebar's foot: a panel over the page (settings.ts). -->
+    <button type="button" class="side-game side-settings" id="settings-open" aria-haspopup="dialog" aria-controls="settings">
+      <span class="side-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+      </span>
+      <span class="side-name">Settings</span>
+    </button>
+    <dialog class="settings" id="settings" aria-labelledby="settings-title">
+      <form method="dialog" class="settings-body">
+        <div class="settings-head">
+          <h2 id="settings-title">Settings</h2>
+          <button class="settings-close" aria-label="Close settings">
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"></path></svg>
+          </button>
+        </div>
+        <h3 class="settings-label">Theme</h3>
+        <p class="settings-note">Each game keeps its own. Arknights and FGO have one look.</p>
+        <fieldset class="settings-row"><legend>Endfield</legend><span class="settings-seg">
+          <label><input type="radio" name="theme-endfield" value="system"><span>System</span></label><label><input type="radio" name="theme-endfield" value="light"><span>Light</span></label><label><input type="radio" name="theme-endfield" value="dark"><span>Dark</span></label>
+        </span></fieldset>
+        <fieldset class="settings-row"><legend>PtN</legend><span class="settings-seg">
+          <label><input type="radio" name="theme-ptn" value="system"><span>System</span></label><label><input type="radio" name="theme-ptn" value="light"><span>Light</span></label><label><input type="radio" name="theme-ptn" value="dark"><span>Dark</span></label>
+        </span></fieldset>
+        <fieldset class="settings-row"><legend>Hololive</legend><span class="settings-seg">
+          <label><input type="radio" name="theme-holodori" value="system"><span>System</span></label><label><input type="radio" name="theme-holodori" value="light"><span>Light</span></label><label><input type="radio" name="theme-holodori" value="dark"><span>Dark</span></label>
+        </span></fieldset>
+        <h3 class="settings-label">Phone</h3>
+        <fieldset class="settings-row"><legend>Search bar</legend><span class="settings-seg">
+          <label><input type="radio" name="search" value="top"><span>Top</span></label><label><input type="radio" name="search" value="bottom"><span>Bottom</span></label>
+        </span></fieldset>
+      </form>
+    </dialog>
   </nav>
   <div class="side-scrim" id="side-scrim" aria-hidden="true"></div>
   <div class="topbar">
