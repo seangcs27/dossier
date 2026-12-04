@@ -1,4 +1,5 @@
 import { crumbsHtml, escHtml } from '../format';
+import { getHolodoriCharacters } from '../holodori-index';
 import { AFFECTION, AFFINITY_UNLOCKS, AFFINITY_WAYS, GIFTS, GROUPS, UNLOCKS, type Gift, type Member } from '../holojong-members';
 import { LINKS } from '../holojong-links';
 import { PROFILES } from '../holojong-profiles';
@@ -11,35 +12,55 @@ import { PROFILES_EN } from '../holojong-profiles-en';
 
 const members = GROUPS.flatMap(([, list]) => list);
 
-// A talent's YouTube avatar, and a Holojang character's art: the bust the official site shows
-// for her, on transparency (icons/holojong/art/).
-const avatar = (id: string, alt = ''): string =>
-  `<img src="icons/holodori/avatars/${id}.webp" alt="${escHtml(alt)}" width="128" height="128" loading="lazy" decoding="async" onerror="this.remove()">`;
+// A Holojang character's art: the bust the official site shows for her, on transparency
+// (icons/holojong/art/).
 const portrait = (id: string, alt = ''): string =>
   `<img src="icons/holojong/art/${id}.webp" alt="${escHtml(alt)}" width="480" height="644" loading="lazy" decoding="async" onerror="this.remove()">`;
 
-function gameHtml(href: string, kind: string, name: string, sub: string, faces: string[]): string {
-  return `
-    <a class="hl-game ${kind}" href="${href}">
-      <span class="hl-faces" aria-hidden="true">${faces.join('')}</span>
-      <span class="hl-name">${name}</span>
-      <span class="hl-sub">${sub}</span>
-    </a>`;
-}
+// The Hololive page: the window in two halves, a game to each in its own look. A half is one
+// link (its sun button, stretched over the half), with its pages as buttons over that.
+// Picked by hand: busts that read at a glance, [id, tilt, left %, top %, width %].
+const STICKERS: [string, number, number, number, number][] = [
+  ['chr-00001', -8, 4, 30, 24], ['chr-00006', 6, 30, 8, 21], ['chr-00015', -4, 52, 32, 23],
+  ['chr-00031', 9, 74, 6, 19], ['chr-00022', -10, 16, 62, 18], ['chr-00036', 5, 46, 66, 19],
+  ['chr-03009', -6, 76, 56, 19],
+];
+const TILES = ['chr-00001', 'chr-00006', 'chr-00015', 'chr-00031', 'chr-00022', 'chr-00036', 'chr-06002'];
+
+const pagesHtml = (label: string, pages: [string, string][]): string => `
+  <nav class="hl-pages" aria-label="${label}">
+    ${pages.map(([href, name]) => `<a href="${href}">${name}</a>`).join('')}
+  </nav>`;
 
 /** The Hololive page's body. */
 export function hololiveHtml(): string {
+  const cast = new Map(getHolodoriCharacters().map((c) => [c.id, c]));
+  const stickers = STICKERS.flatMap(([id, tilt, x, y, w]) => {
+    const c = cast.get(id);
+    return c?.art ? [`<span class="hl-sticker" style="--r: ${tilt}deg; left: ${x}%; top: ${y}%; width: ${w}%; --a: ${escHtml(c.colors[0] ?? '#cfe8f5')}">
+      <img src="${escHtml(c.art)}" alt="" width="176" height="232" loading="lazy" decoding="async" onerror="this.remove()"></span>`] : [];
+  }).join('');
+  const tiles = TILES.map((id, i) => `<span class="hl-tile" style="--r: ${(i - (TILES.length - 1) / 2) * 11}deg">
+      <img src="icons/holojong/tile/${id}.webp" alt="" width="360" height="480" loading="lazy" decoding="async" onerror="this.remove()"></span>`).join('');
   return `
-    <div class="roster-page hl-page">
-      <header class="hd-head">
-        <h2 class="hd-title">Hololive</h2>
-        <p class="hd-sub">Two games with the holomems</p>
-      </header>
-      <nav class="hl-games" aria-label="Hololive games">
-        ${gameHtml('#/holodori', 'dreams', 'hololive Dreams', 'Rhythm game · talent, songs, cards and gachas', members.slice(0, 5).map(([id]) => avatar(id)))}
-        ${gameHtml('#/holojong', 'jong', 'Holojang', `Mahjong · ${members.length} characters and a beginner's guide`, members.slice(6, 11).map(([id]) => portrait(id)))}
-      </nav>
-    </div>
+    <div class="roster-page"><div class="hl-page">
+      <section class="hl-half dreams" aria-labelledby="hl-dreams">
+        <p class="hl-kicker"><img src="icons/holodori/home.webp" alt="" width="40" height="40">Rhythm Game · ${cast.size} Holomems</p>
+        <h2 class="hl-title" id="hl-dreams">Hololive Dreams</h2>
+        <p class="hl-blurb">Talent, songs, cards and gachas, and every birthday on one calendar.</p>
+        <div class="hl-art" aria-hidden="true">${stickers}</div>
+        <a class="hl-open" href="#/holodori">Open Hololive Dreams <span aria-hidden="true">→</span></a>
+        ${pagesHtml('Hololive Dreams pages', [['#/holodori/holomems', 'Talent'], ['#/holodori/songs', 'Songs'], ['#/holodori/cards', 'Characters'], ['#/holodori/gachas', 'Gacha Banner']])}
+      </section>
+      <section class="hl-half jong" aria-labelledby="hl-jong">
+        <p class="hl-kicker">Mahjong · ${members.length} Characters</p>
+        <h2 class="hl-title" id="hl-jong">Holojang</h2>
+        <p class="hl-blurb">Who likes which gift, what each character unlocks, and a beginner's guide to riichi mahjong.</p>
+        <div class="hl-art hl-fan" aria-hidden="true">${tiles}</div>
+        <a class="hl-open" href="#/holojong">Open Holojang <span aria-hidden="true">→</span></a>
+        ${pagesHtml('Holojang pages', [['#/holojong', 'Characters'], ['#/holodori/mahjong', 'Guide']])}
+      </section>
+    </div></div>
   `;
 }
 
