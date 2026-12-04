@@ -124,6 +124,7 @@ scripts/
   lib/wiki-text.mjs          ← reads an arknights.wiki.gg operator page: templates, wiki markup to the game's
   lib/endfield-page.mjs      ← reads an endfield.wiki.gg operator page into its payload
   lib/endfield-thumb.mjs     ← finds an operator's bust on their splash art, for the filmstrip's frame
+  lib/endfield-frames.json   ← where each operator's filmstrip frame is cut from their splash, set by hand
   lib/ptn-page.mjs           ← reads a pathtonowhere.wiki.gg Sinner page into its payload
   lib/ptn-record.mjs         ← when each Sinner was released, and the files of five the wiki has
                                no page for: recorded by hand from S1N, one line a release
@@ -1206,15 +1207,23 @@ scrolls to its middle. It was a 54x108 frame of the whole 180x360 bust at 78% op
 face was about 12px across and the owner found it poor beside the Arknights cards. **The
 frame is baked, not cropped in CSS**: `build-endfield-index.mjs` cuts it from the 2048px
 original of the splash at 336x504 (`endfield/frames/`, about 39 KB each), so it is sharp on a
-2x screen; the 180px bust, enlarged in CSS, was soft. **Where it is cut is found by matching**:
+2x screen; the 180px bust, enlarged in CSS, was soft. **Where it is cut is a setting,
+`scripts/lib/endfield-frames.json`**: a box to an operator on the 1024px splash (left, top,
+width; the height is the frame's 2:3), set with the owner one by one on 5 December 2026. The
+frame is the figure from the head to about the knees (the owner's "zoom out wider, focus on
+their pose", after the face-and-shoulders crop of 3 December), and every operator is aligned:
+the eyes 26% down the frame and the face about 12% of its width, so that no one looks bigger
+than the rest. **An operator the file lacks is framed by the same rule from their bust**:
 `scripts/lib/endfield-thumb.mjs` finds the bust on the 1024px splash by normalised
 cross-correlation (a coarse search at 128px over every size, then a fine one at 512px; every
-operator scored 0.93 to 0.999 on 3 December 2026, about a second each), and the frame is the
-top two thirds of that box, so it is framed as the bust is. A match under 0.8 is taken as a
-miss and the frame left out with a warning. `FRAME_BOX` in the build overrides the match by
-hand, on the 1024px splash: Argent Flow's, whose bust is cut wide from his splash and left his
-face small at the frame's left. A frame on disk is kept, so a new operator costs one 2 to 7 MB
-download; delete `frames/` to cut them all again. A frame that will not load falls back to the
+operator scored 0.93 to 0.999 on 3 December 2026, about a second each), and the box is 1.8
+times the bust's width, centred on it and dropped (the file's boxes on average, not aligned by
+eye). A match under 0.8 is taken as a miss and the frame left out with a warning. A new
+operator's frame is the owner's to adjust: their line in the file. **The box a frame was cut
+with is recorded** (`endfield/frame-boxes.json`, beside the roster), so a frame on disk is kept
+until its line in the file changes, and then cut again; a new operator costs one 2 to 7 MB
+download. A frame with no record (restored from the image backup, which has no JSON) is cut
+again. A box past the art's edge is filled out with transparency. A frame that will not load falls back to the
 bust, hung from its top, and then to the first letter. A 1440x900 window shows the strip whole
 at its foot (the feature is `100vh - 307px`); a window under 820px tall takes the frames to
 84x126.
