@@ -84,16 +84,17 @@ const WARFARIN_ICONS = 'https://static.warfarin.wiki/v5/charicon';
 const GLYPH_SIZE = 64;
 
 // The filmstrip's frame of each operator, cut from the 2048px original of their splash at
-// about twice the 104x156 it is shown at. Where it is cut is the top two thirds of their bust,
-// found on the splash by matching (lib/endfield-thumb.mjs), so a frame is framed as the bust
-// is, a face and shoulders, and three times as sharp. A box here, on the splash as baked at
-// SPLASH_WIDTH and as wide as the frame's 2:3 needs, overrides the match where the bust's
-// own framing put the face badly: Argent Flow's bust is cut from his splash, wide, and his
-// face sat small at the frame's left.
+// about twice the 104x156 it is shown at. Where it is cut is lib/endfield-frames.json, a box
+// to an operator on the splash as baked at SPLASH_WIDTH (left, top, width; the height is the
+// frame's 2:3), set with the owner on 5 December 2026: the figure from the head to about the
+// knees, each with their eyes 26% down the frame and their face about 12% of its width. An
+// operator the file lacks is framed by the same rule from their bust, found on the splash by
+// matching (lib/endfield-thumb.mjs). The box a frame was cut with is kept beside it
+// (frame-boxes.json), and a frame whose box has changed is cut again.
 const FRAME = { width: 336, height: 504 };
-const FRAME_BOX = {
-  chr_0037_minghe: { left: 465, top: 180, width: 120 },
-};
+const FRAME_BOX = JSON.parse(await readFile(
+  path.join(path.dirname(fileURLToPath(import.meta.url)), 'lib', 'endfield-frames.json'), 'utf8',
+));
 // A match below this is taken to have found the wrong place, and the frame is left out.
 const FRAME_MIN_SCORE = 0.8;
 
@@ -248,36 +249,64 @@ async function buildRoster() {
       console.warn(`endfield portraits: no card icon of ${Id} on warfarin.wiki (${err.message})`);
     }
   }
-  // The frames: a box for each operator without one on disk who has a splash and a bust.
-  const framesOnDisk = new Set(await readdir(frameDir).catch(() => []));
+  // The frames: a box for each operator who has a splash and a bust and no frame on disk cut
+  // with that box. A frame with no box on record is from before the boxes, and is cut again.
+  await mkdir(frameDir, { recursive: true });
+  const boxesFile = path.join(outDir, 'frame-boxes.json');
+  const cutWith = JSON.parse(await readFile(boxesFile, 'utf8').catch(() => '{}'));
+  const framesOnDisk = new Set(await readdir(frameDir));
   const frameBox = new Map();
   for (const { Id } of rows) {
-    if (framesOnDisk.has(`${Id}.webp`) || !portraits.has(`${Id}.webp`)) continue;
-    if (FRAME_BOX[Id]) { frameBox.set(Id, FRAME_BOX[Id]); continue; }
-    try {
-      const bust = await findBust(path.join(portraitDir, `${Id}.webp`), path.join(splashDir, `${Id}.webp`), SPLASH_WIDTH);
-      if (bust.score < FRAME_MIN_SCORE) throw new Error(`best match ${bust.score.toFixed(2)}`);
-      const unit = bust.width / 180;
-      frameBox.set(Id, { left: bust.left + 30 * unit, top: bust.top, width: 120 * unit });
-    } catch (err) {
-      console.warn(`endfield frames: no frame of ${Id} (${err.message})`);
+    if (!portraits.has(`${Id}.webp`)) continue;
+    const onDisk = framesOnDisk.has(`${Id}.webp`) && cutWith[Id];
+    if (onDisk && (!FRAME_BOX[Id] || JSON.stringify(cutWith[Id]) === JSON.stringify(FRAME_BOX[Id]))) continue;
+    if (FRAME_BOX[Id]) {
+      frameBox.set(Id, FRAME_BOX[Id]);
+    } else {
+      try {
+        const bust = await findBust(path.join(portraitDir, `${Id}.webp`), path.join(splashDir, `${Id}.webp`), SPLASH_WIDTH);
+        if (bust.score < FRAME_MIN_SCORE) throw new Error(`best match ${bust.score.toFixed(2)}`);
+        // The rule the boxes in the file were set by, as an average: 2.7 times the width of the
+        // bust's face and shoulders, centred on them and dropped to take in the figure.
+        const unit = bust.width / 180;
+        frameBox.set(Id, { left: bust.left - 72 * unit, top: bust.top - 52.2 * unit, width: 324 * unit });
+      } catch (err) {
+        console.warn(`endfield frames: no frame of ${Id} (${err.message})`);
+        continue;
+      }
     }
+    await rm(path.join(frameDir, `${Id}.webp`), { force: true });
+    framesOnDisk.delete(`${Id}.webp`);
   }
-  // The originals are 2048px PNGs of 2 to 7 MB, fetched once each and kept as the frame.
+  // The originals are 2048px PNGs of 2 to 7 MB, fetched once each and kept as the frame. A box
+  // that runs past the art's edge is filled out with transparency.
   await bakeImages(
     'frames', frameDir, art('Splash').filter(img => frameBox.has(img.name) || framesOnDisk.has(`${img.name}.webp`)),
     async (pipeline, img) => {
       const box = frameBox.get(img.name);
-      const k = (await pipeline.metadata()).width / SPLASH_WIDTH;
-      return pipeline
-        .extract({
-          left: Math.round(box.left * k), top: Math.round(box.top * k),
-          width: Math.round(box.width * k), height: Math.round(box.width * 1.5 * k),
-        })
+      const { width, height } = await pipeline.metadata();
+      const k = width / SPLASH_WIDTH;
+      const cut = {
+        left: Math.round(box.left * k), top: Math.round(box.top * k),
+        width: Math.round(box.width * k), height: Math.round(box.width * 1.5 * k),
+      };
+      const pad = {
+        left: Math.max(0, -cut.left), top: Math.max(0, -cut.top),
+        right: Math.max(0, cut.left + cut.width - width), bottom: Math.max(0, cut.top + cut.height - height),
+      };
+      const padded = Object.values(pad).some(Boolean)
+        ? sharp(await pipeline.extend({ ...pad, background: { r: 0, g: 0, b: 0, alpha: 0 } }).png().toBuffer())
+        : pipeline;
+      return padded
+        .extract({ ...cut, left: cut.left + pad.left, top: cut.top + pad.top })
         .resize(FRAME.width, FRAME.height)
         .webp({ quality: 80, effort: 4 });
     },
   );
+  for (const [Id, box] of frameBox) cutWith[Id] = box;
+  const framesNow = new Set(await readdir(frameDir));
+  for (const Id of Object.keys(cutWith)) if (!framesNow.has(`${Id}.webp`)) delete cutWith[Id];
+  await writeFile(boxesFile, JSON.stringify(cutWith, null, 1));
   // A glyph for each class, element and weapon type the roster has, named as
   // endfieldIconUrl() asks for it. The wiki files one under the value's own name
   // ('Guard.png', 'Great Sword.png') and draws it beside the word on its own pages: white on
