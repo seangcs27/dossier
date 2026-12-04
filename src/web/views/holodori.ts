@@ -46,6 +46,10 @@ const turned = new Set<string>();
 let nudged = false;
 
 
+// A return arrow: the card turns back the way it came.
+const TURN_HINT = `<span class="turn-hint" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+  stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></span>`;
+
 const turnLabel = (c: HolodoriCharacter, back: boolean): string =>
   `Turn ${c.shortName}'s card to her ${back ? '★3' : '★5'}`;
 
@@ -162,9 +166,9 @@ function stickerHtml(c: HolodoriCharacter, soon: Soon, short = false): string {
       <a class="turn-link" ${holomemLinkAttrs(c)} aria-label="${escHtml(`${c.name}, No. ${no(c)}${said}`)}">
         <span class="turn-card">${sideHtml(pair.three, 'front')}${sideHtml(pair.five, 'back')}</span>
       </a>
-      <button type="button" class="turn-edge left" data-turn="${escHtml(c.id)}" tabindex="-1" aria-hidden="true"></button>
+      <button type="button" class="turn-edge left" data-turn="${escHtml(c.id)}" tabindex="-1" aria-hidden="true">${TURN_HINT}</button>
       <button type="button" class="turn-edge right" data-turn="${escHtml(c.id)}" aria-pressed="${back}"
-              aria-label="${escHtml(turnLabel(c, back))}"></button>
+              aria-label="${escHtml(turnLabel(c, back))}">${TURN_HINT}</button>
       ${dateTab}
     </div>
   `;
