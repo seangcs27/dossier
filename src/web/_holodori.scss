@@ -4905,66 +4905,196 @@ $jong-violet: #5d41e8;
 $jong-art: linear-gradient(160deg, #fff, #ece5ff);
 
 #{$world} {
-  .hl-page .hd-head,
   .jong-page .hd-head { padding-right: 0; }
 
   // ── The way into each game ──
-  .hl-games {
+  // The window in two halves, a game to each in its own look: hololive Dreams on its sky with
+  // a cluster of its stickers, Holojang on its official site's pastels with its mahjong tiles
+  // fanned out. A phone stacks them.
+  .hl-page {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr));
-    gap: var(--sp-20);
-    max-width: 960px;
+    grid-template-columns: 1fr 1fr;
+    min-height: max(560px, calc(100dvh - 170px));
+    overflow: hidden;
+    border: 4px solid #fff;
+    border-radius: 24px;
+    box-shadow: 0 8px 18px rgb(16 60 110 / 20%);
+
+    @media (max-width: 760px) { grid-template-columns: 1fr; }
   }
 
-  .hl-game {
-    @include paper;
-
+  .hl-half {
+    position: relative;
     display: flex;
     flex-direction: column;
-    align-items: center;
-    gap: var(--sp-10);
-    color: $ink;
-    text-align: center;
-    text-decoration: none;
-    transition: transform 0.15s;
+    min-width: 0;
+    padding: clamp(24px, 4vw, 52px) clamp(20px, 3.5vw, 48px) clamp(22px, 3vw, 40px);
+    overflow: hidden;
 
-    &:hover { transform: translateY(-3px); }
-    &:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
-  }
+    &.dreams {
+      --hl-text: #fff;
+      --hl-outline: #{$ink-print};
+      --hl-title: #{$sky};
 
-  .hl-faces {
-    display: flex;
-    justify-content: center;
-    gap: var(--sp-8);
-    width: 100%;
-    margin-bottom: var(--sp-6);
+      background:
+        radial-gradient(circle, rgb(255 255 255 / 35%) 1.6px, transparent 1.8px) 0 0 / 22px 22px,
+        linear-gradient(170deg, #5fdcf7, #{$sky} 55%, #10b4e0);
 
-    img {
-      flex: 0 1 56px;
-      min-width: 0;
-      height: auto; // over the tag's own, so the ratio holds
-      align-self: flex-start;
-      aspect-ratio: 1;
-      border: 3px solid #fff;
-      border-radius: 50%;
-      object-fit: cover;
-      box-shadow: 0 3px 8px $lift;
+      @include dark {
+        background:
+          radial-gradient(circle, rgb(255 255 255 / 10%) 1.6px, transparent 1.8px) 0 0 / 22px 22px,
+          linear-gradient(170deg, #17306a, #0c1636);
+      }
+    }
+
+    &.jong {
+      --hl-text: #{$ink-print};
+      --hl-outline: #{$jong-violet};
+      --hl-title: #fff;
+
+      background: linear-gradient(170deg, #f4f0ff, #ddd2ff 60%, #cbbcff);
+
+      @include dark {
+        --hl-text: #ece8ff;
+
+        background: linear-gradient(170deg, #1b1248, #2a1246);
+      }
     }
   }
 
-  // A character's art in a tile's frame: white edge, blue back.
-  .hl-game.jong .hl-faces img {
-    flex-basis: 48px;
-    aspect-ratio: 480 / 644;
-    border-radius: 8px;
-    background: $jong-art;
-    object-fit: cover;
-    object-position: top;
-    box-shadow: 0 4px 0 $jong-back, 0 6px 8px $lift;
+  .hl-kicker {
+    display: flex;
+    align-items: center;
+    gap: var(--sp-12);
+    margin: 0;
+    color: var(--hl-text);
+    font-size: var(--fs-md);
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+
+    img { width: 44px; height: 44px; }
   }
 
-  .hl-name { font-size: var(--fs-4xl); font-weight: 900; }
-  .hl-sub { font-size: var(--fs-sm); font-weight: 700; }
+  .hl-half.jong .hl-kicker {
+    color: $jong-violet;
+
+    @include dark { color: #b9a9ff; }
+  }
+
+  .hl-title {
+    margin: var(--sp-12) 0 0;
+    color: var(--hl-title);
+    font-size: clamp(40px, 5vw, 76px);
+    font-weight: 900;
+    line-height: 1;
+    text-shadow:
+      0 3px var(--hl-outline), 3px 0 var(--hl-outline), 0 -3px var(--hl-outline), -3px 0 var(--hl-outline),
+      2.2px 2.2px var(--hl-outline), -2.2px 2.2px var(--hl-outline), 2.2px -2.2px var(--hl-outline),
+      -2.2px -2.2px var(--hl-outline), 0 6px 0 var(--hl-outline);
+  }
+
+  .hl-blurb {
+    max-width: 32ch;
+    margin: var(--sp-16) 0 0;
+    color: var(--hl-text);
+    font-size: var(--fs-xl);
+    font-weight: 700;
+    line-height: 1.5;
+  }
+
+  .hl-art {
+    position: relative;
+    flex: 1;
+    min-height: 300px;
+    margin-top: var(--sp-20);
+
+    @media (max-width: 760px) { min-height: 240px; }
+  }
+
+  .hl-fan { margin-bottom: var(--sp-24); }
+
+  // A holomem's bust as a sticker, on her colour with a white die-cut edge.
+  .hl-sticker {
+    position: absolute;
+    aspect-ratio: 176 / 232;
+    overflow: hidden;
+    border: 5px solid #fff;
+    border-radius: 20px;
+    background: var(--a);
+    box-shadow: 0 8px 18px rgb(16 60 110 / 25%);
+    transform: rotate(var(--r));
+
+    img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  }
+
+  // A character's mahjong tile, fanned from a point under the hand.
+  .hl-tile {
+    position: absolute;
+    bottom: 12px;
+    left: 50%;
+    width: clamp(84px, 24%, 160px);
+    transform: translateX(-50%) rotate(var(--r));
+    transform-origin: 50% 150%;
+
+    img {
+      display: block;
+      width: 100%;
+      height: auto;
+      border-radius: 12px;
+      background: #fff;
+      box-shadow: 0 8px 0 $jong-back-deep, 0 14px 18px rgb(59 37 168 / 25%);
+    }
+  }
+
+  .hl-pages {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--sp-8);
+    margin-top: var(--sp-12);
+
+    a {
+      padding: 9px 16px;
+      border-radius: 999px;
+      background: #fff;
+      color: $cover-deep;
+      font-size: var(--fs-base);
+      font-weight: 800;
+      text-decoration: none;
+      box-shadow: 0 3px 0 rgb(16 60 110 / 22%);
+      transition: transform 0.15s;
+
+      &:hover { transform: translateY(-2px); }
+    }
+  }
+
+  .hl-half.jong .hl-pages a {
+    background: $jong-violet;
+    color: #fff;
+    box-shadow: 0 3px 0 #3b25a8;
+  }
+
+  // The half's own link, its sun button, stretched over the whole half.
+  .hl-open {
+    align-self: flex-start;
+    margin-top: var(--sp-20);
+    padding: 12px 20px;
+    border-radius: 999px;
+    background: $sun;
+    color: $ink-print;
+    font-size: var(--fs-xl);
+    font-weight: 900;
+    text-decoration: none;
+    box-shadow: 0 4px 0 #d99a00;
+
+    &::after { content: ''; position: absolute; inset: 0; }
+    &:focus-visible { outline: 3px solid $ink-print; outline-offset: 3px; }
+  }
+
+  .hl-half:has(.hl-open:hover) .hl-art > * { translate: 0 -6px; }
+  .hl-sticker, .hl-tile { transition: translate 0.25s cubic-bezier(0.22, 1, 0.36, 1); }
 
   // ── The characters ──
   // A sheet of paper to a group, flowing on beside the last where there is room.

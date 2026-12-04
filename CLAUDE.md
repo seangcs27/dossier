@@ -1896,7 +1896,13 @@ ranges, costs and voice lines are the Chinese wiki's (above).
 **Hololive** (1 December 2026, the owner's ask: a Holojang section, with it and hololive
 Dreams under one "Hololive"). The sidebar tile that read Holodori reads Hololive and opens
 `#/hololive`, a page with a way into each game and no section links; the tile stays lit on
-both games' pages. **A pill after the wordmark crosses to the other game** (`#nav-sister`, `.brand` in `index.html`, set by `showShell`; 4 December 2026, the owner's ask): "Holojang" on hololive Dreams' pages, "hololive Dreams" on Holojang's, none on the Hololive page; outside the `<h1>`, so the heading stays "Dossier", and under 360px its arrow alone. **Holojang's section** is its characters (`#/holojong`: each as a mahjong
+both games' pages. **That page is the window in two halves** (5 December 2026, the owner's
+pick of direction A of a critique, "with the title case": its own words say "Hololive Dreams",
+where the rest of the site still says "hololive Dreams"): hololive Dreams on its dotted sky
+with seven busts as stickers (`STICKERS` in `render/hololive-html.ts`, picked by hand), Holojang
+on its site's pastel violet with seven mahjong tiles fanned (`TILES`); each with its title
+lettered, a line on what is there, a sun "Open …" link stretched over the half and its pages
+as buttons. Stacked under 760px; both halves restated for the dark theme. **A pill after the wordmark crosses to the other game** (`#nav-sister`, `.brand` in `index.html`, set by `showShell`; 4 December 2026, the owner's ask): "Holojang" on hololive Dreams' pages, "hololive Dreams" on Holojang's, none on the Hololive page; outside the `<h1>`, so the heading stays "Dossier", and under 360px its arrow alone. **Holojang's section** is its characters (`#/holojong`: each as a mahjong
 tile with its favourite gift, then the eight gift sets with who likes each, and what a
 character unlocks) and the guide, as the section links Characters and Guide, with a footer of
 its own. Both pages are `render/hololive-html.ts` and `views/hololive.ts`, in hololive
