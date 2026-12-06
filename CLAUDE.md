@@ -1214,7 +1214,9 @@ reach the next one, and an arrow at either end (`.ef-strip-go`, 6 December 2026,
 "make this a carousel") turns the strip 80% of its width that way, and at the far end goes round to the other end
 (the owner's ask, the same day); a strip that all fits has none, and neither has a touch
 screen, which swipes. The arrows are bars beside the strip, as tall as a frame and on its line
-(the owner's ask, the same day, after square buttons over the fade), so the strip has no
+(the owner's ask, the same day, after square buttons over the fade), 16px wide in the signal
+yellow with an ink glyph (ink with a yellow glyph under the pointer) and 8px from the frames
+(the owner's "thinner and closer", the same day; they were 28px of paper), so the strip has no
 scrollbar, which would push the frames 8px off that line. A mouse drags the strip: a press that
 moves 5px is a drag, snapping waits for its release, and the click that ends it is swallowed. It was a 54x108 frame of the whole 180x360 bust at 78% opacity, where a
 face was about 12px across and the owner found it poor beside the Arknights cards. **The
