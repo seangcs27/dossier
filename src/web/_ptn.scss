@@ -547,7 +547,7 @@ body[data-view='ptn'] #view {
   pointer-events: auto;
 
   &.in { outline: 0; }
-  &.none { outline-color: var(--ptn-rule-strong); }
+  &.none { outline: 0; }
 
   // Their height, read off the wall over their head, while they are the one looked at.
   &::before {
@@ -602,17 +602,50 @@ body[data-view='ptn'] #view {
 
   .stand.in & { opacity: 1; }
 
-  // Nobody's picture: the outline of the place, as wide as a figure usually is, and why.
+  // Nobody's picture: a redacted file card in the place (the owner's pick of three, 6
+  // December 2026), narrower than a picture's 0.4, which is mostly empty either side of
+  // the body, so that two side by side keep apart. Ink in either theme, as the placards are.
   .stand.none & {
-    display: grid;
-    place-items: center;
-    aspect-ratio: 0.4;
-    padding: var(--sp-8);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: var(--sp-8);
+    aspect-ratio: 0.3;
+    padding: 0 14%;
+    background: $ink;
     opacity: 1;
     filter: none;
-    color: var(--ptn-wall-ink-soft);
-    font-size: var(--fs-xs);
+    font-family: var(--ptn-placard);
+    font-weight: 500;
     text-align: center;
+    text-transform: uppercase;
+
+    // The blacked-out lines of the file.
+    i {
+      height: 9px;
+      background: #000;
+      box-shadow: inset 0 0 0 1px #3d4043;
+
+      &:nth-of-type(2) { width: 70%; }
+      &:nth-of-type(4) { width: 55%; }
+    }
+
+    // Between two red rules; the notice itself bone, since the red on ink is under 3:1.
+    b {
+      padding-block: 3px;
+      border-block: 2px solid $red;
+      color: $bone;
+      font-weight: 700;
+      font-size: var(--fs-md);
+      line-height: 1.15;
+      letter-spacing: 0.12em;
+    }
+
+    small {
+      color: $bone-dim;
+      font-size: var(--fs-sm);
+      letter-spacing: 0.1em;
+    }
   }
 }
 

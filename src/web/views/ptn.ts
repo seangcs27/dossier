@@ -82,13 +82,14 @@ function suspectHtml(s: PtnSinner, look: string, dated: boolean, soon: Soon, byB
   const when = near ? `${birthdayText(s.birthday!)} · ${daysAway(away)}` : '';
   const tag = near ? `<span class="plate-bday" aria-hidden="true">${escHtml(when)}</span>` : '';
   // The picture's shape is known before the picture is, so the figure's place is held, and
-  // outlined until it comes (.stand.in). One with no picture at all stays an outline.
+  // outlined until it comes (.stand.in). One with no picture at all is a redacted file card
+  // at their height: blacked-out lines, the notice, and the height on file.
   const stand = figure
     ? `<span class="stand" data-cm="${cm}">
          <img class="fig" src="${escHtml(figure.art)}" alt="" loading="lazy" decoding="async" draggable="false"
               style="aspect-ratio: ${figure.ratio}" onload="this.parentNode.classList.add('in')">
        </span>`
-    : `<span class="stand none" data-cm="${cm}"><span class="fig">${t('noPhoto')}</span></span>`;
+    : `<span class="stand none" data-cm="${cm}"><span class="fig"><i></i><i></i><b>${t('noPhoto')}</b><i></i><i></i><small>${cm} cm</small></span></span>`;
   let kind = `${tendencyName(s.tendency)} · ${libramName(s.libram)}`;
   if (byBirthday && s.birthday) kind = birthdayText(s.birthday);
   else if (s.cnOnly) kind = t('cnOnly');
