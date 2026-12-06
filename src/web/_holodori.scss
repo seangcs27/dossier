@@ -705,7 +705,7 @@ $world: "body:is([data-view='holodori'], [data-view='holodori-home'], [data-view
   // ── Her two cards ──
   // Her ★3 in front and her standard ★5 just behind it, in their rarities' frames (the Cards
   // page's). The front card is the link to her page; a strip down each side edge swaps the two
-  // (views/holodori.ts): the front one is dealt out toward that edge and goes behind, the other
+  // (views/holodori.ts): the front one is swiped out toward that edge and goes behind, the other
   // comes forward. Pointed at, an edge slides the card behind out that way; the first time the
   // sheet is drawn in a visit every card's ★5 slides out a little and back, one after another.
   .sheet-row .sticker.turn {
@@ -782,18 +782,42 @@ $world: "body:is([data-view='holodori'], [data-view='holodori-home'], [data-view
     40% { translate: 28% -5px; }
   }
 
-  // A swap: the card that was in front is dealt out over the other, then tucked behind it.
+  // A swap, as a Tinder card is swiped: the card in front swings out toward the edge pressed,
+  // turning about a point below it, then tucks in behind; the one behind grows to the front.
   .sticker.turn.dealt:not(.turned) .turn-side.five,
   .sticker.turn.dealt.turned .turn-side.three {
-    animation: hd-deal-out 0.6s cubic-bezier(0.33, 1, 0.68, 1);
+    transform-origin: 50% 160%;
+    animation: hd-deal-out 0.7s;
+    animation-delay: 0s;
+  }
+
+  .sticker.turn.dealt:not(.turned) .turn-side.three,
+  .sticker.turn.dealt.turned .turn-side.five {
+    animation: hd-deal-in 0.45s cubic-bezier(0.22, 1, 0.36, 1);
     animation-delay: 0s;
   }
 
   @keyframes hd-deal-out {
-    0% { z-index: 3; translate: none; }
-    45% { z-index: 3; translate: calc(var(--dir) * 85%) 4px; rotate: calc(var(--dir) * 8deg); }
+    0% {
+      z-index: 3;
+      translate: none;
+      rotate: 0deg;
+      animation-timing-function: cubic-bezier(0.25, 0.8, 0.35, 1);
+    }
+
+    45% {
+      z-index: 3;
+      translate: calc(var(--dir) * 70%) -6%;
+      rotate: calc(var(--dir) * 20deg);
+      animation-timing-function: cubic-bezier(0.45, 0, 0.3, 1);
+    }
+
     54% { z-index: 3; }
     55% { z-index: 1; }
+  }
+
+  @keyframes hd-deal-in {
+    from { scale: 0.94; }
   }
 
   .turn-art {
@@ -1847,8 +1871,8 @@ $world: "body:is([data-view='holodori'], [data-view='holodori-home'], [data-view
   // The disc that plays a song's clip, on its jacket's lower corner: pink with a white edge, a
   // faint ring that is always there, and a white arc along it that fills as the clip goes
   // (`--p`, 0 to 1). It was white, which read as a button turned off (17 November 2026), so it
-  // is pink and gives a short shake every 4 s, the discs out of step, until it is pointed at or
-  // played. While the clip plays a halo goes out from the disc, and the disc stays raised after
+  // is pink and gives a short shake every 4 s, every disc at once (holodori-clip.ts), until it is
+  // pointed at or played. While the clip plays a halo goes out from the disc, and the disc stays raised after
   // it is paused.
   .song-play {
     position: absolute;
@@ -1865,9 +1889,6 @@ $world: "body:is([data-view='holodori'], [data-view='holodori-home'], [data-view
     box-shadow: 0 0 0 3px #fff, 0 4px 10px $lift;
     transition: transform 0.15s;
     animation: disc-shake 4s ease-in-out infinite;
-    // Where in the 4 s this disc shakes: one of 11 steps, set from the song's own id
-    // (holodori-clip-html.ts), so it is the same whatever the column count, search or order.
-    animation-delay: calc(var(--d, 0) * -0.37s);
 
     svg { display: block; width: 100%; height: 100%; }
 

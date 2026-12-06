@@ -301,6 +301,15 @@ document.addEventListener('click', (e) => {
   else open(song);
 });
 
+// Every disc shakes on one clock: each one's shake is set back to the page's start when it
+// begins, so a disc drawn later (a batch of cards, a search) still moves with the rest.
+document.addEventListener('animationstart', (e) => {
+  if (e.animationName !== 'disc-shake') return;
+  for (const a of (e.target as Element).getAnimations()) {
+    if (a instanceof CSSAnimation && a.animationName === 'disc-shake') a.startTime = 0;
+  }
+});
+
 // The player is the body's and not the page's, so it is put away with the page.
 window.addEventListener('hashchange', shut);
 document.addEventListener('astro:before-swap', shut);
