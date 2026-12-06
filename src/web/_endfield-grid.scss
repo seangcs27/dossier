@@ -420,7 +420,7 @@ $ef-world: "body:is([data-view='endfield'], [data-view='endfield-detail'])";
   --fade-r: 0px;
   display: flex;
   gap: 18px;
-  padding: 18px var(--sp-16) var(--strip-pb);
+  padding: 18px var(--sp-8) var(--strip-pb);
   overflow-x: auto;
   scroll-snap-type: x proximity;
   // The arrows, the drag and the fade say where it goes; a scrollbar under the frames would
@@ -475,22 +475,23 @@ $ef-world: "body:is([data-view='endfield'], [data-view='endfield-detail'])";
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: end;
-  padding-inline: var(--sp-12);
+  padding-inline: var(--sp-8);
 }
 
 .ef-strip-go {
-  width: 28px;
+  width: 16px;
   height: var(--frame-h);
   margin-bottom: var(--strip-pb);
   padding: 0;
-  border: var(--ef-line);
-  background: var(--ef-paper);
-  color: $ef-ink;
-  font-size: var(--fs-lg);
+  border: 0;
+  background: $ef-yellow;
+  color: $ef-black;
+  font-size: var(--fs-md);
+  font-weight: 900;
   cursor: pointer;
 
-  &:hover { background: $ef-ink; color: var(--ef-on-ink); }
-  &:focus-visible { outline: 3px solid $ef-yellow; outline-offset: 2px; }
+  &:hover { background: $ef-ink; color: $ef-yellow; }
+  &:focus-visible { outline: 3px solid $ef-ink; outline-offset: 2px; }
 
   .ef-strip-wrap:not([data-more-left]):not([data-more-right]) & { display: none; }
 
