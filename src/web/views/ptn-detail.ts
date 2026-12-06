@@ -338,7 +338,8 @@ function wallHtml(s: PtnSinner, arts: PtnArt[], picked: number): string {
   const shown = arts.length ? shownOf(s, arts[picked]) : firstShown(s);
   // The viewer wants the list, so a picture is not pressed until the list is here.
   const press = arts.length ? `data-art-open aria-label="${escHtml(`${t('open')} ${shown?.label ?? ''} ${t('openFull')}`)}"` : 'disabled';
-  let picture = `<span class="cell-stand none"><span class="cell-fig">${t('noPhoto')}</span></span>`;
+  // No picture at all: the wall's redacted file card (_ptn.scss, file-card).
+  let picture = `<span class="cell-stand none"><span class="cell-fig"><i></i><i></i><b>${t('noPhoto')}</b><i></i><i></i><small>${cm} cm</small></span></span>`;
   if (shown?.stand) {
     picture = `
       <button class="cell-stand" ${press}>
