@@ -2084,8 +2084,8 @@ sheet and the calendar names whoever is next, with her icon, the date and the da
 (and today's on pink), and on the sheet her card has an ink "Next" tab, **a hand-drawn loop**
 round the card, its tab and her name, and **a curling arrow** coming down from above onto the
 loop's upper right, under the words "birthday next" in a hand (`.next-note`: Segoe Print,
-Bradley Hand or the reader's cursive, no font of ours; centred over the arrow's tail, on a phone
-ending over it so it stays on a 320px screen, and on a phone her row drops to make room above),
+Bradley Hand or the reader's cursive, no font of ours; ending where the arrow starts, level
+with it, so the words run on into the arrow; on a phone her row drops to make room above),
 all in the game's blue and drawn once as the sheet comes up, the loop
 first (`.next-circle`, `.next-arrow`, `NEXT_ARROW` in `views/holodori.ts`; 6 December 2026,
 the owner's sketch and then "circle the upcoming birthday holomem", in place of a sun ring, a
