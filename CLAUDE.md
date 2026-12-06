@@ -2081,8 +2081,9 @@ since its generation is lettered round her, and behind it her standard ★5, the
 later their first), each in its rarity's frame as on the Cards page, with no stars. **A press
 near either side edge swaps the two** (a strip a quarter of its width, a third under a finger)
 **and a press in the middle opens her page**. The swap is a deal, not a flip (6 December 2026,
-the owner's ask, in place of a 3D turn): the card in front slides out toward the edge pressed,
-tilted, over the other, then tucks behind it as the other comes forward (`hd-deal-out`, 0.6 s,
+the owner's ask, in place of a 3D turn), moving as a Tinder card is swiped (the owner's ask of the
+same day): the card in front swings out toward the edge pressed, turning 20° about a point below
+it, then tucks behind as the other grows from 94% to the front (`hd-deal-out` 0.7 s, `hd-deal-in`;
 `--dir` set from the edge; `.dealt` while it plays). What says it swaps (6 December 2026, the owner's pick over a return arrow shown on hover): the card behind shows a 5px strip at the top and right; pointed at, an edge slides it 40% out that way (`--peek`), her slot raised over its neighbour (only where a pointer can rest, and for the keyboard's focus). The card does not incline and has no corner curl (the owner's asks of 5 December; a birthday's card is lifted, not tilted or peeled, 6 December); and, the first time the sheet is drawn in a visit, every card's ★5 slides out a little and back, one
 after another. Cards are 72 to 108px wide. Which are turned is kept while the page is open, through a search. The talent the
 game lacks keep the avatar sticker, which opens her official profile.
@@ -2182,8 +2183,10 @@ the window and remembered while the page is open; and resized (25 October), by a
 its upper left corner or the arrow keys on it, from 240px wide to as large as the window
 holds it, keeping its lower right corner where it was. The disc is pink with a white edge (17
 November 2026: white read as a button turned off) and gives a short shake every 4 s (two hops
-and a swell; a wobble did not show on a round disc), each disc one of 11 steps out of step, set
-from the song's id so that the spread is the same at any width, search or order. Pointing at it
+and a swell; a wobble did not show on a round disc), **every disc at once** (6 December 2026, the
+owner's ask: each disc one of 11 steps out of step, as it was, read as random twitching). A disc
+drawn later (a batch of cards, a search) is put on the same clock by `holodori-clip.ts`, which
+sets each shake's `startTime` to 0 as it starts. Pointing at it
 or playing sets the shake's size to 0 (`--amp`) and leaves its clock running, so the disc is back
 in step afterwards (before, those cancelled the animation and it restarted at its own phase,
 18 November 2026); it has a faint ring that is always there and a white
