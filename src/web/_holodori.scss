@@ -427,14 +427,16 @@ $world: "body:is([data-view='holodori'], [data-view='holodori-home'], [data-view
     .head { animation-delay: 1.75s; animation-duration: 0.25s; }
   }
 
-  // "birthday next" in a hand, the arrow coming out from under it, written out after the arrow.
+  // "birthday next" in a hand, the arrow running on from its end, written out after the arrow.
   .next-note {
     position: absolute;
     z-index: 7;
-    // Centred over the arrow's tail (its path starts at 60, 6 of 64), just above it.
-    top: calc(var(--s) * -1);
-    left: calc(50% + var(--s) * 1.05);
-    translate: -50% 0;
+    // Ending where the arrow's first stroke (from 60, 6 of 64, curling left and down) begins,
+    // just over it, so that the words run on into the arrow.
+    top: calc(var(--s) * -1.02);
+    left: calc(50% + var(--s) * 0.78);
+    translate: -100% 0;
+    transform-origin: 100% 50%;
     color: $cover-deep;
     font: 700 calc(var(--s) * 0.19) / 1 'Segoe Print', 'Bradley Hand', 'Comic Sans MS', cursive;
     white-space: nowrap;
@@ -4219,8 +4221,6 @@ $world: "body:is([data-view='holodori'], [data-view='holodori-home'], [data-view
     // Rows stand close here: the next birthday's row drops (its slots bottom-aligned) to make room for the arrow and its
     // words above it, clear of the names on the row before.
     .sheet-row .slot:has(.next-note) { margin-top: calc(var(--s) * 0.9); }
-    // The tail under the end of "next", so that the words stay on a 320px screen.
-    .next-note { translate: -88% 0; }
 
     .song-grid,
     .hcard-grid {
