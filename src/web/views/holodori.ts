@@ -156,13 +156,12 @@ function stickerHtml(c: HolodoriCharacter, soon: Soon, short = false): string {
   if (pair) {
     const back = turned.has(c.id);
     // The card is the link to her page; the two edge strips over it, buttons beside it, turn it.
-    // Her other card stands behind it, turned the other way, so it shows whichever is not in front.
+    // Her other card stands just behind it; a turn deals the front one out and behind.
     // Only the right one is reached by Tab, so that a card costs two stops and not three.
     return `
     <div class="${classes} turn${back ? ' turned' : ''}" style="${style}; --i: ${place.get(c.id)!}">
-      <span class="turn-peek" aria-hidden="true"><span class="turn-card">${sideHtml(pair.five, 'front')}${sideHtml(pair.three, 'back')}</span></span>
       <a class="turn-link" ${holomemLinkAttrs(c)} aria-label="${escHtml(`${c.name}, No. ${no(c)}${said}`)}">
-        <span class="turn-card">${sideHtml(pair.three, 'front')}${sideHtml(pair.five, 'back')}</span>
+        ${sideHtml(pair.three, 'three')}${sideHtml(pair.five, 'five')}
       </a>
       <button type="button" class="turn-edge left" data-turn="${escHtml(c.id)}" tabindex="-1" aria-hidden="true"></button>
       <button type="button" class="turn-edge right" data-turn="${escHtml(c.id)}" aria-pressed="${back}"
@@ -184,10 +183,10 @@ function stickerHtml(c: HolodoriCharacter, soon: Soon, short = false): string {
   `;
 }
 
-/** One side of her card: its portrait in its rarity's frame, and its type. */
-function sideHtml(card: HolodoriCard, side: 'front' | 'back'): string {
+/** One of her two cards: its portrait in its rarity's frame, and its type. */
+function sideHtml(card: HolodoriCard, which: 'three' | 'five'): string {
   return `
-      <span class="turn-side ${side} r${card.rarity}">
+      <span class="turn-side ${which} r${card.rarity}">
         <span class="turn-art">${card.art ? `<img src="${escHtml(card.art)}" alt="" width="256" height="363" loading="lazy" decoding="async" onerror="this.remove()">` : ''}</span>
         ${card.type ? typeHtml(card.type, true) : ''}
       </span>`;
@@ -246,9 +245,17 @@ function draw(page: HTMLElement, items: HolodoriCharacter[]): void {
     if (back) turned.add(id);
     const card = edge.parentElement!;
     card.classList.toggle('turned', back);
+    // Dealt toward the edge pressed; the class is put on again so that the animation restarts.
+    card.style.setProperty('--dir', edge.classList.contains('left') ? '-1' : '1');
+    card.classList.remove('dealt');
+    void card.offsetWidth;
+    card.classList.add('dealt');
     const button = card.querySelector('.turn-edge.right')!;
     button.setAttribute('aria-pressed', String(back));
     button.setAttribute('aria-label', turnLabel(cast.find(c => c.id === id)!, back));
+  };
+  page.onanimationend = (e) => {
+    if (e.animationName === 'hd-deal-out') (e.target as Element).closest('.dealt')?.classList.remove('dealt');
   };
 }
 
