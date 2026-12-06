@@ -386,31 +386,35 @@ $world: "body:is([data-view='holodori'], [data-view='holodori-home'], [data-view
     box-shadow: 0 0 0 3px #fff, 0 4px 8px rgb(16 60 110 / 24%);
   }
 
-  // The next birthday (each, when two share the day): ringed in the sun, bobbing, with the
-  // sun's rays turning behind it. The rays are under every sticker on the sheet (the sheet
-  // isolates them), so they never cover a neighbour.
-  .sticker.next {
-    box-shadow: 0 0 0 3px $sun, 0 14px 14px rgb(16 60 110 / 30%);
-    animation: hd-bob 2.6s ease-in-out infinite;
-  }
-
-  .next-rays {
+  // The next birthday (each, when two share the day): a hand-drawn arrow comes down from above
+  // her right shoulder to her card, drawn once as the sheet comes up.
+  .next-arrow {
     position: absolute;
-    top: calc(var(--sh) / 2);
-    left: 50%;
-    z-index: -1;
-    width: calc(var(--s) * 2.4);
+    top: calc(var(--s) * -0.55);
+    left: calc(50% + var(--s) * 0.3);
+    z-index: 7;
+    width: calc(var(--s) * 0.95);
     aspect-ratio: 1;
-    border-radius: 50%;
-    background: repeating-conic-gradient($sun 0 9deg, transparent 9deg 20deg);
-    mask: radial-gradient(closest-side, #000 30%, transparent);
-    translate: -50% -50%;
-    animation: hd-rays 24s linear infinite;
+    overflow: visible;
+    color: $cover-deep;
     pointer-events: none;
+
+    path {
+      fill: none;
+      stroke: currentcolor;
+      stroke-width: 4.5;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      stroke-dasharray: 1;
+      stroke-dashoffset: 0;
+      animation: hd-arrow 0.7s cubic-bezier(0.55, 0, 0.35, 1) 0.6s backwards;
+    }
+
+    .head { animation-delay: 1.25s; animation-duration: 0.25s; }
   }
 
+  @keyframes hd-arrow { from { stroke-dashoffset: 1; } }
   @keyframes hd-rays { to { rotate: 1turn; } }
-  @keyframes hd-bob { 50% { translate: 0 -4px; } }
 
   // ── The birthday spotlight ──
   // Over the sheet and the calendar: today's birthdays on pink, the next on the sun, each
@@ -706,10 +710,12 @@ $world: "body:is([data-view='holodori'], [data-view='holodori-home'], [data-view
   // Her ★3 in front and her standard ★5 just behind it, in their rarities' frames (the Cards
   // page's). The front card is the link to her page; a strip down each side edge swaps the two
   // (views/holodori.ts): the front one is swiped out toward that edge and goes behind, the other
-  // comes forward. Pointed at, an edge slides the card behind out that way; the first time the
-  // sheet is drawn in a visit every card's ★5 slides out a little and back, one after another.
+  // comes forward. The card behind leans out a few degrees, turning about the same point below
+  // the cards as the swipe; pointed at, an edge leans it further that way. The first time the
+  // sheet is drawn in a visit every card's ★5 leans out and back, one after another. On a phone
+  // the edges give way to a round swap chip on the corner the card behind leans out at.
   .sheet-row .sticker.turn {
-    --peek: 5px;
+    --peek: 4deg;
     --dir: 1;
 
     border: 0;
@@ -736,8 +742,9 @@ $world: "body:is([data-view='holodori'], [data-view='holodori-home'], [data-view
     border-radius: 9px;
     background: var(--frame);
     box-shadow: 0 2px 5px rgb(16 60 110 / 22%);
-    translate: var(--peek) -5px;
-    transition: translate 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    transform-origin: 50% 160%;
+    rotate: var(--peek);
+    transition: rotate 0.35s cubic-bezier(0.22, 1, 0.36, 1), translate 0.2s ease-out, box-shadow 0.2s;
     pointer-events: none;
 
     &.r3 { --frame: linear-gradient(150deg, #e2f7fe, #8fd8f2 60%); }
@@ -769,24 +776,23 @@ $world: "body:is([data-view='holodori'], [data-view='holodori-home'], [data-view
   .sticker.turn.turned .turn-side.five {
     z-index: 2;
     box-shadow: none;
-    translate: none;
+    rotate: none;
   }
 
-  // The first draw: the ★5 behind slides out and back.
+  // The first draw: the ★5 behind leans out and back.
   .sheet.nudge .turn-side.five {
     animation: hd-nudge 0.9s cubic-bezier(0.22, 1, 0.36, 1);
     animation-delay: calc(0.3s + var(--i) * 30ms);
   }
 
   @keyframes hd-nudge {
-    40% { translate: 28% -5px; }
+    40% { rotate: 12deg; }
   }
 
   // A swap, as a Tinder card is swiped: the card in front swings out toward the edge pressed,
   // turning about a point below it, then tucks in behind; the one behind grows to the front.
   .sticker.turn.dealt:not(.turned) .turn-side.five,
   .sticker.turn.dealt.turned .turn-side.three {
-    transform-origin: 50% 160%;
     animation: hd-deal-out 0.7s;
     animation-delay: 0s;
   }
@@ -857,18 +863,54 @@ $world: "body:is([data-view='holodori'], [data-view='holodori-home'], [data-view
     &.right { right: 0; }
     &:focus-visible { outline: 3px solid $ink; outline-offset: 3px; border-radius: 9px; }
 
-    // A finger is wider than a pointer: a third each, the middle third still her page.
-    @media (pointer: coarse) { width: 33%; }
+    // A finger has no hover to show where an edge is: the left one goes, and the right one is a
+    // round chip with the swap's arrows on the corner the card behind leans out at, 44px to press.
+    @media (pointer: coarse) {
+      &.left { display: none; }
+
+      &.right {
+        top: -14px;
+        right: -14px;
+        bottom: auto;
+        width: 44px;
+        height: 44px;
+        border-radius: 50%;
+
+        &::before {
+          content: '';
+          position: absolute;
+          inset: 12px;
+          border-radius: 50%;
+          background: $ink-fill;
+          box-shadow: 0 0 0 2px #fff, 0 2px 4px rgb(16 60 110 / 30%);
+        }
+
+        &::after {
+          content: '';
+          position: absolute;
+          inset: 16px;
+          background: #fff;
+          mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 5h9l-2.5-2.5M13 11H4l2.5 2.5'/%3E%3C/svg%3E") center / contain no-repeat;
+        }
+      }
+    }
   }
 
-  // Only where a pointer can rest: a tap would leave it out.
+  // Only where a pointer can rest: a tap would leave it out. The middle opens her page, so it
+  // lifts the card in front; an edge leans the card behind out that way.
   @media (hover: hover) {
-    .sheet-row .sticker.turn:has(.turn-edge.right:hover) { --peek: 40%; }
-    .sheet-row .sticker.turn:has(.turn-edge.left:hover) { --peek: -40%; }
+    .sheet-row .sticker.turn:not(.turned):has(.turn-link:hover) .turn-side.three,
+    .sheet-row .sticker.turn.turned:has(.turn-link:hover) .turn-side.five {
+      translate: 0 -4px;
+      box-shadow: 0 8px 14px rgb(16 60 110 / 30%);
+    }
+
+    .sheet-row .sticker.turn:has(.turn-edge.right:hover) { --peek: 10deg; }
+    .sheet-row .sticker.turn:has(.turn-edge.left:hover) { --peek: -10deg; }
     .sheet-row .slot:has(.turn-edge:hover) { z-index: 6; }
   }
 
-  .sheet-row .sticker.turn:has(.turn-edge.right:focus-visible) { --peek: 40%; }
+  .sheet-row .sticker.turn:has(.turn-edge.right:focus-visible) { --peek: 10deg; }
   .sheet-row .slot:has(.turn-edge:focus-visible),
   .sheet-row .slot:has(.dealt) { z-index: 6; }
 
