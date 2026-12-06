@@ -4522,6 +4522,8 @@ a.pool-op:hover { text-decoration: underline; }
     .sister { padding: var(--sp-6); }
     .sister-name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
     .section-link { padding: var(--sp-4) var(--sp-8); }
+    // hololive Dreams' six links were 22px wider than its row: a little less round each.
+    body[data-view^='holodori'] .section-link { padding-inline: 5px; }
   }
 
   .events { padding: var(--sp-12); }

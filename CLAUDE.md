@@ -828,7 +828,7 @@ Dreams' and Holojang's pages take the two rows under 1280px**: with the other ga
 six section links one row wants about 1274px, and from 960 to 1280 the search box was squeezed
 to nothing (found 6 December 2026). The phone rules at the foot of `styles.scss` lay the bar out
 the same way by the window's width, which is what a browser without container queries is left
-with, with the menu button first. Under 360px the wordmark shrinks to fit a 320px phone.
+with, with the menu button first. Under 360px the wordmark shrinks to fit a 320px phone, and hololive Dreams' six section links take 5px a side so that they fit their row.
 
 **The footer** (`#site-foot`, 18 November 2026, the owner's ask for "a footer and credit the sources") closes every page, below `#view` in `index.html`, so the Astro layout takes it from the same file and keeps it across a page swap (`data-astro-transition-persist`); it is in the flow, not pinned (`body` is a flex column and the footer's `margin-top: auto` holds it at the window's foot on a short page; 26 November 2026, the owner's ask, with the disclaimer on the left and a column to each source on the right), so a card page's voice dock (sticky inside its own section) always ends above it. `showShell` fills it from `footer.ts`'s table, one entry per game: its owners, and a line per source (Arknights: ArknightsGamedata, arknights.wiki.gg, Sanity Gone, AN-EN-Tags, Arknight-Images, ArknightsGameResource, the dossier's layout after Sanity Gone and the schedule's after Arkpedia; Endfield: its wiki, warfarin.wiki; Path to Nowhere: its wiki, the Chinese wiki, S1N; hololive Dreams: HolodoriDB, the official site, holodori.best, hololive Dreams Lab and Steam, hololive Fan Wiki, YouTube; FGO: Atlas Academy and its ODC-BY 1.0 licence), then a fan-made, unofficial, not-affiliated line, the repository link and, on the Astro site, the build's date (`DOSSIER_NOW` pins it; the SPA leaves it empty). The Astro pages draw only that fixed part at build time and the credit list is set when the page's script runs. **A new source is a line in that table**; the pages no longer carry credit lines of their own, but for the card page's "Numbers checked against holodori.best" link to that card. Its colours are the surface variables of the world showing (Path to Nowhere restates them for its wall, which the footer stands on), so it reads in every world and theme; on Path to Nowhere's roster, the wall being a window tall, the footer is a scroll below it. Styles: `_footer.scss`.
 
@@ -1996,7 +1996,7 @@ and no address moved: the guide is still `#/holodori/mahjong`.
 Hololive page leads to its **front page** (`views/holodori-home.ts`, 18 October 2026, the owner's "home
 page"): a tile into each of Holomems, Songs, Cards and Gachas with its count and a few of
 its pictures, and one into the calendar with the next four faces and who is next (17 November
-2026; three to a row under 1320px, the calendar's two wide; on a phone two to a row, the count over the name and the pictures overlapping more rather than squeezed out of shape, a song's jacket kept square), the gachas running now, the next six birthdays as the game's round icons,
+2026; three to a row under 1320px, the calendar's two wide; on a phone two to a row, the count over the name and the pictures overlapping more rather than squeezed out of shape, a song's jacket kept square; under 360px closer still, the name a size down), the gachas running now, the next six birthdays as the game's round icons,
 the next six debut anniversaries under them (15 November 2026, the owner's ask; "Upcoming
 Birthdays" and "Upcoming Anniversaries", the owner's wording, and "New Songs": a birthday's face
 has the calendar's cake on its corner, on pink, and an anniversary's a seal (`.hh-seal`):
@@ -2084,8 +2084,10 @@ sheet and the calendar names whoever is next, with her icon, the date and the da
 (and today's on pink), and on the sheet her card has an ink "Next" tab, **a hand-drawn loop**
 round the card, its tab and her name, and **a curling arrow** coming down from above onto the
 loop's upper right, under the words "birthday next" in a hand (`.next-note`: Segoe Print,
-Bradley Hand or the reader's cursive, no font of ours; ending where the arrow starts, level
-with it, so the words run on into the arrow; on a phone her row drops to make room above),
+Bradley Hand or the reader's cursive, no font of ours; the arrow starts where the words begin,
+the owner's sketch, and where the screen ends first (`.flip`, set by `draw` from the words'
+width) they stand left of it, ending where the arrow starts; on a phone her row drops to make
+room above, and the loop and arrow are cut at the screen's edge, not scrolled to),
 all in the game's blue and drawn once as the sheet comes up, the loop
 first (`.next-circle`, `.next-arrow`, `NEXT_ARROW` in `views/holodori.ts`; 6 December 2026,
 the owner's sketch and then "circle the upcoming birthday holomem", in place of a sun ring, a

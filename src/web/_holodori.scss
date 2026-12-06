@@ -427,16 +427,24 @@ $world: "body:is([data-view='holodori'], [data-view='holodori-home'], [data-view
     .head { animation-delay: 1.75s; animation-duration: 0.25s; }
   }
 
-  // "birthday next" in a hand, the arrow running on from its end, written out after the arrow.
+  // "birthday next" in a hand, the arrow running from its start, written out after the arrow.
   .next-note {
     position: absolute;
     z-index: 7;
-    // Ending where the arrow's first stroke (from 60, 6 of 64, curling left and down) begins,
-    // just over it, so that the words run on into the arrow.
-    top: calc(var(--s) * -1.02);
-    left: calc(50% + var(--s) * 0.78);
-    translate: -100% 0;
-    transform-origin: 100% 50%;
+    // Beginning where the arrow does (its path starts at 60, 6 of 64), level with it.
+    top: calc(var(--s) * -0.9);
+    left: calc(50% + var(--s) * 1.1);
+    transform-origin: 0 50%;
+
+    // With no room on the right (a phone, her card near the screen's edge): on the left,
+    // ending where the arrow's first stroke, which curls left and down, begins, just over it.
+    &.flip {
+      top: calc(var(--s) * -1.02);
+      left: calc(50% + var(--s) * 0.78);
+      translate: -100% 0;
+      transform-origin: 100% 50%;
+    }
+
     color: $cover-deep;
     font: 700 calc(var(--s) * 0.19) / 1 'Segoe Print', 'Bradley Hand', 'Comic Sans MS', cursive;
     white-space: nowrap;
@@ -4221,6 +4229,9 @@ $world: "body:is([data-view='holodori'], [data-view='holodori-home'], [data-view
     // Rows stand close here: the next birthday's row drops (its slots bottom-aligned) to make room for the arrow and its
     // words above it, clear of the names on the row before.
     .sheet-row .slot:has(.next-note) { margin-top: calc(var(--s) * 0.9); }
+    // The arrow and its loop may run past the screen's edge from a card at the end of a row:
+    // cut there, not scrolled to.
+    .sheet-wrap { overflow-x: clip; overflow-clip-margin: var(--sp-12); }
 
     .song-grid,
     .hcard-grid {
@@ -4247,6 +4258,16 @@ $world: "body:is([data-view='holodori'], [data-view='holodori-home'], [data-view
     .hh-pics.logos img + img { margin-left: -44px; }
     .hh-count { font-size: 28px; }
     .hh-name { font-size: var(--fs-lg); }
+
+    // A 320px phone's tile is about 118px wide inside: the pictures closer still, and the
+    // name a size down, so "Gacha Banners" keeps to one line.
+    @media (max-width: 359px) {
+      .hh-pics.jackets img + img { margin-left: -50px; }
+      .hh-pics.icons img + img { margin-left: -26px; }
+      .hh-pics.logos img + img { margin-left: -48px; }
+      .hh-name { font-size: var(--fs-md); }
+    }
+
     .hh-icon { width: 72px; }
     // Smaller with the face, so that it stays on the face's corner.
     .hh-seal { right: -6px; bottom: -5px; width: 28px; }
