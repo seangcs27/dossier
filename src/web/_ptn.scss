@@ -509,7 +509,9 @@ body[data-view='ptn'] #view {
 }
 
 // What is showing: a faint red stripe along the tape's top edge, and the needle at its
-// middle under a tag that names the line-up being read.
+// middle under a tag that names the line-up being read. The tag is the rail's own, not the
+// stripe's, so that it stays on the rail at either end (views/ptn.ts places it and its
+// pointer, --at); hung from the needle it ran off the screen at the wall's start.
 .rail-here {
   position: absolute;
   top: 0;
@@ -526,34 +528,35 @@ body[data-view='ptn'] #view {
     width: 2px;
     background: $red;
   }
+}
 
-  b {
+// Over the wall's floor, and over the scale's strip at its left end, which is above the wall.
+.rail-tag {
+  position: absolute;
+  bottom: calc(100% + 9px);
+  z-index: 6;
+  padding: 1px var(--sp-6);
+  background: $red;
+  color: $bone;
+  font-family: var(--ptn-placard);
+  font-stretch: 85%;
+  font-weight: 500;
+  font-size: var(--fs-sm);
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+  pointer-events: none;
+
+  // The pointer, down onto the needle.
+  &::after {
+    content: '';
     position: absolute;
-    left: 50%;
-    bottom: calc(100% + 9px);
-    padding: 1px var(--sp-6);
-    background: $red;
-    color: $bone;
-    font-family: var(--ptn-placard);
-    font-stretch: 85%;
-    font-weight: 500;
-    font-size: var(--fs-sm);
-    letter-spacing: 0.06em;
-    white-space: nowrap;
-    transform: translateX(-50%);
-
-    // The pointer, down onto the needle.
-    &::after {
-      content: '';
-      position: absolute;
-      left: calc(50% - 6px);
-      top: 100%;
-      border: 6px solid transparent;
-      border-top: 6px solid $red;
-    }
-
-    &:empty { display: none; }
+    left: calc(var(--at, 50%) - 6px);
+    top: 100%;
+    border: 6px solid transparent;
+    border-top: 6px solid $red;
   }
+
+  &:empty { display: none; }
 }
 
 // One Sinner: the figure over the floor line, the placard under it. Its neighbours stand a
@@ -590,7 +593,11 @@ body[data-view='ptn'] #view {
   pointer-events: auto;
 
   &.in { outline: 0; }
-  &.none { outline: 0; }
+  // A card is narrower than a placard: the room either side keeps two placards apart.
+  &.none {
+    outline: 0;
+    margin-inline: 2rem;
+  }
 
   // Their height, read off the wall over their head, while they are the one looked at.
   &::before {
@@ -692,7 +699,14 @@ body[data-view='ptn'] #view {
 
   .stand.in & { opacity: 1; }
 
-  .stand.none & { @include file-card; }
+  // Held to less than a Sinner's box, which on a tall window it outgrew, two side by side
+  // then running into one block; a figure's picture keeps clear of its neighbours by the
+  // empty margin round the body.
+  .stand.none & {
+    @include file-card;
+    max-width: 6rem;
+    padding-inline: 9%;
+  }
 }
 
 .stand.in:hover .fig,
@@ -891,6 +905,15 @@ body[data-view='ptn'] #view {
   .wall-nav { width: 30px; height: 56px; }
   .rail-seg { font-size: var(--fs-xs); letter-spacing: 0.04em; }
   .suspect { min-width: 5.75rem; }
+  .stand.none .fig {
+    max-width: 4.5rem;
+    padding-inline: 6%;
+
+    b {
+      font-size: var(--fs-sm);
+      letter-spacing: 0.04em;
+    }
+  }
 
   .plate {
     column-gap: 7px;

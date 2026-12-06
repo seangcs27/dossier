@@ -1620,7 +1620,8 @@ tape** (6 December 2026, the owner's pick of three ruler mocks, after a red-topp
 tick every 8px and a long one where each line-up starts, a faint red stripe on its top edge
 over what is showing, and a red needle at that stripe's middle under a tag naming the line-up
 it reads, which is also the part lit (the line-up at the middle of the window, where it was
-the one at the left edge). The arrows and the rail
+the one at the left edge). The tag is the rail's own element (`.rail-tag`), placed by `sync`:
+at either end it stops at the rail's edge and its pointer slides along it to the needle. The arrows and the rail
 move the wall by hand over 420 ms (`glide`), not by the browser's smooth scroll, which
 Firefox turns off with the system's motion setting. **The wall comes back to where it was
 left** from a Sinner's page, a change of picture or of language: the Sinner at its left
@@ -1651,8 +1652,9 @@ Three things about it that are not what they seem:
   `ratio`): an outline at the right height. **A Sinner with no picture at all is a redacted
   file card** at their height (6 December 2026, the owner's pick of three, over the bare
   outline and its line of text): ink, blacked-out lines, "No photograph on file" in bone
-  between two red rules, and the height on file. It is 0.3 as wide as tall, narrower than a
-  picture's 0.4, so two side by side keep apart (Xingyuan·Summer, a CN-only Sinner, today).
+  between two red rules, and the height on file. It is 0.3 as wide as tall and no wider than 6rem
+  (4.5rem on a phone), with 2rem of floor either side, so that two cards and their placards
+  keep apart as two figures do (Xingyuan·Summer and Ye Wenjie, both CN-only, today).
   A Sinner's own page stands the same card on its wall (the `file-card` mixin in `_ptn.scss`). A Sinner missing one of the two stands as the other under either
   look, which nobody needs now but a build that could not reach that wiki.
 - **The numerals are a picture the wall's edge is masked by**, so that they take the

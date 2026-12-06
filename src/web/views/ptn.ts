@@ -196,7 +196,7 @@ function drawWall(page: HTMLElement, sinners: PtnSinner[], look: string, order: 
       <button class="wall-nav prev" aria-label="${t('scrollBack')}">${CHEVRON}</button>
       <button class="wall-nav next" aria-label="${t('scrollOn')}">${CHEVRON}</button>
       <nav class="wall-rail" aria-label="${t('lineups')}">
-        <span class="rail-here" aria-hidden="true"><b></b></span>
+        <span class="rail-here" aria-hidden="true"></span><b class="rail-tag" aria-hidden="true"></b>
         ${lineups.map(lineup => `
           <button class="rail-seg" data-tip="${escHtml(`${lineup.title} · ${count(lineup)}`)}"
                   aria-label="${escHtml(lineup.title)}">${escHtml(lineup.short)}</button>
@@ -272,7 +272,7 @@ function wireWall(page: HTMLElement, key: string): void {
   const scale = wall.querySelector<HTMLElement>('.wall-scale')!;
   const rail = page.querySelector<HTMLElement>('.wall-rail')!;
   const here = rail.querySelector<HTMLElement>('.rail-here')!;
-  const reading = here.querySelector('b')!;
+  const reading = rail.querySelector<HTMLElement>('.rail-tag')!;
   const back = page.querySelector<HTMLButtonElement>('.wall-nav.prev')!;
   const on = page.querySelector<HTMLButtonElement>('.wall-nav.next')!;
   const lineups = Array.from(wall.querySelectorAll<HTMLElement>('.lineup'));
@@ -296,6 +296,12 @@ function wireWall(page: HTMLElement, key: string): void {
     const passed = lineups.filter(lineup => lineup.offsetLeft <= middle).length;
     parts.forEach((part, i) => part.classList.toggle('on', i === passed - 1));
     reading.textContent = parts[passed - 1]?.textContent?.trim() ?? '';
+    // Over the needle, but kept on the rail: at either end the tag stops at the edge and
+    // its pointer moves along it to stay on the needle.
+    const at = middle / span * rail.clientWidth;
+    const from = Math.min(Math.max(at - reading.offsetWidth / 2, 0), rail.clientWidth - reading.offsetWidth);
+    reading.style.left = `${from}px`;
+    reading.style.setProperty('--at', `${at - from}px`);
     const first = suspects.find(s => s.offsetLeft + s.offsetWidth > edge());
     if (first) left = { wall: key, id: first.dataset.id!, into: (edge() - first.offsetLeft) / first.offsetWidth };
   };
