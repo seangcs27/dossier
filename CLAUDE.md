@@ -1653,7 +1653,7 @@ Three things about it that are not what they seem:
   outline and its line of text): ink, blacked-out lines, "No photograph on file" in bone
   between two red rules, and the height on file. It is 0.3 as wide as tall, narrower than a
   picture's 0.4, so two side by side keep apart (Xingyuan·Summer, a CN-only Sinner, today).
-  A Sinner's own page still has the old outline. A Sinner missing one of the two stands as the other under either
+  A Sinner's own page stands the same card on its wall (the `file-card` mixin in `_ptn.scss`). A Sinner missing one of the two stands as the other under either
   look, which nobody needs now but a build that could not reach that wiki.
 - **The numerals are a picture the wall's edge is masked by**, so that they take the
   wall's ink, and a picture cannot load a font: they are set in the reader's own narrow
