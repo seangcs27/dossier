@@ -134,13 +134,13 @@ function spotlightHtml(soon: Soon): string {
 
 // `short` puts only the date on its tab, for the sheet's smaller stickers.
 // What points out the next birthday, as a hand would mark it: a loop round her card, then a
-// curling arrow to it, then the arrow's head.
+// curling arrow to it, then the arrow's head, then the words at its tail.
 const NEXT_ARROW = `<svg class="next-circle" viewBox="0 0 100 160" aria-hidden="true">
   <path pathLength="1" d="M78 8C48-2 4 14 3 78s24 80 48 78 48-32 46-76S70 4 40 8"/>
 </svg><svg class="next-arrow" viewBox="0 0 64 64" aria-hidden="true">
   <path pathLength="1" d="M60 6C44 2 34 10 40 20s10 10 2 14S22 40 16 58"/>
   <path class="head" pathLength="1" d="M12 41c0 6 1 12 4 17c6 0 11-2 16-5"/>
-</svg>`;
+</svg><span class="next-note" aria-hidden="true">birthday next</span>`;
 
 function stickerHtml(c: HolodoriCharacter, soon: Soon, short = false): string {
   const days = soon.days.get(c.id);

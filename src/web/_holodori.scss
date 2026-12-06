@@ -427,7 +427,24 @@ $world: "body:is([data-view='holodori'], [data-view='holodori-home'], [data-view
     .head { animation-delay: 1.75s; animation-duration: 0.25s; }
   }
 
+  // "birthday next" in a hand, the arrow coming out from under it, written out after the arrow.
+  .next-note {
+    position: absolute;
+    z-index: 7;
+    // Centred over the arrow's tail (its path starts at 60, 6 of 64), just above it.
+    top: calc(var(--s) * -1);
+    left: calc(50% + var(--s) * 1.05);
+    translate: -50% 0;
+    color: $cover-deep;
+    font: 700 calc(var(--s) * 0.19) / 1 'Segoe Print', 'Bradley Hand', 'Comic Sans MS', cursive;
+    white-space: nowrap;
+    rotate: -6deg;
+    pointer-events: none;
+    animation: hd-write 0.5s steps(13, end) 2s backwards;
+  }
+
   @keyframes hd-arrow { from { stroke-dashoffset: 1; } }
+  @keyframes hd-write { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
   @keyframes hd-rays { to { rotate: 1turn; } }
 
   // ── The birthday spotlight ──
@@ -693,7 +710,7 @@ $world: "body:is([data-view='holodori'], [data-view='holodori-home'], [data-view
 
   .sheet-row {
     display: flex;
-    gap: var(--sp-6);
+    gap: var(--sp-16);
     margin: 0;
     padding: 0;
     list-style: none;
@@ -3864,8 +3881,9 @@ $world: "body:is([data-view='holodori'], [data-view='holodori-home'], [data-view
     height: 96px;
 
     img {
+      flex-shrink: 0;
       height: 100%;
-      min-width: 0;
+      object-fit: cover;
       border: 3px solid #fff;
       border-radius: 10px;
       box-shadow: 0 3px 6px $lift;
@@ -3874,6 +3892,7 @@ $world: "body:is([data-view='holodori'], [data-view='holodori-home'], [data-view
     }
 
     &.icons img { height: 64px; border-radius: 50%; }
+    &.jackets img { aspect-ratio: 1; }
     &.logos img { height: 72px; border: 0; box-shadow: none; filter: drop-shadow(0 3px 4px $lift); }
     &.logos img + img { margin-left: -24px; }
   }
@@ -4196,9 +4215,12 @@ $world: "body:is([data-view='holodori'], [data-view='holodori-home'], [data-view
     .hd-title { font-size: var(--fs-4xl); }
 
     .sheet { padding: var(--sp-12) var(--sp-12) var(--sp-16); }
-    // A generation of five still on one line beside its strip.
-    // Room for the card behind, which leans out past each card's right edge.
-    .sheet-row { flex-wrap: wrap; gap: var(--sp-12) var(--sp-16); }
+    .sheet-row { flex-wrap: wrap; align-items: flex-end; row-gap: var(--sp-12); }
+    // Rows stand close here: the next birthday's row drops (its slots bottom-aligned) to make room for the arrow and its
+    // words above it, clear of the names on the row before.
+    .sheet-row .slot:has(.next-note) { margin-top: calc(var(--s) * 0.9); }
+    // The tail under the end of "next", so that the words stay on a 320px screen.
+    .next-note { translate: -88% 0; }
 
     .song-grid,
     .hcard-grid {
@@ -4210,10 +4232,21 @@ $world: "body:is([data-view='holodori'], [data-view='holodori-home'], [data-view
     .gacha { padding: var(--sp-12); }
     .gacha-head { flex-direction: column; align-items: flex-start; gap: var(--sp-12); }
     .gacha-cards { grid-template-columns: repeat(3, minmax(0, 1fr)); padding: 0; }
-    .hh-link { padding: var(--sp-12); }
-    .hh-pics { height: 72px; }
+    // A tile is about 150px wide: its pictures overlap more rather than shrink out of shape,
+    // and the count stands over the name, so that "Gacha Banners" keeps to one line.
+    .hh-link {
+      grid-template: 'pics' auto 'count' auto 'name' auto / minmax(0, 1fr);
+      row-gap: var(--sp-4);
+      padding: var(--sp-12);
+    }
+    .hh-pics { height: 72px; margin-bottom: var(--sp-8); }
+    .hh-pics img + img { margin-left: -36px; }
     .hh-pics.icons img { height: 48px; }
+    .hh-pics.icons img + img { margin-left: -14px; }
     .hh-pics.logos img { height: 52px; }
+    .hh-pics.logos img + img { margin-left: -44px; }
+    .hh-count { font-size: 28px; }
+    .hh-name { font-size: var(--fs-lg); }
     .hh-icon { width: 72px; }
     // Smaller with the face, so that it stays on the face's corner.
     .hh-seal { right: -6px; bottom: -5px; width: 28px; }
