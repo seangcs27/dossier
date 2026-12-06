@@ -133,6 +133,12 @@ function spotlightHtml(soon: Soon): string {
 // ── A sticker ──
 
 // `short` puts only the date on its tab, for the sheet's smaller stickers.
+// The arrow that points out the next birthday: a stroke as a hand would draw it, then its head.
+const NEXT_ARROW = `<svg class="next-arrow" viewBox="0 0 64 64" aria-hidden="true">
+  <path pathLength="1" d="M58 6c-4 2-13 3-19 10S33 31 31 38s-6 14-15 20"/>
+  <path class="head" pathLength="1" d="M12 41c0 6 1 12 4 17c6 0 11-2 16-5"/>
+</svg>`;
+
 function stickerHtml(c: HolodoriCharacter, soon: Soon, short = false): string {
   const days = soon.days.get(c.id);
   const up = days !== undefined && days > 0;
@@ -208,7 +214,7 @@ function sheetHtml(shown: Set<string>, soon: Soon): string {
           <h4 class="row-strip"><span>${escHtml(s.name)}</span></h4>
           <ul class="sheet-row">${own.map(c => `
             <li class="slot${shown.has(c.id) ? '' : ' ghost'}"${shown.has(c.id) ? '' : ' aria-hidden="true"'}>
-              ${shown.has(c.id) && soon.next.has(c.id) && soon.nextIn <= LIFT_DAYS ? '<span class="next-rays" aria-hidden="true"></span>' : ''}
+              ${shown.has(c.id) && soon.next.has(c.id) && soon.nextIn <= LIFT_DAYS ? NEXT_ARROW : ''}
               <span class="slot-print" aria-hidden="true">${no(c)}</span>
               ${shown.has(c.id) ? stickerHtml(c, soon, true) : ''}
               <p class="sheet-name">${escHtml(c.shortName)}</p>
