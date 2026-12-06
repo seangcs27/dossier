@@ -452,7 +452,8 @@ $ef-world: "body:is([data-view='endfield'], [data-view='endfield-detail'])";
   margin-top: var(--sp-8);
 }
 
-// The arrows at the strip's two ends, over its fade, shown only where there is more that way.
+// The arrows at the strip's two ends, over its fade; at the far end one goes round to the
+// other end (views/endfield.ts). A strip that all fits has none.
 // A finger swipes the strip, so a touch screen has none.
 .ef-strip-wrap { position: relative; }
 
@@ -473,8 +474,7 @@ $ef-world: "body:is([data-view='endfield'], [data-view='endfield-detail'])";
   &:hover { background: $ef-ink; color: var(--ef-on-ink); }
   &:focus-visible { outline: 3px solid $ef-yellow; outline-offset: 2px; }
 
-  .ef-strip-wrap:not([data-more-left]) &[data-go='-1'],
-  .ef-strip-wrap:not([data-more-right]) &[data-go='1'] { display: none; }
+  .ef-strip-wrap:not([data-more-left]):not([data-more-right]) & { display: none; }
 
   @media (hover: none) { display: none; }
 }
