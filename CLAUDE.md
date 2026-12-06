@@ -1909,7 +1909,7 @@ both games' pages. **That page is the window in two halves** (5 December 2026, t
 pick of direction A of a critique, "with the title case": its own words say "Hololive Dreams",
 where the rest of the site still says "hololive Dreams"): hololive Dreams on its dotted sky
 with five holomems' launch ★5 cards, whole in the ★5 frame, in a shallow arc (`CARDS` in `render/hololive-html.ts`, picked by hand; 6 December 2026, the busts read as cropped), Holojang
-on its site's pastel violet with five mahjong tiles in the same arc (`TILES`); each with its title
+on its site's pastel violet with seven mahjong tiles fanned (`TILES`); each with its title
 lettered, a line on what is there, a sun "Open …" link stretched over the half and its pages
 as buttons. Stacked under 760px; both halves restated for the dark theme. **A pill after the wordmark crosses to the other game** (`#nav-sister`, `.brand` in `index.html`, set by `showShell`; 4 December 2026, the owner's ask): "Holojang" on hololive Dreams' pages, "hololive Dreams" on Holojang's, none on the Hololive page; outside the `<h1>`, so the heading stays "Dossier", and under 360px its arrow alone. **Holojang's section** is its characters (`#/holojong`: each as a mahjong
 tile with its favourite gift, then the eight gift sets with who likes each, and what a
