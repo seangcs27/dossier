@@ -169,19 +169,31 @@ function render(container: HTMLElement): void {
   container.innerHTML = `
     <div class="ef-show">
       <section class="ef-feature-slot" aria-label="Featured operator" aria-live="polite">${featureHtml(ops[at], at, ops.length)}</section>
-      <nav class="ef-strip" aria-label="Operators">${stripHtml(ops, state.featured)}</nav>
+      <div class="ef-strip-wrap">
+        <nav class="ef-strip" aria-label="Operators">${stripHtml(ops, state.featured)}</nav>
+        <button type="button" class="ef-strip-go" data-go="-1" aria-label="Scroll operators left">←</button>
+        <button type="button" class="ef-strip-go" data-go="1" aria-label="Scroll operators right">→</button>
+      </div>
     </div>
   `;
   const show = container.querySelector<HTMLElement>('.ef-show')!;
   const slot = show.querySelector<HTMLElement>('.ef-feature-slot')!;
+  const wrap = show.querySelector<HTMLElement>('.ef-strip-wrap')!;
   const strip = show.querySelector<HTMLElement>('.ef-strip')!;
 
-  // The strip fades at an edge it has more past, which is the only sign there is: at 1440px
-  // the 5★ and 4★ groups start off the right.
+  // The strip fades at an edge it has more past, and an arrow there turns it a window's worth
+  // that way: at 1440px the 5★ and 4★ groups start off the right.
   const edges = (): void => {
-    strip.toggleAttribute('data-more-left', strip.scrollLeft > 2);
-    strip.toggleAttribute('data-more-right', strip.scrollLeft < strip.scrollWidth - strip.clientWidth - 2);
+    const left = strip.scrollLeft > 2;
+    const right = strip.scrollLeft < strip.scrollWidth - strip.clientWidth - 2;
+    for (const el of [strip, wrap]) {
+      el.toggleAttribute('data-more-left', left);
+      el.toggleAttribute('data-more-right', right);
+    }
   };
+  wrap.querySelectorAll<HTMLButtonElement>('.ef-strip-go').forEach((go) => {
+    go.onclick = () => strip.scrollBy({ left: Number(go.dataset.go) * strip.clientWidth * 0.8, behavior: 'smooth' });
+  });
   strip.onscroll = edges;
   new ResizeObserver(edges).observe(strip);
   // A mouse's wheel turned over it moves it sideways; at either end the turn is the page's
