@@ -19,13 +19,14 @@ const portrait = (id: string, alt = ''): string =>
 
 // The Hololive page: the window in two halves, a game to each in its own look. A half is one
 // link (its sun button, stretched over the half), with its pages as buttons over that.
-// Picked by hand: busts that read at a glance, [id, tilt, left %, top %, width %].
-const STICKERS: [string, number, number, number, number][] = [
-  ['chr-00001', -8, 4, 30, 24], ['chr-00006', 6, 30, 8, 21], ['chr-00015', -4, 52, 32, 23],
-  ['chr-00031', 9, 74, 6, 19], ['chr-00022', -10, 16, 62, 18], ['chr-00036', 5, 46, 66, 19],
-  ['chr-03009', -6, 76, 56, 19],
-];
-const TILES = ['chr-00001', 'chr-00006', 'chr-00015', 'chr-00031', 'chr-00022', 'chr-00036', 'chr-06002'];
+// Picked by hand: each holomem's launch ★5, its whole portrait in the ★5 frame (the Cards
+// page's), and Holojang's tiles; each set laid in a shallow arc, spaced so no face is covered.
+const CARDS = ['card-00006-5-uniq-0007-00', 'card-00015-5-uniq-0003-00', 'card-00001-5-uniq-0000-00',
+  'card-00031-5-uniq-0025-00', 'card-03009-5-uniq-0041-00'];
+const TILES = ['chr-00006', 'chr-00015', 'chr-00001', 'chr-00031', 'chr-06002'];
+
+// An item's place in its arc, from -2 at the left to 2 at the right.
+const arc = (i: number, n: number): string => `--i: ${i - (n - 1) / 2}`;
 
 const pagesHtml = (label: string, pages: [string, string][]): string => `
   <nav class="hl-pages" aria-label="${label}">
@@ -34,21 +35,17 @@ const pagesHtml = (label: string, pages: [string, string][]): string => `
 
 /** The Hololive page's body. */
 export function hololiveHtml(): string {
-  const cast = new Map(getHolodoriCharacters().map((c) => [c.id, c]));
-  const stickers = STICKERS.flatMap(([id, tilt, x, y, w]) => {
-    const c = cast.get(id);
-    return c?.art ? [`<span class="hl-sticker" style="--r: ${tilt}deg; left: ${x}%; top: ${y}%; width: ${w}%; --a: ${escHtml(c.colors[0] ?? '#cfe8f5')}">
-      <img src="${escHtml(c.art)}" alt="" width="176" height="232" loading="lazy" decoding="async" onerror="this.remove()"></span>`] : [];
-  }).join('');
-  const tiles = TILES.map((id, i) => `<span class="hl-tile" style="--r: ${(i - (TILES.length - 1) / 2) * 11}deg">
+  const cards = CARDS.map((id, i) => `<span class="hl-card" style="${arc(i, CARDS.length)}">
+      <img src="holodori/card-art/${id}.webp" alt="" width="256" height="363" loading="lazy" decoding="async" onerror="this.remove()"></span>`).join('');
+  const tiles = TILES.map((id, i) => `<span class="hl-tile" style="${arc(i, TILES.length)}">
       <img src="icons/holojong/tile/${id}.webp" alt="" width="360" height="480" loading="lazy" decoding="async" onerror="this.remove()"></span>`).join('');
   return `
     <div class="roster-page"><div class="hl-page">
       <section class="hl-half dreams" aria-labelledby="hl-dreams">
-        <p class="hl-kicker"><img src="icons/holodori/home.webp" alt="" width="40" height="40">Rhythm Game · ${cast.size} Holomems</p>
+        <p class="hl-kicker"><img src="icons/holodori/home.webp" alt="" width="40" height="40">Rhythm Game · ${getHolodoriCharacters().length} Holomems</p>
         <h2 class="hl-title" id="hl-dreams">Hololive Dreams</h2>
         <p class="hl-blurb">Talent, songs, cards and gachas, and every birthday on one calendar.</p>
-        <div class="hl-art" aria-hidden="true">${stickers}</div>
+        <div class="hl-art hl-fan" aria-hidden="true">${cards}</div>
         <a class="hl-open" href="#/holodori">Open Hololive Dreams <span aria-hidden="true">→</span></a>
         ${pagesHtml('Hololive Dreams pages', [['#/holodori/holomems', 'Talent'], ['#/holodori/songs', 'Songs'], ['#/holodori/cards', 'Characters'], ['#/holodori/gachas', 'Gacha Banner']])}
       </section>

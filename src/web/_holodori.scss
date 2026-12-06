@@ -855,6 +855,16 @@ $world: "body:is([data-view='holodori'], [data-view='holodori-home'], [data-view
   // The date tab stays over the edges.
   .sticker.turn .date-tab { z-index: 5; pointer-events: none; }
 
+  // Her cards stand straight, a birthday's too: lifted, with no tilt and no curled corner.
+  .sheet-row .sticker.turn,
+  .sheet-row .sticker.turn:hover { transform: none; }
+
+  .sheet-row .sticker.turn.up {
+    transform: translateY(-6px);
+
+    &::after { display: none; }
+  }
+
 
   // ── The calendar ──
   // A month at a time (views/holodori-calendar.ts): a grid of days with a face on each date
@@ -5009,42 +5019,42 @@ $jong-art: linear-gradient(160deg, #fff, #ece5ff);
     min-height: 300px;
     margin-top: var(--sp-20);
 
-    @media (max-width: 760px) { min-height: 240px; }
+    @media (max-width: 760px) { min-height: 170px; }
   }
 
   .hl-fan { margin-bottom: var(--sp-24); }
 
-  // A holomem's bust as a sticker, on her colour with a white die-cut edge.
-  .hl-sticker {
-    position: absolute;
-    aspect-ratio: 176 / 232;
-    overflow: hidden;
-    border: 5px solid #fff;
-    border-radius: 20px;
-    background: var(--a);
-    box-shadow: 0 8px 18px rgb(16 60 110 / 25%);
-    transform: rotate(var(--r));
-
-    img { display: block; width: 100%; height: 100%; object-fit: cover; }
-  }
-
-  // A character's mahjong tile, fanned from a point under the hand.
+  // A shallow arc across the middle of the art, the middle one highest: each item a fifth of the half wide, a little more
+  // than that apart, so that none covers another.
+  .hl-card,
   .hl-tile {
     position: absolute;
-    bottom: 12px;
-    left: 50%;
-    width: clamp(84px, 24%, 160px);
-    transform: translateX(-50%) rotate(var(--r));
-    transform-origin: 50% 150%;
+    top: 50%;
+    left: calc(50% + var(--i) * 19%);
+    width: 18%;
+    max-width: 150px;
+    transform: translate(-50%, calc(-50% + var(--i) * var(--i) * 7px)) rotate(calc(var(--i) * 4deg));
+  }
 
-    img {
-      display: block;
-      width: 100%;
-      height: auto;
-      border-radius: 12px;
-      background: #fff;
-      box-shadow: 0 8px 0 $jong-back-deep, 0 14px 18px rgb(59 37 168 / 25%);
-    }
+  // A holomem's ★5 card, whole, in its frame.
+  .hl-card {
+    aspect-ratio: 256 / 363;
+    padding: 5px;
+    border-radius: 14px;
+    background: linear-gradient(150deg, #fff6cf, #{$sun} 45%, #ff9fc8);
+    box-shadow: 0 8px 18px rgb(16 60 110 / 25%);
+
+    img { display: block; width: 100%; height: 100%; border-radius: 10px; object-fit: cover; }
+  }
+
+  // A character's mahjong tile.
+  .hl-tile img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 12px;
+    background: #fff;
+    box-shadow: 0 8px 0 $jong-back-deep, 0 14px 18px rgb(59 37 168 / 25%);
   }
 
   .hl-pages {
@@ -5094,7 +5104,7 @@ $jong-art: linear-gradient(160deg, #fff, #ece5ff);
   }
 
   .hl-half:has(.hl-open:hover) .hl-art > * { translate: 0 -6px; }
-  .hl-sticker, .hl-tile { transition: translate 0.25s cubic-bezier(0.22, 1, 0.36, 1); }
+  .hl-card, .hl-tile { transition: translate 0.25s cubic-bezier(0.22, 1, 0.36, 1); }
 
   // ── The characters ──
   // A sheet of paper to a group, flowing on beside the last where there is room.
