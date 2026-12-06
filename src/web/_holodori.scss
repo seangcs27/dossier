@@ -820,37 +820,27 @@ $world: "body:is([data-view='holodori'], [data-view='holodori-home'], [data-view
     @media (pointer: coarse) { width: 33%; }
   }
 
-  // The sign that it turns: a return arrow on a sun tab on the middle of the edge pointed at.
-  .turn-hint {
+  // The sign that it turns: her other card, standing just behind this one, a strip of it showing
+  // at the top and the right; pointed at, an edge slides it out that way, over the neighbour.
+  .turn-peek {
     position: absolute;
-    top: 50%;
-    right: 0;
-    display: grid;
-    place-items: center;
-    width: calc(var(--s) * 0.24);
-    aspect-ratio: 1;
-    border-radius: 50%;
-    background: $sun;
-    color: $ink-print;
-    box-shadow: 0 1px 4px rgb(16 60 110 / 30%);
-    opacity: 0;
-    transform: translate(50%, -50%);
-    transition: opacity 0.2s;
+    inset: 0;
+    border-radius: 9px;
+    box-shadow: 0 2px 5px rgb(16 60 110 / 22%);
+    translate: 5px -5px;
+    transition: translate 0.35s cubic-bezier(0.22, 1, 0.36, 1);
     pointer-events: none;
-
-    svg { width: 62%; height: 62%; }
   }
 
-  .turn-edge.left .turn-hint {
-    right: auto;
-    left: 0;
-    transform: translate(-50%, -50%);
-
-    svg { transform: scaleX(-1); }
+  // Only where a pointer can rest: a tap would leave it out.
+  @media (hover: hover) {
+    .sticker.turn:has(.turn-edge.right:hover) .turn-peek { translate: 40% -5px; }
+    .sticker.turn:has(.turn-edge.left:hover) .turn-peek { translate: -40% -5px; }
+    .sheet-row .slot:has(.turn-edge:hover) { z-index: 6; }
   }
 
-  .turn-edge:hover .turn-hint,
-  .turn-edge:focus-visible .turn-hint { opacity: 1; }
+  .sticker.turn:has(.turn-edge.right:focus-visible) .turn-peek { translate: 40% -5px; }
+  .sheet-row .slot:has(.turn-edge:focus-visible) { z-index: 6; }
 
   // The date tab stays over the edges.
   .sticker.turn .date-tab { z-index: 5; pointer-events: none; }
