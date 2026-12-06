@@ -1908,8 +1908,8 @@ Dreams under one "Hololive"). The sidebar tile that read Holodori reads Hololive
 both games' pages. **That page is the window in two halves** (5 December 2026, the owner's
 pick of direction A of a critique, "with the title case": its own words say "Hololive Dreams",
 where the rest of the site still says "hololive Dreams"): hololive Dreams on its dotted sky
-with seven busts as stickers (`STICKERS` in `render/hololive-html.ts`, picked by hand), Holojang
-on its site's pastel violet with seven mahjong tiles fanned (`TILES`); each with its title
+with five holomems' launch ★5 cards, whole in the ★5 frame, in a shallow arc (`CARDS` in `render/hololive-html.ts`, picked by hand; 6 December 2026, the busts read as cropped), Holojang
+on its site's pastel violet with five mahjong tiles in the same arc (`TILES`); each with its title
 lettered, a line on what is there, a sun "Open …" link stretched over the half and its pages
 as buttons. Stacked under 760px; both halves restated for the dark theme. **A pill after the wordmark crosses to the other game** (`#nav-sister`, `.brand` in `index.html`, set by `showShell`; 4 December 2026, the owner's ask): "Holojang" on hololive Dreams' pages, "hololive Dreams" on Holojang's, none on the Hololive page; outside the `<h1>`, so the heading stays "Dossier", and under 360px its arrow alone. **Holojang's section** is its characters (`#/holojong`: each as a mahjong
 tile with its favourite gift, then the eight gift sets with who likes each, and what a
@@ -2071,7 +2071,7 @@ a CSS transition of 0.55 s, only between those two sides) **and a press in the m
 page**. What says it turns (4 and 5 December 2026, the owner's ask for a book's page): a return
 arrow on a sun tab on the middle of the edge pointed at, shown only while it is pointed at or
 focused (`.turn-hint`, in the edge button, so it does not turn with the card; the card itself
-does not incline, and has no corner curl, the owner's asks of 5 December); and, the first time the sheet is drawn in a visit, every card turning a little and back one
+does not incline, and has no corner curl, the owner's asks of 5 December; a birthday's card is lifted, not tilted or peeled, 6 December); and, the first time the sheet is drawn in a visit, every card turning a little and back one
 after another. Cards are 72 to 108px wide. Which are turned is kept while the page is open, through a search. The talent the
 game lacks keep the avatar sticker, which opens her official profile.
 
