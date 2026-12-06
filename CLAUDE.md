@@ -1443,7 +1443,10 @@ Sinner she is one of: 星渊·夏音 is "Summer" there, as 夏音 is (found 28 N
 two wrote one `summer.json` at once and it came out as invalid JSON). Such a one is named in
 `CN_ONLY_NAMES` in `build-ptn-index.mjs` (星渊·夏音 is `Xingyuan·Summer`, `xingyuan-summer`,
 her title romanised until an English one is out), and a build where two Sinners share an id
-throws before it writes anything, so the last build's files are kept.
+throws before it writes anything, so the last build's files are kept. **A new CN-only Sinner
+the snapshot has with no English name is named there too**: 叶文洁 is `Ye Wenjie` (6 December
+2026), whose snapshot row, from the day before the wiki gave her name, made a build that fell
+back to it give her an empty id and drop her, so she came and went with the wiki's 567s.
 They have a `releasedCn` and a collab's own `code` where they have no MBCC number, and
 **their whole file is that wiki's page for them, in Chinese**
 (`scripts/lib/ptn-bili-page.mjs`, 13 October 2026; the first pass left them a head and
