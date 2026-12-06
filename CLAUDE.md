@@ -1209,7 +1209,10 @@ the carousel of two sizes, frames cut from the splash). A frame is 104x156, the 
 and shoulders, with their element as a 3px rule along its foot; the one up is held in four
 yellow corner marks (the drafting grid's registration marks), and the pointer draws them in
 ink. The strip snaps to a frame (`scroll-snap-type: x proximity`) and the operator put up
-scrolls to its middle. It was a 54x108 frame of the whole 180x360 bust at 78% opacity, where a
+scrolls to its middle. Frames stand 20px apart, so the marks (6px out from a frame) never
+reach the next one, and an arrow at either end (`.ef-strip-go`, 6 December 2026, the owner's
+"make this a carousel") turns the strip 80% of its width that way, shown only where there is
+more that way and not on a touch screen, which swipes. It was a 54x108 frame of the whole 180x360 bust at 78% opacity, where a
 face was about 12px across and the owner found it poor beside the Arknights cards. **The
 frame is baked, not cropped in CSS**: `build-endfield-index.mjs` cuts it from the 2048px
 original of the splash at 336x504 (`endfield/frames/`, about 39 KB each), so it is sharp on a

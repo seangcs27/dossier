@@ -445,10 +445,38 @@ $ef-world: "body:is([data-view='endfield'], [data-view='endfield-detail'])";
   }
 }
 
+// The gap clears the corner marks, which stand 6px out from a frame on either side.
 .ef-strip-row {
   display: flex;
-  gap: var(--sp-4);
+  gap: var(--sp-20);
   margin-top: var(--sp-8);
+}
+
+// The arrows at the strip's two ends, over its fade, shown only where there is more that way.
+// A finger swipes the strip, so a touch screen has none.
+.ef-strip-wrap { position: relative; }
+
+.ef-strip-go {
+  position: absolute;
+  top: calc(50% + 10px);
+  translate: 0 -50%;
+  width: 44px;
+  height: 44px;
+  border: var(--ef-line);
+  background: var(--ef-paper);
+  color: $ef-ink;
+  font-size: var(--fs-xl);
+  cursor: pointer;
+
+  &[data-go='-1'] { left: var(--sp-8); }
+  &[data-go='1'] { right: var(--sp-8); }
+  &:hover { background: $ef-ink; color: var(--ef-on-ink); }
+  &:focus-visible { outline: 3px solid $ef-yellow; outline-offset: 2px; }
+
+  .ef-strip-wrap:not([data-more-left]) &[data-go='-1'],
+  .ef-strip-wrap:not([data-more-right]) &[data-go='1'] { display: none; }
+
+  @media (hover: none) { display: none; }
 }
 
 // A frame: the operator's face and shoulders, which the build cuts from the splash on the
