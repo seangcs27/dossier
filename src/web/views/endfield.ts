@@ -170,8 +170,8 @@ function render(container: HTMLElement): void {
     <div class="ef-show">
       <section class="ef-feature-slot" aria-label="Featured operator" aria-live="polite">${featureHtml(ops[at], at, ops.length)}</section>
       <div class="ef-strip-wrap">
-        <nav class="ef-strip" aria-label="Operators">${stripHtml(ops, state.featured)}</nav>
         <button type="button" class="ef-strip-go" data-go="-1" aria-label="Scroll operators left">←</button>
+        <nav class="ef-strip" aria-label="Operators">${stripHtml(ops, state.featured)}</nav>
         <button type="button" class="ef-strip-go" data-go="1" aria-label="Scroll operators right">→</button>
       </div>
     </div>
@@ -211,6 +211,32 @@ function render(container: HTMLElement): void {
     if ((ev.deltaY < 0 && strip.scrollLeft <= 0) || (ev.deltaY > 0 && strip.scrollLeft >= max)) return;
     ev.preventDefault();
     strip.scrollLeft += ev.deltaY;
+  };
+  // A mouse drags it: a press that moves 5px is a drag, and the click that ends one is
+  // swallowed, since every frame is a button. A finger scrolls it on its own.
+  strip.ondragstart = ev => ev.preventDefault();
+  strip.onpointerdown = (down) => {
+    if (down.pointerType !== 'mouse' || down.button !== 0) return;
+    const from = strip.scrollLeft;
+    let dragging = false;
+    strip.onpointermove = (move) => {
+      const dx = move.clientX - down.clientX;
+      if (!dragging && Math.abs(dx) < 5) return;
+      if (!dragging) {
+        dragging = true;
+        strip.classList.add('is-dragging');
+        strip.setPointerCapture(down.pointerId);
+      }
+      strip.scrollLeft = from - dx;
+    };
+    strip.onpointerup = strip.onpointercancel = () => {
+      strip.onpointermove = strip.onpointerup = strip.onpointercancel = null;
+      if (!dragging) return;
+      strip.classList.remove('is-dragging');
+      const swallow = (ev: Event): void => { ev.stopPropagation(); ev.preventDefault(); };
+      strip.addEventListener('click', swallow, { capture: true, once: true });
+      setTimeout(() => strip.removeEventListener('click', swallow, { capture: true }));
+    };
   };
 
   const feature = (next: number, focusStep?: string): void => {

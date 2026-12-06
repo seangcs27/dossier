@@ -1213,7 +1213,10 @@ scrolls to its middle. Frames stand 20px apart, so the marks (6px out from a fra
 reach the next one, and an arrow at either end (`.ef-strip-go`, 6 December 2026, the owner's
 "make this a carousel") turns the strip 80% of its width that way, and at the far end goes round to the other end
 (the owner's ask, the same day); a strip that all fits has none, and neither has a touch
-screen, which swipes. It was a 54x108 frame of the whole 180x360 bust at 78% opacity, where a
+screen, which swipes. The arrows are bars beside the strip, as tall as a frame and on its line
+(the owner's ask, the same day, after square buttons over the fade), so the strip has no
+scrollbar, which would push the frames 8px off that line. A mouse drags the strip: a press that
+moves 5px is a drag, snapping waits for its release, and the click that ends it is swallowed. It was a 54x108 frame of the whole 180x360 bust at 78% opacity, where a
 face was about 12px across and the owner found it poor beside the Arknights cards. **The
 frame is baked, not cropped in CSS**: `build-endfield-index.mjs` cuts it from the 2048px
 original of the splash at 336x504 (`endfield/frames/`, about 39 KB each), so it is sharp on a
