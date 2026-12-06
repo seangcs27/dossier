@@ -46,10 +46,6 @@ const turned = new Set<string>();
 let nudged = false;
 
 
-// A return arrow: the card turns back the way it came.
-const TURN_HINT = `<span class="turn-hint" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
-  stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></span>`;
-
 const turnLabel = (c: HolodoriCharacter, back: boolean): string =>
   `Turn ${c.shortName}'s card to her ${back ? '★3' : '★5'}`;
 
@@ -160,15 +156,17 @@ function stickerHtml(c: HolodoriCharacter, soon: Soon, short = false): string {
   if (pair) {
     const back = turned.has(c.id);
     // The card is the link to her page; the two edge strips over it, buttons beside it, turn it.
+    // Her other card stands behind it, turned the other way, so it shows whichever is not in front.
     // Only the right one is reached by Tab, so that a card costs two stops and not three.
     return `
     <div class="${classes} turn${back ? ' turned' : ''}" style="${style}; --i: ${place.get(c.id)!}">
+      <span class="turn-peek" aria-hidden="true"><span class="turn-card">${sideHtml(pair.five, 'front')}${sideHtml(pair.three, 'back')}</span></span>
       <a class="turn-link" ${holomemLinkAttrs(c)} aria-label="${escHtml(`${c.name}, No. ${no(c)}${said}`)}">
         <span class="turn-card">${sideHtml(pair.three, 'front')}${sideHtml(pair.five, 'back')}</span>
       </a>
-      <button type="button" class="turn-edge left" data-turn="${escHtml(c.id)}" tabindex="-1" aria-hidden="true">${TURN_HINT}</button>
+      <button type="button" class="turn-edge left" data-turn="${escHtml(c.id)}" tabindex="-1" aria-hidden="true"></button>
       <button type="button" class="turn-edge right" data-turn="${escHtml(c.id)}" aria-pressed="${back}"
-              aria-label="${escHtml(turnLabel(c, back))}">${TURN_HINT}</button>
+              aria-label="${escHtml(turnLabel(c, back))}"></button>
       ${dateTab}
     </div>
   `;

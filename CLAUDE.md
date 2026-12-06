@@ -2068,10 +2068,7 @@ since its generation is lettered round her, and behind it her standard ★5, the
 later their first), each in its rarity's frame as on the Cards page, with no stars. **A press
 near either side edge turns it over** (a strip a quarter of its width, a third under a finger;
 a CSS transition of 0.55 s, only between those two sides) **and a press in the middle opens her
-page**. What says it turns (4 and 5 December 2026, the owner's ask for a book's page): a return
-arrow on a sun tab on the middle of the edge pointed at, shown only while it is pointed at or
-focused (`.turn-hint`, in the edge button, so it does not turn with the card; the card itself
-does not incline, and has no corner curl, the owner's asks of 5 December; a birthday's card is lifted, not tilted or peeled, 6 December); and, the first time the sheet is drawn in a visit, every card turning a little and back one
+page**. What says it turns (6 December 2026, the owner's pick over a return arrow shown on hover): her other card stands just behind it (`.turn-peek`, turned the other way with the card, so it shows whichever side is not in front), a 5px strip of it at the top and right; pointed at, an edge slides it 40% out that way, her slot raised over its neighbour (only where a pointer can rest, and for the keyboard's focus). The card does not incline and has no corner curl (the owner's asks of 5 December; a birthday's card is lifted, not tilted or peeled, 6 December); and, the first time the sheet is drawn in a visit, every card turning a little and back one
 after another. Cards are 72 to 108px wide. Which are turned is kept while the page is open, through a search. The talent the
 game lacks keep the avatar sticker, which opens her official profile.
 
