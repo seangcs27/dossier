@@ -436,14 +436,6 @@ $world: "body:is([data-view='holodori'], [data-view='holodori-home'], [data-view
     left: calc(50% + var(--s) * 1.1);
     transform-origin: 0 50%;
 
-    // With no room on the right (a phone, her card near the screen's edge): on the left,
-    // ending where the arrow's first stroke, which curls left and down, begins, just over it.
-    &.flip {
-      top: calc(var(--s) * -1.02);
-      left: calc(50% + var(--s) * 0.78);
-      translate: -100% 0;
-      transform-origin: 100% 50%;
-    }
 
     color: $cover-deep;
     font: 700 calc(var(--s) * 0.19) / 1 'Segoe Print', 'Bradley Hand', 'Comic Sans MS', cursive;
@@ -451,6 +443,30 @@ $world: "body:is([data-view='holodori'], [data-view='holodori-home'], [data-view
     rotate: -6deg;
     pointer-events: none;
     animation: hd-write 0.5s steps(13, end) 2s backwards;
+  }
+
+  // With no room on the right (a phone, her card near the sheet's edge), `draw` mirrors the
+  // three to her card's left: the arrow coming down from the upper left, the words before it.
+  .arrow-left {
+    .next-circle,
+    .next-arrow { scale: -1 1; }
+    .next-arrow { left: calc(50% - var(--s) * 1.1); }
+
+    .next-note {
+      left: calc(50% - var(--s) * 1.1);
+      translate: -100% 0;
+      transform-origin: 100% 50%;
+      rotate: 6deg;
+    }
+  }
+
+  // No room either side (a card alone on a narrow row): the words over the arrow's start,
+  // ending where its first stroke, which curls left and down, begins.
+  .arrow-mid .next-note {
+    top: calc(var(--s) * -1.02);
+    left: calc(50% + var(--s) * 0.78);
+    translate: -100% 0;
+    transform-origin: 100% 50%;
   }
 
   @keyframes hd-arrow { from { stroke-dashoffset: 1; } }

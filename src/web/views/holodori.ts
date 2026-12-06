@@ -292,9 +292,15 @@ function draw(page: HTMLElement, items: HolodoriCharacter[]): void {
   page.onanimationend = (e) => {
     if (e.animationName === 'hd-deal-out') (e.target as Element).closest('.dealt')?.classList.remove('dealt');
   };
-  // "birthday next" stands right of the arrow, or left of it where the screen ends first.
+  // The arrow and "birthday next" stand right of her card, mirrored to its left where the sheet
+  // ends first, or the words over the arrow where neither side has room.
   page.querySelectorAll<HTMLElement>('.next-note').forEach((note) => {
-    note.classList.toggle('flip', note.getBoundingClientRect().right > document.documentElement.clientWidth - 8);
+    const slot = note.parentElement!;
+    const sheet = note.closest('.sheet-wrap')!.getBoundingClientRect();
+    if (note.getBoundingClientRect().right <= sheet.right - 4) return;
+    slot.classList.add('arrow-left');
+    if (note.getBoundingClientRect().left >= sheet.left + 4) return;
+    slot.classList.replace('arrow-left', 'arrow-mid');
   });
 }
 
