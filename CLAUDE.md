@@ -2085,8 +2085,9 @@ sheet and the calendar names whoever is next, with her icon, the date and the da
 round the card, its tab and her name, and **a curling arrow** coming down from above onto the
 loop's upper right, under the words "birthday next" in a hand (`.next-note`: Segoe Print,
 Bradley Hand or the reader's cursive, no font of ours; the arrow starts where the words begin,
-the owner's sketch, and where the screen ends first (`.flip`, set by `draw` from the words'
-width) they stand left of it, ending where the arrow starts; on a phone her row drops to make
+the owner's sketch, and where the sheet ends first all three are mirrored to her card's left
+(`.arrow-left` on her slot, set by `draw` from the words' width; `.arrow-mid`, the words over the
+arrow's start, where neither side has room); on a phone her row drops to make
 room above, and the loop and arrow are cut at the screen's edge, not scrolled to),
 all in the game's blue and drawn once as the sheet comes up, the loop
 first (`.next-circle`, `.next-arrow`, `NEXT_ARROW` in `views/holodori.ts`; 6 December 2026,
