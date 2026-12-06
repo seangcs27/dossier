@@ -420,15 +420,29 @@ $ef-world: "body:is([data-view='endfield'], [data-view='endfield-detail'])";
   --fade-r: 0px;
   display: flex;
   gap: 18px;
-  padding: 18px 32px 14px;
+  padding: 18px var(--sp-16) var(--strip-pb);
   overflow-x: auto;
   scroll-snap-type: x proximity;
+  // The arrows, the drag and the fade say where it goes; a scrollbar under the frames would
+  // only push them off the arrows' line.
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar { display: none; }
   // An edge with more past it fades out (the view marks which); the fade is a mask, so it
   // takes the art with it and not just a colour laid over the paper.
   mask-image: linear-gradient(90deg, transparent, #000 var(--fade-l), #000 calc(100% - var(--fade-r)), transparent);
 
   &[data-more-left] { --fade-l: 56px; }
   &[data-more-right] { --fade-r: 56px; }
+
+  // A mouse drags it (views/endfield.ts); snapping waits until the drag is let go.
+  &.is-dragging {
+    cursor: grabbing;
+    scroll-snap-type: none;
+    user-select: none;
+
+    .ef-thumb { cursor: grabbing; }
+  }
 }
 
 .ef-strip-group { flex: none; }
@@ -452,25 +466,29 @@ $ef-world: "body:is([data-view='endfield'], [data-view='endfield-detail'])";
   margin-top: var(--sp-8);
 }
 
-// The arrows at the strip's two ends, over its fade; at the far end one goes round to the
-// other end (views/endfield.ts). A strip that all fits has none.
-// A finger swipes the strip, so a touch screen has none.
-.ef-strip-wrap { position: relative; }
+// The arrows stand beside the strip, a bar as tall as a frame at either end; at the far end
+// one goes round to the other end (views/endfield.ts). A strip that all fits has none, and a
+// touch screen, where a finger swipes the strip, has none.
+.ef-strip-wrap {
+  --frame-h: 156px;
+  --strip-pb: 14px;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: end;
+  padding-inline: var(--sp-12);
+}
 
 .ef-strip-go {
-  position: absolute;
-  top: calc(50% + 10px);
-  translate: 0 -50%;
-  width: 44px;
-  height: 44px;
+  width: 28px;
+  height: var(--frame-h);
+  margin-bottom: var(--strip-pb);
+  padding: 0;
   border: var(--ef-line);
   background: var(--ef-paper);
   color: $ef-ink;
-  font-size: var(--fs-xl);
+  font-size: var(--fs-lg);
   cursor: pointer;
 
-  &[data-go='-1'] { left: var(--sp-8); }
-  &[data-go='1'] { right: var(--sp-8); }
   &:hover { background: $ef-ink; color: var(--ef-on-ink); }
   &:focus-visible { outline: 3px solid $ef-yellow; outline-offset: 2px; }
 
@@ -607,7 +625,8 @@ $ef-world: "body:is([data-view='endfield'], [data-view='endfield-detail'])";
   .ef-name { font-size: clamp(36px, 7.5vh, 64px); }
   .ef-quote { font-size: var(--fs-base); }
   .ef-facts { display: none; }
-  .ef-strip { padding-block: var(--sp-12) var(--sp-16); }
+  .ef-strip-wrap { --frame-h: 126px; --strip-pb: var(--sp-16); }
+  .ef-strip { padding-top: var(--sp-12); }
   .ef-thumb { width: 84px; height: 126px; }
 }
 
@@ -624,7 +643,8 @@ $ef-world: "body:is([data-view='endfield'], [data-view='endfield-detail'])";
   }
 
   .ef-plate { padding: var(--sp-24) var(--sp-16); }
-  .ef-strip { padding: var(--sp-16); }
+  .ef-strip-wrap { --strip-pb: var(--sp-16); padding-inline: 0; }
+  .ef-strip { padding-top: var(--sp-16); }
 }
 
 // ── Filter panel ──
