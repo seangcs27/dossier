@@ -133,9 +133,12 @@ function spotlightHtml(soon: Soon): string {
 // ── A sticker ──
 
 // `short` puts only the date on its tab, for the sheet's smaller stickers.
-// The arrow that points out the next birthday: a stroke as a hand would draw it, then its head.
-const NEXT_ARROW = `<svg class="next-arrow" viewBox="0 0 64 64" aria-hidden="true">
-  <path pathLength="1" d="M58 6c-4 2-13 3-19 10S33 31 31 38s-6 14-15 20"/>
+// What points out the next birthday, as a hand would mark it: a loop round her card, then a
+// curling arrow to it, then the arrow's head.
+const NEXT_ARROW = `<svg class="next-circle" viewBox="0 0 100 160" aria-hidden="true">
+  <path pathLength="1" d="M78 8C48-2 4 14 3 78s24 80 48 78 48-32 46-76S70 4 40 8"/>
+</svg><svg class="next-arrow" viewBox="0 0 64 64" aria-hidden="true">
+  <path pathLength="1" d="M60 6C44 2 34 10 40 20s10 10 2 14S22 40 16 58"/>
   <path class="head" pathLength="1" d="M12 41c0 6 1 12 4 17c6 0 11-2 16-5"/>
 </svg>`;
 
@@ -243,22 +246,48 @@ function draw(page: HTMLElement, items: HolodoriCharacter[]): void {
   `;
   nudged = true;
   // Assigned, not added: the page is drawn again on every search.
-  page.onclick = (e) => {
-    const edge = (e.target as Element).closest<HTMLElement>('[data-turn]');
-    if (!edge) return;
-    const id = edge.dataset.turn!;
+  // Swaps her two cards, the one in front swiped out toward `dir` (1 right, -1 left).
+  const turn = (card: HTMLElement, dir: number): void => {
+    const button = card.querySelector<HTMLElement>('.turn-edge.right')!;
+    const id = button.dataset.turn!;
     const back = !turned.delete(id);
     if (back) turned.add(id);
-    const card = edge.parentElement!;
     card.classList.toggle('turned', back);
-    // Dealt toward the edge pressed; the class is put on again so that the animation restarts.
-    card.style.setProperty('--dir', edge.classList.contains('left') ? '-1' : '1');
+    // The class is put on again so that the animation restarts.
+    card.style.setProperty('--dir', String(dir));
     card.classList.remove('dealt');
     void card.offsetWidth;
     card.classList.add('dealt');
-    const button = card.querySelector('.turn-edge.right')!;
     button.setAttribute('aria-pressed', String(back));
     button.setAttribute('aria-label', turnLabel(cast.find(c => c.id === id)!, back));
+  };
+  // A finger swipes a card sideways to swap it; the tap a swipe ends in does not open her page.
+  let swipe: { x: number; y: number; card: HTMLElement } | undefined;
+  let swiped = false;
+  page.onpointerdown = (e) => {
+    const card = (e.target as Element).closest<HTMLElement>('.sticker.turn');
+    swiped = false;
+    swipe = e.pointerType === 'touch' && card ? { x: e.clientX, y: e.clientY, card } : undefined;
+  };
+  page.onpointerup = (e) => {
+    if (!swipe) return;
+    const dx = e.clientX - swipe.x;
+    const dy = e.clientY - swipe.y;
+    if (Math.abs(dx) > 24 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+      turn(swipe.card, Math.sign(dx));
+      swiped = true;
+    }
+    swipe = undefined;
+  };
+  page.onpointercancel = () => { swipe = undefined; };
+  page.onclick = (e) => {
+    if (swiped) {
+      swiped = false;
+      e.preventDefault();
+      return;
+    }
+    const edge = (e.target as Element).closest<HTMLElement>('[data-turn]');
+    if (edge) turn(edge.parentElement!, edge.classList.contains('left') ? -1 : 1);
   };
   page.onanimationend = (e) => {
     if (e.animationName === 'hd-deal-out') (e.target as Element).closest('.dealt')?.classList.remove('dealt');

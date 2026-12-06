@@ -386,15 +386,12 @@ $world: "body:is([data-view='holodori'], [data-view='holodori-home'], [data-view
     box-shadow: 0 0 0 3px #fff, 0 4px 8px rgb(16 60 110 / 24%);
   }
 
-  // The next birthday (each, when two share the day): a hand-drawn arrow comes down from above
-  // her right shoulder to her card, drawn once as the sheet comes up.
+  // The next birthday (each, when two share the day): a hand-drawn loop round her card and an
+  // arrow curling down to it from above, drawn once as the sheet comes up.
+  .next-circle,
   .next-arrow {
     position: absolute;
-    top: calc(var(--s) * -0.55);
-    left: calc(50% + var(--s) * 0.3);
     z-index: 7;
-    width: calc(var(--s) * 0.95);
-    aspect-ratio: 1;
     overflow: visible;
     color: $cover-deep;
     pointer-events: none;
@@ -407,10 +404,27 @@ $world: "body:is([data-view='holodori'], [data-view='holodori-home'], [data-view
       stroke-linejoin: round;
       stroke-dasharray: 1;
       stroke-dashoffset: 0;
-      animation: hd-arrow 0.7s cubic-bezier(0.55, 0, 0.35, 1) 0.6s backwards;
+      animation: hd-arrow 0.8s cubic-bezier(0.55, 0, 0.35, 1) 0.4s backwards;
     }
+  }
 
-    .head { animation-delay: 1.25s; animation-duration: 0.25s; }
+  // Round her card, its tab and her name, clear of the card's corners.
+  .next-circle {
+    top: calc(var(--s) * -0.42);
+    left: calc(50% - var(--s) * 0.72);
+    width: calc(var(--s) * 1.44);
+    aspect-ratio: 100 / 160;
+  }
+
+  // Coming down from above, its head on the loop's upper right.
+  .next-arrow {
+    top: calc(var(--s) * -0.86);
+    left: calc(50% + var(--s) * 0.3);
+    width: calc(var(--s) * 0.8);
+    aspect-ratio: 1;
+
+    path { animation-delay: 1.15s; animation-duration: 0.6s; }
+    .head { animation-delay: 1.75s; animation-duration: 0.25s; }
   }
 
   @keyframes hd-arrow { from { stroke-dashoffset: 1; } }
@@ -863,37 +877,17 @@ $world: "body:is([data-view='holodori'], [data-view='holodori-home'], [data-view
     &.right { right: 0; }
     &:focus-visible { outline: 3px solid $ink; outline-offset: 3px; border-radius: 9px; }
 
-    // A finger has no hover to show where an edge is: the left one goes, and the right one is a
-    // round chip with the swap's arrows on the corner the card behind leans out at, 44px to press.
+    // A finger swipes the card sideways to swap it (views/holodori.ts), and a tap opens her
+    // page: no strip takes a tap. The right one stays, with no size, for a screen reader.
     @media (pointer: coarse) {
       &.left { display: none; }
-
-      &.right {
-        top: -14px;
-        right: -14px;
-        bottom: auto;
-        width: 44px;
-        height: 44px;
-        border-radius: 50%;
-
-        &::before {
-          content: '';
-          position: absolute;
-          inset: 12px;
-          border-radius: 50%;
-          background: $ink-fill;
-          box-shadow: 0 0 0 2px #fff, 0 2px 4px rgb(16 60 110 / 30%);
-        }
-
-        &::after {
-          content: '';
-          position: absolute;
-          inset: 16px;
-          background: #fff;
-          mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 5h9l-2.5-2.5M13 11H4l2.5 2.5'/%3E%3C/svg%3E") center / contain no-repeat;
-        }
-      }
+      &.right { width: 0; }
     }
+  }
+
+  // A sideways swipe is the card's, an upright one still scrolls the page.
+  @media (pointer: coarse) {
+    .sheet-row .sticker.turn { touch-action: pan-y; }
   }
 
   // Only where a pointer can rest: a tap would leave it out. The middle opens her page, so it
@@ -3978,11 +3972,12 @@ $world: "body:is([data-view='holodori'], [data-view='holodori-home'], [data-view
 
   // A debut anniversary's seal: hololive's triangle itself in the game's blue, edged in white, with
   // which anniversary it is on its larger triangle. A star beside the number read as a rarity.
+  // About the cake's size (6 December 2026, the owner's ask: at 46px it outweighed the cake).
   .hh-seal {
     position: absolute;
-    right: -14px;
-    bottom: -10px;
-    width: 46px;
+    right: -6px;
+    bottom: -5px;
+    width: 32px;
     aspect-ratio: 1;
     color: #fff;
     font-style: normal;
@@ -4003,7 +3998,7 @@ $world: "body:is([data-view='holodori'], [data-view='holodori-home'], [data-view
       position: absolute;
       top: 43%;
       left: 52%;
-      font-size: var(--fs-lg);
+      font-size: var(--fs-sm);
       font-weight: 900;
       font-variant-numeric: tabular-nums;
       white-space: nowrap;
@@ -4011,13 +4006,13 @@ $world: "body:is([data-view='holodori'], [data-view='holodori-home'], [data-view
     }
 
     small {
-      font-size: 8px;
+      font-size: 6px;
       font-weight: 800;
       vertical-align: top;
     }
 
     // Two digits, from a tenth anniversary on.
-    &.wide b { font-size: var(--fs-sm); }
+    &.wide b { font-size: var(--fs-2xs); }
   }
 
   .hh-bday.today .hh-icon { box-shadow: 0 0 0 4px $sun, 0 4px 10px $lift; }
@@ -4202,7 +4197,8 @@ $world: "body:is([data-view='holodori'], [data-view='holodori-home'], [data-view
 
     .sheet { padding: var(--sp-12) var(--sp-12) var(--sp-16); }
     // A generation of five still on one line beside its strip.
-    .sheet-row { flex-wrap: wrap; }
+    // Room for the card behind, which leans out past each card's right edge.
+    .sheet-row { flex-wrap: wrap; gap: var(--sp-12) var(--sp-16); }
 
     .song-grid,
     .hcard-grid {
@@ -4220,9 +4216,9 @@ $world: "body:is([data-view='holodori'], [data-view='holodori-home'], [data-view
     .hh-pics.logos img { height: 52px; }
     .hh-icon { width: 72px; }
     // Smaller with the face, so that it stays on the face's corner.
-    .hh-seal { right: -16px; bottom: -12px; width: 40px; }
-    .hh-seal b { font-size: var(--fs-md); }
-    .hh-seal small { font-size: 7px; }
+    .hh-seal { right: -6px; bottom: -5px; width: 28px; }
+    .hh-seal b { font-size: var(--fs-xs); }
+    .hh-seal small { font-size: 5px; }
     // The day and its source on a line, the headline under them.
     .hh-news {
       padding: var(--sp-12) var(--sp-12) var(--sp-16);

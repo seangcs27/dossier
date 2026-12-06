@@ -1994,7 +1994,7 @@ its pictures, and one into the calendar with the next four faces and who is next
 the next six debut anniversaries under them (15 November 2026, the owner's ask; "Upcoming
 Birthdays" and "Upcoming Anniversaries", the owner's wording, and "New Songs": a birthday's face
 has the calendar's cake on its corner, on pink, and an anniversary's a seal (`.hh-seal`):
-hololive's triangle itself (`icons/games/holodori.webp` as a mask, 46px) in the game's blue
+hololive's triangle itself (`icons/games/holodori.webp` as a mask, 32px, about the cake's size: 46px until 6 December 2026, when the owner found it outweighed the cake) in the game's blue
 (`$cover-deep`, the owner's pick over the sun), edged in white by a drop-shadow, with "5th" in
 white on its larger triangle, over "5th anniversary", the day and
 the days to go; a star beside the number was tried first, which the owner found read as a
@@ -2075,10 +2075,12 @@ tilted, a corner peeled, a sun-yellow tab with the date ("Next" on the nearest o
 whatever a search leaves on show); on the day it lies flat in a ring of the same yellow.
 **The next birthday is spotlit** (18 October 2026, the owner's ask): a sun banner over the
 sheet and the calendar names whoever is next, with her icon, the date and the days to go
-(and today's on pink), and on the sheet her card has an ink "Next" tab and **a hand-drawn
-arrow** in the game's blue coming down from above its right corner to point at it, drawn once
-as the sheet comes up (`.next-arrow`, `NEXT_ARROW` in `views/holodori.ts`; 6 December 2026,
-the owner's sketch, in place of a sun ring, a bob and rays turning behind her). "Next" is everyone on the nearest day, so two who share a
+(and today's on pink), and on the sheet her card has an ink "Next" tab, **a hand-drawn loop**
+round the card, its tab and her name, and **a curling arrow** coming down from above onto the
+loop's upper right, all in the game's blue and drawn once as the sheet comes up, the loop
+first (`.next-circle`, `.next-arrow`, `NEXT_ARROW` in `views/holodori.ts`; 6 December 2026,
+the owner's sketch and then "circle the upcoming birthday holomem", in place of a sun ring, a
+bob and rays turning behind her). "Next" is everyone on the nearest day, so two who share a
 birthday are both lit (none of the 54 do today).
 Hakos Baelz's 29 February is the 28th in a year without one. All of it goes by the reader's
 clock. **A search or a filter greys the other slots** to their printed outline in place, so
@@ -2093,7 +2095,7 @@ near either side edge swaps the two** (a strip a quarter of its width, a third u
 the owner's ask, in place of a 3D turn), moving as a Tinder card is swiped (the owner's ask of the
 same day): the card in front swings out toward the edge pressed, turning 20° about a point below
 it, then tucks behind as the other grows from 94% to the front (`hd-deal-out` 0.7 s, `hd-deal-in`;
-`--dir` set from the edge; `.dealt` while it plays). What says it swaps (6 December 2026, the owner's ask, after a 5px strip at the top and right): the card behind leans out 4° about the same point below the cards as the swipe (`--peek`, `transform-origin: 50% 160%`), and pointed at, an edge leans it 10° that way, her slot raised over its neighbour (only where a pointer can rest, and for the keyboard's focus). Pointing at the middle lifts the card in front 4px with a shadow, since a press there opens her page. **On a touch screen the edge strips give way to a round swap chip** (the right edge button restyled under `pointer: coarse`, 20px in ink with the swap's arrows, 44px to press, on the corner the card behind leans out at; the left one hidden). The card does not incline and has no corner curl (the owner's asks of 5 December; a birthday's card is lifted, not tilted or peeled, 6 December); and, the first time the sheet is drawn in a visit, every card's ★5 leans out 12° and back, one
+`--dir` set from the edge; `.dealt` while it plays). What says it swaps (6 December 2026, the owner's ask, after a 5px strip at the top and right): the card behind leans out 4° about the same point below the cards as the swipe (`--peek`, `transform-origin: 50% 160%`), and pointed at, an edge leans it 10° that way, her slot raised over its neighbour (only where a pointer can rest, and for the keyboard's focus). Pointing at the middle lifts the card in front 4px with a shadow, since a press there opens her page. **On a touch screen a sideways swipe on the card swaps it**, toward the swipe, and a tap opens her page (6 December 2026, the owner's ask, in place of a swap chip; `touch-action: pan-y`, so an upright swipe still scrolls; past 24px and mostly sideways; the click the swipe ends in is swallowed). No strip takes a tap there: the left edge is hidden and the right one has no width, kept for a screen reader. On a phone the cards stand 16px apart, for the card behind leaning out. The card does not incline and has no corner curl (the owner's asks of 5 December; a birthday's card is lifted, not tilted or peeled, 6 December); and, the first time the sheet is drawn in a visit, every card's ★5 leans out 12° and back, one
 after another. Cards are 72 to 108px wide. Which are turned is kept while the page is open, through a search. The talent the
 game lacks keep the avatar sticker, which opens her official profile.
 
