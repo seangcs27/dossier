@@ -2079,9 +2079,11 @@ owner's ask, in place of the bust sticker): her one ★3 in front, its art a lit
 since its generation is lettered round her, and behind it her standard ★5, the first of her
 ★5s that no pickup banner in `gachas.json` features (her launch card, or for the six who came
 later their first), each in its rarity's frame as on the Cards page, with no stars. **A press
-near either side edge turns it over** (a strip a quarter of its width, a third under a finger;
-a CSS transition of 0.55 s, only between those two sides) **and a press in the middle opens her
-page**. What says it turns (6 December 2026, the owner's pick over a return arrow shown on hover): her other card stands just behind it (`.turn-peek`, turned the other way with the card, so it shows whichever side is not in front), a 5px strip of it at the top and right; pointed at, an edge slides it 40% out that way, her slot raised over its neighbour (only where a pointer can rest, and for the keyboard's focus). The card does not incline and has no corner curl (the owner's asks of 5 December; a birthday's card is lifted, not tilted or peeled, 6 December); and, the first time the sheet is drawn in a visit, every card turning a little and back one
+near either side edge swaps the two** (a strip a quarter of its width, a third under a finger)
+**and a press in the middle opens her page**. The swap is a deal, not a flip (6 December 2026,
+the owner's ask, in place of a 3D turn): the card in front slides out toward the edge pressed,
+tilted, over the other, then tucks behind it as the other comes forward (`hd-deal-out`, 0.6 s,
+`--dir` set from the edge; `.dealt` while it plays). What says it swaps (6 December 2026, the owner's pick over a return arrow shown on hover): the card behind shows a 5px strip at the top and right; pointed at, an edge slides it 40% out that way (`--peek`), her slot raised over its neighbour (only where a pointer can rest, and for the keyboard's focus). The card does not incline and has no corner curl (the owner's asks of 5 December; a birthday's card is lifted, not tilted or peeled, 6 December); and, the first time the sheet is drawn in a visit, every card's ★5 slides out a little and back, one
 after another. Cards are 72 to 108px wide. Which are turned is kept while the page is open, through a search. The talent the
 game lacks keep the avatar sticker, which opens her official profile.
 

@@ -703,22 +703,21 @@ $world: "body:is([data-view='holodori'], [data-view='holodori-home'], [data-view
   .slot.ghost .sheet-name { opacity: 0.4; }
 
   // ── Her two cards ──
-  // Her ★3 in front and her standard ★5 behind, in their rarities' frames (the Cards page's).
-  // The card is the link to her page; a strip down each side edge turns it over about the
-  // upright, between those two sides and no more (views/holodori.ts). Pointed at, an edge turns
-  // the card a little toward it, and the round chip in its corner spins; the first time the
-  // sheet is drawn in a visit every card turns a little and back, one after another.
+  // Her ★3 in front and her standard ★5 just behind it, in their rarities' frames (the Cards
+  // page's). The front card is the link to her page; a strip down each side edge swaps the two
+  // (views/holodori.ts): the front one is dealt out toward that edge and goes behind, the other
+  // comes forward. Pointed at, an edge slides the card behind out that way; the first time the
+  // sheet is drawn in a visit every card's ★5 slides out a little and back, one after another.
   .sheet-row .sticker.turn {
-    --side: 0deg;
+    --peek: 5px;
+    --dir: 1;
 
     border: 0;
     border-radius: 9px;
     background: none;
     cursor: default;
-    perspective: 700px;
 
     &::before { display: none; }
-    &.turned { --side: 180deg; }
   }
 
   .turn-link {
@@ -729,35 +728,22 @@ $world: "body:is([data-view='holodori'], [data-view='holodori-home'], [data-view
     &:focus-visible { outline: 3px solid $ink; outline-offset: 3px; }
   }
 
-  .turn-card {
-    position: absolute;
-    inset: 0;
-    transform: rotateY(var(--side));
-    transform-style: preserve-3d;
-    transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
-  }
-
-  .sheet.nudge .turn-card {
-    animation: hd-nudge 0.9s cubic-bezier(0.22, 1, 0.36, 1);
-    animation-delay: calc(0.3s + var(--i) * 30ms);
-  }
-
-  @keyframes hd-nudge {
-    40% { transform: rotateY(calc(var(--side) + 24deg)); }
-  }
-
+  // Each card: behind unless it is the one in front.
   .turn-side {
     position: absolute;
     inset: 0;
+    z-index: 1;
     border-radius: 9px;
     background: var(--frame);
-    backface-visibility: hidden;
+    box-shadow: 0 2px 5px rgb(16 60 110 / 22%);
+    translate: var(--peek) -5px;
+    transition: translate 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    pointer-events: none;
 
-    &.back { transform: rotateY(180deg); }
     &.r3 { --frame: linear-gradient(150deg, #e2f7fe, #8fd8f2 60%); }
     &.r5 { --frame: linear-gradient(150deg, #fff6cf, #{$sun} 45%, #ff9fc8); }
 
-    // The gloss the sticker had, on each side.
+    // The gloss the sticker had, on each card.
     &::after {
       content: '';
       position: absolute;
@@ -777,6 +763,37 @@ $world: "body:is([data-view='holodori'], [data-view='holodori-home'], [data-view
 
       img { width: calc(var(--s) * 0.2); height: calc(var(--s) * 0.2); }
     }
+  }
+
+  .sticker.turn:not(.turned) .turn-side.three,
+  .sticker.turn.turned .turn-side.five {
+    z-index: 2;
+    box-shadow: none;
+    translate: none;
+  }
+
+  // The first draw: the ★5 behind slides out and back.
+  .sheet.nudge .turn-side.five {
+    animation: hd-nudge 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+    animation-delay: calc(0.3s + var(--i) * 30ms);
+  }
+
+  @keyframes hd-nudge {
+    40% { translate: 28% -5px; }
+  }
+
+  // A swap: the card that was in front is dealt out over the other, then tucked behind it.
+  .sticker.turn.dealt:not(.turned) .turn-side.five,
+  .sticker.turn.dealt.turned .turn-side.three {
+    animation: hd-deal-out 0.6s cubic-bezier(0.33, 1, 0.68, 1);
+    animation-delay: 0s;
+  }
+
+  @keyframes hd-deal-out {
+    0% { z-index: 3; translate: none; }
+    45% { z-index: 3; translate: calc(var(--dir) * 85%) 4px; rotate: calc(var(--dir) * 8deg); }
+    54% { z-index: 3; }
+    55% { z-index: 1; }
   }
 
   .turn-art {
@@ -805,7 +822,7 @@ $world: "body:is([data-view='holodori'], [data-view='holodori-home'], [data-view
     position: absolute;
     top: 0;
     bottom: 0;
-    z-index: 3;
+    z-index: 4;
     width: 26%;
     padding: 0;
     border: 0;
@@ -820,27 +837,16 @@ $world: "body:is([data-view='holodori'], [data-view='holodori-home'], [data-view
     @media (pointer: coarse) { width: 33%; }
   }
 
-  // The sign that it turns: her other card, standing just behind this one, a strip of it showing
-  // at the top and the right; pointed at, an edge slides it out that way, over the neighbour.
-  .turn-peek {
-    position: absolute;
-    inset: 0;
-    border-radius: 9px;
-    box-shadow: 0 2px 5px rgb(16 60 110 / 22%);
-    translate: 5px -5px;
-    transition: translate 0.35s cubic-bezier(0.22, 1, 0.36, 1);
-    pointer-events: none;
-  }
-
   // Only where a pointer can rest: a tap would leave it out.
   @media (hover: hover) {
-    .sticker.turn:has(.turn-edge.right:hover) .turn-peek { translate: 40% -5px; }
-    .sticker.turn:has(.turn-edge.left:hover) .turn-peek { translate: -40% -5px; }
+    .sheet-row .sticker.turn:has(.turn-edge.right:hover) { --peek: 40%; }
+    .sheet-row .sticker.turn:has(.turn-edge.left:hover) { --peek: -40%; }
     .sheet-row .slot:has(.turn-edge:hover) { z-index: 6; }
   }
 
-  .sticker.turn:has(.turn-edge.right:focus-visible) .turn-peek { translate: 40% -5px; }
-  .sheet-row .slot:has(.turn-edge:focus-visible) { z-index: 6; }
+  .sheet-row .sticker.turn:has(.turn-edge.right:focus-visible) { --peek: 40%; }
+  .sheet-row .slot:has(.turn-edge:focus-visible),
+  .sheet-row .slot:has(.dealt) { z-index: 6; }
 
   // The date tab stays over the edges.
   .sticker.turn .date-tab { z-index: 5; pointer-events: none; }
