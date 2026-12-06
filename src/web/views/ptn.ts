@@ -86,9 +86,9 @@ function suspectHtml(s: PtnSinner, look: string, dated: boolean, soon: Soon, byB
   const stand = figure
     ? `<span class="stand" data-cm="${cm}">
          <img class="fig" src="${escHtml(figure.art)}" alt="" loading="lazy" decoding="async" draggable="false"
-              style="aspect-ratio: ${figure.ratio}" onload="this.parentNode.classList.add('in')">${tag}
+              style="aspect-ratio: ${figure.ratio}" onload="this.parentNode.classList.add('in')">
        </span>`
-    : `<span class="stand none" data-cm="${cm}"><span class="fig">${t('noPhoto')}</span>${tag}</span>`;
+    : `<span class="stand none" data-cm="${cm}"><span class="fig">${t('noPhoto')}</span></span>`;
   let kind = `${tendencyName(s.tendency)} · ${libramName(s.libram)}`;
   if (byBirthday && s.birthday) kind = birthdayText(s.birthday);
   else if (s.cnOnly) kind = t('cnOnly');
@@ -96,7 +96,7 @@ function suspectHtml(s: PtnSinner, look: string, dated: boolean, soon: Soon, byB
   return `
     <a class="suspect${near ? ' bday' : ''}${away === 0 ? ' today' : ''}" href="#/ptn/sinner/${encodeURIComponent(s.id)}" data-id="${escHtml(s.id)}"
        draggable="false" style="--cm: ${cm}">
-      ${stand}
+      ${tag}${stand}
       <span class="plate">
         <span class="plate-no">${escHtml(codeOf(s))}</span>
         <span class="plate-name">${escHtml(nameOf(s))}</span>
