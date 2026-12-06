@@ -5019,25 +5019,21 @@ $jong-art: linear-gradient(160deg, #fff, #ece5ff);
     min-height: 300px;
     margin-top: var(--sp-20);
 
-    @media (max-width: 760px) { min-height: 170px; }
+    @media (max-width: 760px) { min-height: 240px; }
   }
 
   .hl-fan { margin-bottom: var(--sp-24); }
 
-  // A shallow arc across the middle of the art, the middle one highest: each item a fifth of the half wide, a little more
-  // than that apart, so that none covers another.
-  .hl-card,
-  .hl-tile {
+  // A holomem's ★5 card, whole, in its frame: a shallow arc across the middle of the art, the
+  // middle one highest, each a fifth of the half wide and a little more than that apart, so
+  // that none covers another.
+  .hl-card {
     position: absolute;
     top: 50%;
     left: calc(50% + var(--i) * 19%);
     width: 18%;
     max-width: 150px;
     transform: translate(-50%, calc(-50% + var(--i) * var(--i) * 7px)) rotate(calc(var(--i) * 4deg));
-  }
-
-  // A holomem's ★5 card, whole, in its frame.
-  .hl-card {
     aspect-ratio: 256 / 363;
     padding: 5px;
     border-radius: 14px;
@@ -5047,14 +5043,23 @@ $jong-art: linear-gradient(160deg, #fff, #ece5ff);
     img { display: block; width: 100%; height: 100%; border-radius: 10px; object-fit: cover; }
   }
 
-  // A character's mahjong tile.
-  .hl-tile img {
-    display: block;
-    width: 100%;
-    height: auto;
-    border-radius: 12px;
-    background: #fff;
-    box-shadow: 0 8px 0 $jong-back-deep, 0 14px 18px rgb(59 37 168 / 25%);
+  // A character's mahjong tile, fanned from a point under the hand.
+  .hl-tile {
+    position: absolute;
+    bottom: 12px;
+    left: 50%;
+    width: clamp(84px, 24%, 160px);
+    transform: translateX(-50%) rotate(var(--r));
+    transform-origin: 50% 150%;
+
+    img {
+      display: block;
+      width: 100%;
+      height: auto;
+      border-radius: 12px;
+      background: #fff;
+      box-shadow: 0 8px 0 $jong-back-deep, 0 14px 18px rgb(59 37 168 / 25%);
+    }
   }
 
   .hl-pages {
