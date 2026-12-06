@@ -274,6 +274,10 @@ body {
 
 // ── Topbar (sticky) ──
 .topbar {
+  // The one height the bar's controls share: the other game's pill, the search box, the
+  // section links and the theme switch (6 December 2026; they were 26 to 38px).
+  --bar-h: 36px;
+
   position: sticky;
   top: 0;
   z-index: 10;
@@ -326,7 +330,8 @@ body {
   display: flex;
   align-items: center;
   gap: var(--sp-6);
-  padding: var(--sp-4) var(--sp-10);
+  height: var(--bar-h);
+  padding: 0 var(--sp-12);
   border: 1px solid var(--border);
   border-radius: var(--radius-pill);
   color: var(--muted);
@@ -374,6 +379,7 @@ body {
   position: relative;
   // Over the panel's shape, whose edges run in behind the box's own line.
   z-index: 21;
+  height: var(--bar-h);
   // As wide as the cluster it sits in (.topbar-actions), which is what sets the width.
   flex: 1;
   min-width: 0;
@@ -656,19 +662,15 @@ body {
   border: 1px solid var(--border);
   border-radius: var(--radius-pill);
   background: var(--bg);
-  // The bar's right end whichever of the search box, the count and the theme switch is on
-  // the page: the switch is hidden on Arknights and Fate/Grand Order, and the links then
-  // floated left on the Events page with no search box (18 November 2026). With the switch
-  // showing it takes the auto margin and the links follow it.
+  // Pushed to the bar's right end whatever else is on the page (the Events page has no search
+  // box, 18 November 2026); the theme switch, where a game has one, comes after them.
   margin-left: auto;
 
   // The Hololive page has no sections of its own.
   &[hidden] { display: none; }
 }
 
-.theme-toggle:not([hidden]) + .sections { margin-left: 0; }
-
-// The light and dark theme's switch, just before the section links and as tall: a track whose
+// The light and dark theme's switch, at the bar's right end after the section links and as tall: a track whose
 // knob is the sun or the moon. A light runs round its rim, and the same light blurred is a
 // halo under it that brightens under the pointer, where a glow inside the track follows the
 // pointer too (theme.ts sets --mx and --my). After the glowing button of a YouTube short the
@@ -682,14 +684,13 @@ body {
 @keyframes rim-spin { to { transform: translate(-50%, -50%) rotate(360deg); } }
 
 .theme-toggle {
-  --w: 58px;
-  --h: 32px;
-  --knob: 24px;
+  --w: 64px;
+  --h: var(--bar-h);
+  --knob: 28px;
   --ease-knob: cubic-bezier(0.34, 1.56, 0.64, 1); // a small overshoot
 
   position: relative;
   flex-shrink: 0;
-  margin-left: auto;
   width: var(--w);
   height: var(--h);
   padding: 0;
@@ -855,13 +856,23 @@ body {
   img { width: 20px; height: 20px; border-radius: 5px; display: block; }
 }
 
-// The result count inside the search box. Only a phone shows it, where the pill beside the
-// box has given its room to the section links (the phone rules at the foot of the file).
-.search-count { display: none; }
+// The result count, inside the search box at its right end before the magnifier, at every
+// width (6 December 2026: a pill beside the box repeated the section link's word, "63
+// holomems" beside "Talent"). #count keeps the words for a screen reader.
+.search-count {
+  flex-shrink: 0;
+  padding: 0 var(--sp-2) 0 var(--sp-6);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+
+  &:empty { display: none; }
+}
 
 // Too narrow for one row, the bar becomes a two-row grid rather than relying on flex-wrap,
 // so the break always lands in the same place instead of shifting with the width of the
-// operator count: the wordmark, the count and the section links above, the search box
+// operator count: the wordmark, the section links and the theme switch above, the search box
 // below at the bar's full width. One row wants about 960px; under that the search box,
 // which is what gives way, would be narrower than 340px.
 //
@@ -879,20 +890,34 @@ body {
 
   .topbar-actions { grid-area: 2 / 1 / 3 / -1; }
 
-  #count {
-    grid-area: 1 / 2;
-    align-self: center;
-    justify-self: end;
-  }
-
-  .theme-toggle {
+  .sections {
     grid-area: 1 / 3;
     align-self: center;
   }
 
-  .sections {
+  .theme-toggle {
     grid-area: 1 / 4;
     align-self: center;
+  }
+}
+
+// hololive Dreams' bar holds more (the other game's pill, six section links, the theme switch)
+// and wants about 1274px for one row: under 1280 it takes the two rows above, where at 960 to
+// 1280 the search box was squeezed to nothing (6 December 2026). Holojang's pages do the same,
+// so the bar does not change shape between the two games.
+@container topbar (max-width: 1280px) {
+  body:is([data-view^='holodori'], [data-view^='holojong']) {
+    .topbar header {
+      display: grid;
+      grid-template-columns: 1fr auto auto auto;
+      row-gap: var(--sp-10);
+
+      .brand { grid-area: 1 / 1; }
+    }
+
+    .topbar-actions { grid-area: 2 / 1 / 3 / -1; }
+    .sections { grid-area: 1 / 3; align-self: center; }
+    .theme-toggle { grid-area: 1 / 4; align-self: center; }
   }
 }
 
@@ -1533,20 +1558,14 @@ body {
   &:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
 }
 
-// The result count, as a tag: the same pill as the Filters button beside it, without the
-// hover, since it reports and does nothing.
+// The result count in words, for a screen reader: the search box shows the number.
 #count {
-  padding: 7px 14px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-pill);
-  background: var(--bg);
-  font-size: var(--fs-sm);
-  font-weight: 600;
-  color: var(--muted);
-  flex-shrink: 0;
-
-  // The detail page has nothing to count and clears it; an empty pill is just a blob.
-  &:empty { display: none; }
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 // ── Grid ──
@@ -4432,8 +4451,8 @@ a.pool-op:hover { text-decoration: underline; }
     &:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
   }
 
-  // Row 1: the menu button, the wordmark, the count where there is room for it, the section
-  // links. Row 2: the search box at the bar's full width, on the grid only.
+  // Row 1: the menu button, the wordmark, the section links, the theme switch. Row 2: the
+  // search box at the bar's full width.
   .topbar header {
     display: grid;
     grid-template-columns: auto 1fr auto auto auto;
@@ -4456,55 +4475,28 @@ a.pool-op:hover { text-decoration: underline; }
   // search box 141px wide.
   .topbar-actions { grid-area: 2 / 1 / 3 / -1; }
 
-  #count {
-    grid-area: 1 / 3;
-    padding: var(--sp-4) var(--sp-10);
-    font-size: var(--fs-xs);
-    align-self: center;
-    justify-self: end;
-  }
+  // The bar's controls a size down: one 32px height (the search box keeps the type a phone
+  // needs not to zoom in on it).
+  .topbar { --bar-h: 32px; }
 
-  // On the grid row 1 has no room for the pill beside the section links, so the count moves
-  // into the search box, at its right end before the magnifier. So it does on hololive
-  // Dreams' rosters.
-  :is([data-view='grid'], [data-view='holodori'], [data-view='holodori-songs'], [data-view='holodori-cards']) #count { display: none; }
-
-  // A roster-only game's pill (card.ts) keeps its number and drops the word after it. The
-  // section link beside it is that word, and the two together are wider than row 1 has:
-  // "54 holomems" beside "Holomems" wrapped the pill onto two lines and squeezed the wordmark.
-  .count-noun { display: none; }
-
-  .search-count {
-    display: block;
-    flex-shrink: 0;
-    padding: 0 var(--sp-2) 0 var(--sp-6);
-    font-size: var(--fs-sm);
-    font-weight: 600;
-    font-variant-numeric: tabular-nums;
-    color: var(--muted);
-
-    &:empty { display: none; }
-  }
-
-  // The theme switch before them, a size down.
+  // The theme switch after them.
   .theme-toggle {
-    grid-area: 1 / 4;
+    grid-area: 1 / 5;
     align-self: center;
-    --w: 46px;
-    --h: 26px;
-    --knob: 20px;
+    --w: 54px;
+    --knob: 26px;
   }
 
   // The section links end row 1, at the count's size and without their glyphs, which the
   // row has no room for beside the wordmark.
   .sections {
-    grid-area: 1 / 5;
+    grid-area: 1 / 4;
     align-self: center;
     padding: 2px;
   }
 
   .section-link {
-    padding: var(--sp-4) var(--sp-10);
+    padding: 6px var(--sp-10);
     font-size: var(--fs-xs);
 
     svg { display: none; }

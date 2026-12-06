@@ -405,8 +405,9 @@ phone's search box sits: Top, or Bottom, fixed at the window's foot (`dossier-se
 `<html>` as `data-search`; the filter panel then opens upward by mirroring the box and the
 panel's shape top to bottom and their contents back, the phone rules at the foot of
 `styles.scss`). The switch is in the
-topbar just before the section links (`#theme-toggle`, pressed while dark is on; 4 November
-2026, moved there from the sidebar's foot at the owner's ask): a track whose knob is the sun or
+topbar at its right end, after the section links (`#theme-toggle`, pressed while dark is on; 4 November
+2026, moved there from the sidebar's foot at the owner's ask; after the links since 6 December
+2026, where it had split the search box from them): a track whose knob is the sun or
 the moon, placed by the `dark` mixin so a page that opens dark does not slide it over. A light
 runs round its rim (a square of conic gradient turned by `transform`, 4 s a turn, clipped to the
 track by `.theme-rim`; 17 November 2026 it was a registered `--rim-angle` animated in the
@@ -814,15 +815,20 @@ and fires only `popstate`), so a view mounts once. Like the filter panel it play
 `prefers-reduced-motion` says.
 
 **The topbar lays itself out by its own width**, a container query on `.topbar`, because the
-sidebar takes a share of the window that the bar never has. With 960px or more it is one
-row: wordmark, search box, count, then the section links at the far end. The search box is
-the one thing that gives way, from 420px down to about 340. Under 960px it is two rows: the
-wordmark, the count and the section links above, the search box below at the bar's full
-width. The phone rules at the foot of `styles.scss` lay the bar out the same way by the
-window's width, which is what a browser without container queries is left with, with the
-menu button first; on the grid the count pill gives its room in row 1 to the section links
-and shows instead as a bare number inside the search box (`#search-count`), which `body`'s
-`data-view` (set by `showShell`) decides. Under 360px the wordmark shrinks to fit a 320px phone.
+sidebar takes a share of the window that the bar never has. **Its controls share one height**,
+`--bar-h` (36px, 32 on a phone): the other game's pill, the search box, the section links and the
+theme switch (6 December 2026; they were 26 to 38px). **The result count is a number inside the
+search box** at its right end (`#search-count`), at every width; `#count` keeps the words for a
+screen reader only (6 December 2026: a pill beside the box repeated the section link's word,
+"63 holomems" beside "Talent"). With 960px or more the bar is one row: wordmark, search box,
+then the section links and the theme switch at the far end. The search box is the one thing
+that gives way, from 420px down to about 340. Under 960px it is two rows: the wordmark, the
+section links and the switch above, the search box below at the bar's full width. **hololive
+Dreams' and Holojang's pages take the two rows under 1280px**: with the other game's pill and
+six section links one row wants about 1274px, and from 960 to 1280 the search box was squeezed
+to nothing (found 6 December 2026). The phone rules at the foot of `styles.scss` lay the bar out
+the same way by the window's width, which is what a browser without container queries is left
+with, with the menu button first. Under 360px the wordmark shrinks to fit a 320px phone.
 
 **The footer** (`#site-foot`, 18 November 2026, the owner's ask for "a footer and credit the sources") closes every page, below `#view` in `index.html`, so the Astro layout takes it from the same file and keeps it across a page swap (`data-astro-transition-persist`); it is in the flow, not pinned (`body` is a flex column and the footer's `margin-top: auto` holds it at the window's foot on a short page; 26 November 2026, the owner's ask, with the disclaimer on the left and a column to each source on the right), so a card page's voice dock (sticky inside its own section) always ends above it. `showShell` fills it from `footer.ts`'s table, one entry per game: its owners, and a line per source (Arknights: ArknightsGamedata, arknights.wiki.gg, Sanity Gone, AN-EN-Tags, Arknight-Images, ArknightsGameResource, the dossier's layout after Sanity Gone and the schedule's after Arkpedia; Endfield: its wiki, warfarin.wiki; Path to Nowhere: its wiki, the Chinese wiki, S1N; hololive Dreams: HolodoriDB, the official site, holodori.best, hololive Dreams Lab and Steam, hololive Fan Wiki, YouTube; FGO: Atlas Academy and its ODC-BY 1.0 licence), then a fan-made, unofficial, not-affiliated line, the repository link and, on the Astro site, the build's date (`DOSSIER_NOW` pins it; the SPA leaves it empty). The Astro pages draw only that fixed part at build time and the credit list is set when the page's script runs. **A new source is a line in that table**; the pages no longer carry credit lines of their own, but for the card page's "Numbers checked against holodori.best" link to that card. Its colours are the surface variables of the world showing (Path to Nowhere restates them for its wall, which the footer stands on), so it reads in every world and theme; on Path to Nowhere's roster, the wall being a window tall, the footer is a scroll below it. Styles: `_footer.scss`.
 
@@ -844,7 +850,7 @@ what sits inside the box is inset `--box-inset` (4px) from its outer edge and ta
 radius less the inset (4px), so inner and outer corners turn about the same centre. The
 box's magnifier is its clear button: it turns into a cross once there is text
 (a quarter-turn and a fade, played whatever `prefers-reduced-motion` says, like the filter
-panel), and pressing it empties the box. The result count beside it is a pill. The Filters button opens a popover that hangs from the search box, as wide as the
+panel), and pressing it empties the box. The result count is a number inside it, before the magnifier. The Filters button opens a popover that hangs from the search box, as wide as the
 box, and closes on the toggle, the close button, Escape, or a press anywhere outside the
 cluster (a press in the search box is inside it: typing a name while picking filters is one
 job). While it is open, Clear and the close button unfold beside the toggle
