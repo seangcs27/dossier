@@ -133,9 +133,12 @@ function spotlightHtml(soon: Soon): string {
 // ── A sticker ──
 
 // `short` puts only the date on its tab, for the sheet's smaller stickers.
-// The arrow that points out the next birthday: a stroke as a hand would draw it, then its head.
-const NEXT_ARROW = `<svg class="next-arrow" viewBox="0 0 64 64" aria-hidden="true">
-  <path pathLength="1" d="M58 6c-4 2-13 3-19 10S33 31 31 38s-6 14-15 20"/>
+// What points out the next birthday, as a hand would mark it: a loop round her card, then a
+// curling arrow to it, then the arrow's head.
+const NEXT_ARROW = `<svg class="next-circle" viewBox="0 0 100 160" aria-hidden="true">
+  <path pathLength="1" d="M78 8C48-2 4 14 3 78s24 80 48 78 48-32 46-76S70 4 40 8"/>
+</svg><svg class="next-arrow" viewBox="0 0 64 64" aria-hidden="true">
+  <path pathLength="1" d="M60 6C44 2 34 10 40 20s10 10 2 14S22 40 16 58"/>
   <path class="head" pathLength="1" d="M12 41c0 6 1 12 4 17c6 0 11-2 16-5"/>
 </svg>`;
 

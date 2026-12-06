@@ -2069,10 +2069,12 @@ tilted, a corner peeled, a sun-yellow tab with the date ("Next" on the nearest o
 whatever a search leaves on show); on the day it lies flat in a ring of the same yellow.
 **The next birthday is spotlit** (18 October 2026, the owner's ask): a sun banner over the
 sheet and the calendar names whoever is next, with her icon, the date and the days to go
-(and today's on pink), and on the sheet her card has an ink "Next" tab and **a hand-drawn
-arrow** in the game's blue coming down from above its right corner to point at it, drawn once
-as the sheet comes up (`.next-arrow`, `NEXT_ARROW` in `views/holodori.ts`; 6 December 2026,
-the owner's sketch, in place of a sun ring, a bob and rays turning behind her). "Next" is everyone on the nearest day, so two who share a
+(and today's on pink), and on the sheet her card has an ink "Next" tab, **a hand-drawn loop**
+round the card, its tab and her name, and **a curling arrow** coming down from above onto the
+loop's upper right, all in the game's blue and drawn once as the sheet comes up, the loop
+first (`.next-circle`, `.next-arrow`, `NEXT_ARROW` in `views/holodori.ts`; 6 December 2026,
+the owner's sketch and then "circle the upcoming birthday holomem", in place of a sun ring, a
+bob and rays turning behind her). "Next" is everyone on the nearest day, so two who share a
 birthday are both lit (none of the 54 do today).
 Hakos Baelz's 29 February is the 28th in a year without one. All of it goes by the reader's
 clock. **A search or a filter greys the other slots** to their printed outline in place, so

@@ -386,15 +386,12 @@ $world: "body:is([data-view='holodori'], [data-view='holodori-home'], [data-view
     box-shadow: 0 0 0 3px #fff, 0 4px 8px rgb(16 60 110 / 24%);
   }
 
-  // The next birthday (each, when two share the day): a hand-drawn arrow comes down from above
-  // her right shoulder to her card, drawn once as the sheet comes up.
+  // The next birthday (each, when two share the day): a hand-drawn loop round her card and an
+  // arrow curling down to it from above, drawn once as the sheet comes up.
+  .next-circle,
   .next-arrow {
     position: absolute;
-    top: calc(var(--s) * -0.55);
-    left: calc(50% + var(--s) * 0.3);
     z-index: 7;
-    width: calc(var(--s) * 0.95);
-    aspect-ratio: 1;
     overflow: visible;
     color: $cover-deep;
     pointer-events: none;
@@ -407,10 +404,27 @@ $world: "body:is([data-view='holodori'], [data-view='holodori-home'], [data-view
       stroke-linejoin: round;
       stroke-dasharray: 1;
       stroke-dashoffset: 0;
-      animation: hd-arrow 0.7s cubic-bezier(0.55, 0, 0.35, 1) 0.6s backwards;
+      animation: hd-arrow 0.8s cubic-bezier(0.55, 0, 0.35, 1) 0.4s backwards;
     }
+  }
 
-    .head { animation-delay: 1.25s; animation-duration: 0.25s; }
+  // Round her card, its tab and her name, clear of the card's corners.
+  .next-circle {
+    top: calc(var(--s) * -0.42);
+    left: calc(50% - var(--s) * 0.72);
+    width: calc(var(--s) * 1.44);
+    aspect-ratio: 100 / 160;
+  }
+
+  // Coming down from above, its head on the loop's upper right.
+  .next-arrow {
+    top: calc(var(--s) * -0.86);
+    left: calc(50% + var(--s) * 0.3);
+    width: calc(var(--s) * 0.8);
+    aspect-ratio: 1;
+
+    path { animation-delay: 1.15s; animation-duration: 0.6s; }
+    .head { animation-delay: 1.75s; animation-duration: 0.25s; }
   }
 
   @keyframes hd-arrow { from { stroke-dashoffset: 1; } }
