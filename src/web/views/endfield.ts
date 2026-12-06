@@ -191,8 +191,15 @@ function render(container: HTMLElement): void {
       el.toggleAttribute('data-more-right', right);
     }
   };
+  // At the far end an arrow goes round to the other end.
   wrap.querySelectorAll<HTMLButtonElement>('.ef-strip-go').forEach((go) => {
-    go.onclick = () => strip.scrollBy({ left: Number(go.dataset.go) * strip.clientWidth * 0.8, behavior: 'smooth' });
+    go.onclick = () => {
+      const dir = Number(go.dataset.go);
+      const max = strip.scrollWidth - strip.clientWidth;
+      const atEnd = dir > 0 ? strip.scrollLeft >= max - 2 : strip.scrollLeft <= 2;
+      if (atEnd) strip.scrollTo({ left: dir > 0 ? 0 : max, behavior: 'smooth' });
+      else strip.scrollBy({ left: dir * strip.clientWidth * 0.8, behavior: 'smooth' });
+    };
   });
   strip.onscroll = edges;
   new ResizeObserver(edges).observe(strip);
