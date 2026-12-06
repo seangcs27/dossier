@@ -1609,8 +1609,12 @@ moves it sideways, and at either end the turn is the page's again. An arrow at e
 (`.wall-nav`) moves it 80% of a window, and is gone at the end it would lead past. And
 **the rail under the floor is its scrollbar** (`.wall-rail`; the browser's own is hidden):
 a part to a line-up, as wide as that line-up's share of the wall and named in short
-("CN", "2026", "S"), a red-topped window over what is showing, a press on a part to go to
-its line-up, a drag along it to take the wall with the pointer. The arrows and the rail
+("CN", "2026", "S"), a press on a part to go to its line-up, a drag along it to take the wall with the pointer. **It is drawn as a measuring
+tape** (6 December 2026, the owner's pick of three ruler mocks, after a red-topped window): a
+tick every 8px and a long one where each line-up starts, a faint red stripe on its top edge
+over what is showing, and a red needle at that stripe's middle under a tag naming the line-up
+it reads, which is also the part lit (the line-up at the middle of the window, where it was
+the one at the left edge). The arrows and the rail
 move the wall by hand over 420 ms (`glide`), not by the browser's smooth scroll, which
 Firefox turns off with the system's motion setting. **The wall comes back to where it was
 left** from a Sinner's page, a change of picture or of language: the Sinner at its left
@@ -1638,9 +1642,12 @@ Three things about it that are not what they seem:
   the picture the wall opens on: in it every Sinner stands for a line-up already, name
   board in hand.
 - **A figure's place is held before its picture comes**, by the picture's shape (an entry's
-  `ratio`): an outline at the right height, which is also all a Sinner with no picture
-  would have, with "No photograph on file" (nobody today, now that the Chinese wiki's
-  mugshots are baked). A Sinner missing one of the two stands as the other under either
+  `ratio`): an outline at the right height. **A Sinner with no picture at all is a redacted
+  file card** at their height (6 December 2026, the owner's pick of three, over the bare
+  outline and its line of text): ink, blacked-out lines, "No photograph on file" in bone
+  between two red rules, and the height on file. It is 0.3 as wide as tall, narrower than a
+  picture's 0.4, so two side by side keep apart (Xingyuan·Summer, a CN-only Sinner, today).
+  A Sinner's own page still has the old outline. A Sinner missing one of the two stands as the other under either
   look, which nobody needs now but a build that could not reach that wiki.
 - **The numerals are a picture the wall's edge is masked by**, so that they take the
   wall's ink, and a picture cannot load a font: they are set in the reader's own narrow
@@ -1701,9 +1708,9 @@ in `build-ptn-index.mjs`: 'March 17', 'Dec 27' and 'December 14th' on the Englis
 Unknown", and the four with no wiki page (`UNFILED`) have theirs recorded from S1N's Birthday
 Calendar (`/guides/birthdays`, a month at a time). The date helpers are hololive Dreams'
 (`render/holodori-dates.ts`, the same `'MM-DD'`), and like hers it all goes by the reader's own
-clock. **A birthday within 14 days lifts the figure and puts a red tab over its head**, the
-day and how far off ("7 Nov · Tomorrow"; today's is bone edged in red), in every order; the
-height read off under the pointer stands above it. It topped the placard until 4 December 2026,
+clock. **A birthday within 14 days lifts the figure and puts a red tab at the top of the wall over
+it**, the day and how far off ("7 Nov · Tomorrow"; today's is bone edged in red), in every
+order. It sat just over the head until 6 December 2026 (the owner's ask). It topped the placard until 4 December 2026,
 which made that placard taller than its neighbours' (the owner's ask). **The
 first line-up's band carries the notice**, the MBCC's own word for it: who has a birthday today
 ("Happy birthday") and who is next with the day and the days to go, names linking to their

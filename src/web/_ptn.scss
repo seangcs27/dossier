@@ -468,14 +468,18 @@ body[data-view='ptn'] #view {
   }
 }
 
-// The rail: the wall end to end, in little. A part to a line-up, as wide as its share of
-// the wall, and a window on it over what is showing, under the world's one red. It is
-// the wall's scrollbar: a press goes to a line-up, a drag takes the wall along.
+// The rail: the wall end to end, in little, as a measuring tape (a tick every 8px; a long
+// one where each line-up starts). A part to a line-up, as wide as its share of the wall,
+// and a red needle reading off the middle of what is showing (the owner's pick of three,
+// 6 December 2026). It is the wall's scrollbar: a press goes to a line-up, a drag takes the
+// wall along.
 .wall-rail {
   position: relative;
   display: flex;
   height: var(--ptn-rail);
-  background: $ink;
+  background:
+    repeating-linear-gradient(90deg, #55585b 0 1px, transparent 1px 8px) top / 100% 6px no-repeat,
+    $ink;
   touch-action: none;
   user-select: none;
 }
@@ -483,7 +487,7 @@ body[data-view='ptn'] #view {
 .rail-seg {
   flex: 1 1 0;
   min-width: 0;
-  padding: 3px var(--sp-4) 0;
+  padding: 8px var(--sp-4) 0;
   overflow: hidden;
   border: 0;
   background: none;
@@ -498,19 +502,58 @@ body[data-view='ptn'] #view {
   cursor: pointer;
   transition: color 0.15s var(--ptn-ease);
 
-  & + & { border-left: 1px solid #3d4043; }
+  & + & { border-left: 1px solid #7a7d80; }
   &:hover,
   &.on { color: $bone; }
   &:focus-visible { outline: 2px solid $bone; outline-offset: -3px; }
 }
 
+// What is showing: a faint red stripe along the tape's top edge, and the needle at its
+// middle under a tag that names the line-up being read.
 .rail-here {
   position: absolute;
   top: 0;
   bottom: 0;
-  border-top: 3px solid $red;
-  background: rgb(236 235 227 / 14%);
+  border-top: 3px solid rgb(184 20 28 / 45%);
   pointer-events: none;
+
+  &::before {
+    content: '';
+    position: absolute;
+    left: calc(50% - 1px);
+    top: -3px;
+    bottom: 0;
+    width: 2px;
+    background: $red;
+  }
+
+  b {
+    position: absolute;
+    left: 50%;
+    bottom: calc(100% + 9px);
+    padding: 1px var(--sp-6);
+    background: $red;
+    color: $bone;
+    font-family: var(--ptn-placard);
+    font-stretch: 85%;
+    font-weight: 500;
+    font-size: var(--fs-sm);
+    letter-spacing: 0.06em;
+    white-space: nowrap;
+    transform: translateX(-50%);
+
+    // The pointer, down onto the needle.
+    &::after {
+      content: '';
+      position: absolute;
+      left: calc(50% - 6px);
+      top: 100%;
+      border: 6px solid transparent;
+      border-top: 6px solid $red;
+    }
+
+    &:empty { display: none; }
+  }
 }
 
 // One Sinner: the figure over the floor line, the placard under it. Its neighbours stand a
@@ -547,7 +590,7 @@ body[data-view='ptn'] #view {
   pointer-events: auto;
 
   &.in { outline: 0; }
-  &.none { outline-color: var(--ptn-rule-strong); }
+  &.none { outline: 0; }
 
   // Their height, read off the wall over their head, while they are the one looked at.
   &::before {
@@ -602,17 +645,50 @@ body[data-view='ptn'] #view {
 
   .stand.in & { opacity: 1; }
 
-  // Nobody's picture: the outline of the place, as wide as a figure usually is, and why.
+  // Nobody's picture: a redacted file card in the place (the owner's pick of three, 6
+  // December 2026), narrower than a picture's 0.4, which is mostly empty either side of
+  // the body, so that two side by side keep apart. Ink in either theme, as the placards are.
   .stand.none & {
-    display: grid;
-    place-items: center;
-    aspect-ratio: 0.4;
-    padding: var(--sp-8);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: var(--sp-8);
+    aspect-ratio: 0.3;
+    padding: 0 14%;
+    background: $ink;
     opacity: 1;
     filter: none;
-    color: var(--ptn-wall-ink-soft);
-    font-size: var(--fs-xs);
+    font-family: var(--ptn-placard);
+    font-weight: 500;
     text-align: center;
+    text-transform: uppercase;
+
+    // The blacked-out lines of the file.
+    i {
+      height: 9px;
+      background: #000;
+      box-shadow: inset 0 0 0 1px #3d4043;
+
+      &:nth-of-type(2) { width: 70%; }
+      &:nth-of-type(4) { width: 55%; }
+    }
+
+    // Between two red rules; the notice itself bone, since the red on ink is under 3:1.
+    b {
+      padding-block: 3px;
+      border-block: 2px solid $red;
+      color: $bone;
+      font-weight: 700;
+      font-size: var(--fs-md);
+      line-height: 1.15;
+      letter-spacing: 0.12em;
+    }
+
+    small {
+      color: $bone-dim;
+      font-size: var(--fs-sm);
+      letter-spacing: 0.1em;
+    }
   }
 }
 
@@ -698,15 +774,15 @@ body[data-view='ptn'] #view {
   line-height: 1;
 }
 
-// A birthday close by: the figure stands lifted, and a red tab over their head gives the day
-// and how far off it is, where the height is read off under the pointer; that reading then
-// stands above it. Over the head and not on the placard, which it made taller than its
-// neighbours'. Today's is bone with the red as its edge. Under the pointer the tab goes ink,
+// A birthday close by: the figure stands lifted, and a red tab at the top of the wall over
+// them gives the day and how far off it is (the owner's ask of 6 December 2026: it sat just
+// over the head, where the height is read off under the pointer). Not on the placard, which
+// it made taller than its neighbours'. Today's is bone with the red as its edge. Under the pointer the tab goes ink,
 // as the placard goes red.
 .plate-bday {
   position: absolute;
   left: 50%;
-  bottom: calc(100% + 6px);
+  top: var(--sp-8);
   z-index: 3;
   transform: translateX(-50%);
   padding: 1px var(--sp-6);
@@ -736,7 +812,7 @@ body[data-view='ptn'] #view {
   }
 }
 
-.suspect.bday .stand::before { bottom: calc(100% + 6px + 1.5rem); }
+.suspect.bday .stand::before { bottom: calc(100% + 14px); }
 
 .suspect.bday .stand.in .fig { transform: translateY(-6px); }
 .suspect.bday .stand.in:hover .fig,
