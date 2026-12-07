@@ -47,6 +47,7 @@ module.exports = {
         { from: 'src/shared/generated/holodori/holomem-details', to: 'holodori/holomem-details', noErrorOnMissing: true },
         { from: 'src/shared/generated/holodori/stickers', to: 'holodori/stickers', noErrorOnMissing: true },
         { from: 'src/shared/generated/holodori/icons', to: 'holodori/icons', noErrorOnMissing: true },
+        { from: 'src/shared/generated/talent/outfits', to: 'talent/outfits', noErrorOnMissing: true },
         { from: 'src/shared/generated/fgo/figures', to: 'fgo/figures', noErrorOnMissing: true },
       ],
     }),

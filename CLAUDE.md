@@ -11,7 +11,9 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
    deployable to GitHub Pages. It also carries four more games: **Arknights: Endfield**, as
    a roster and a first dossier page (see "Endfield" below), **Path to Nowhere**, as a
    roster with search and filters and a dossier per Sinner, **hololive Dreams**, as a
-   front page, a sticker sheet of its cast with search and filters, its songs, its cards, its gachas and a page per holomem, and **Fate/Grand Order**, as a roster
+   front page, a sticker sheet of its cast with search and filters, its songs, its cards, its gachas and a page per holomem, beside it
+   a **Talent** section of every active hololive talent and her outfits, with the calendar of their
+   days (see "The Talent section"), and **Fate/Grand Order**, as a roster
    with a summoning circle for its classes, search and filters, and no dossier yet (see "The
    other games' rosters"); the extension is Arknights alone.
 
@@ -44,7 +46,7 @@ npm run build:index  # Regenerate everything under src/shared/generated/ (runs a
 
 npm run design       # build:web, then regenerate design/components/*.html previews
 
-npm run routes       # Every route the web target answers (919), checked against router.ts → dist/routes.txt
+npm run routes       # Every route the web target answers (1067), checked against router.ts → dist/routes.txt
 npm run render-check # Every module in src/web/render/ in plain Node, twice from a fixed clock
 npm run l2d-check -- <site-url> [ids]  # Each PtN animated picture's recording against its still
 npm run ak-l2d-check -- <site-url> [ids]  # Each Arknights Live2D and sprite on its page: plays, fits, switch, viewer, phone
@@ -54,11 +56,13 @@ npm run shots -- compare .shots/<a> .shots/<b>   # Pixel diff of two sets; chang
 npm run clean        # Remove ./dist/
 ```
 
-`build:index` is seven scripts: `build:index:operators` (the index, the per-operator detail
+`build:index` is eight scripts: `build:index:operators` (the index, the per-operator detail
 payloads, the branch icons), `build:index:ranges` (`ranges.json`), `build:index:events`
 (`events.json` and the event banners), `build:index:endfield` (the Endfield roster, its
 portraits, splash art and glyphs, and a payload per operator), and `build:index:ptn`,
-`build:index:holodori` and `build:index:fgo` (a roster each, and its card art). All run under `node --no-network-family-autoselection`.
+`build:index:holodori` and `build:index:fgo` (a roster each, and its card art), and
+`build:index:talent` (the Talent section's roster and outfit art, after `build:index:holodori`,
+whose roster it joins). All run under `node --no-network-family-autoselection`.
 
 **Building behind an HTTP proxy** (sandboxes, some corporate networks): the build scripts
 fetch with Node's built-in `fetch`, which — unlike `curl` and `git` — **ignores
@@ -120,6 +124,8 @@ scripts/
   lib/release-backup.mjs     ← the two backups' fetch, restore and upload
   measure-l2d-fit.mjs        ← where each Live2D recording's figure sits on its still, into lib/l2d-fit.json, run by hand
   build-fgo-index.mjs        ← fgo/servants.json + fgo/figures/
+  build-talent-index.mjs     ← talent/talents.json + talent/outfits/
+  lib/talent-outfit-names.mjs  ← hololive.wiki's names for the official outfits, matched by eye, recorded by hand
   lib/mode-order.mjs         ← where each mode-only operator sorts, recorded by hand
   lib/wiki-text.mjs          ← reads an arknights.wiki.gg operator page: templates, wiki markup to the game's
   lib/endfield-page.mjs      ← reads an endfield.wiki.gg operator page into its payload
@@ -214,6 +220,8 @@ src/
       holodori/announcements.json  ← its 40 newest announcements (headline, day, official link), bundled into the web target
       fgo/servants.json          ← Fate/Grand Order's roster (470), bundled into the web target
       fgo/figures/<id>.webp      ← its card art (470), 148x296, copied as static files
+      talent/talents.json        ← the Talent section's roster (70), bundled into the web target
+      talent/outfits/<slug>-<no>.webp  ← every talent's full-body outfits (469), 1024px tall, copied as static files
     types/
       operator.ts   ← Operator, OperatorData, Rarity, Profession, Position, …
       index.ts      ← re-export barrel
@@ -258,7 +266,10 @@ src/
                       #/ptn/sinner/<id> , #/holodori , #/holodori/holomems ,
                       #/holodori/gachas , #/holodori/songs , #/holodori/calendar ,
                       #/holodori/cards , #/holodori/card/<id> ,
-                      #/holodori/holomem/<id> , #/hololive , #/holojong , #/fgo)
+                      #/holodori/holomem/<id> , #/hololive , #/hololive/talent ,
+                      #/hololive/talent/<slug> , #/hololive/calendar , #/holojong , #/fgo)
+    talent-index.ts / talent-wardrobe.ts  ← the Talent section's data store, and its wardrobe's stepping
+    views/talent.ts / render/talent-html.ts  ← its line-up and a talent's wardrobe (see "The Talent section")
     holojong-members.ts  ← Holojang's 37 characters, their favourite gifts and unlocks, recorded by hand
     card.ts         ← the card and the roster page the games after Endfield share: RosterCard,
                       mountRoster, and its search box and filter panel for a game that asks
@@ -354,7 +365,7 @@ src/
 Three config files:
 - **`webpack.base.js`** — shared TS loader, SCSS loader chain (`MiniCssExtractPlugin.loader` → `css-loader` → `sass-loader`), resolve settings
 - **`webpack.ext.js`** — extension entry (popup); copies `manifest.json`, `popup.html`, the four unsuffixed icon sizes, and `operator-details/` → `dist/ext/`
-- **`webpack.web.js`** — SPA entry (app); copies `index.html`, all of `icons/`, `operator-details/`, `branch-icons/`, `portraits/`, `faction-logos/`, `endfield/portraits/`, `endfield/splash/`, `endfield/frames/`, `endfield/icons/`, `endfield/operator-details/`, `ptn/figures/`, `ptn/sinner-details/`, `holodori/figures/`, `holodori/jackets/`, `holodori/card-art/`, `holodori/card-full/`, `holodori/card-details/`, `holodori/holomem-details/`, `holodori/stickers/`, `holodori/icons/`, `fgo/figures/`, `item-icons/`, `elite-icons/`, `potential-icons/` and `event-banners/` → `dist/web/`
+- **`webpack.web.js`** — SPA entry (app); copies `index.html`, all of `icons/`, `operator-details/`, `branch-icons/`, `portraits/`, `faction-logos/`, `endfield/portraits/`, `endfield/splash/`, `endfield/frames/`, `endfield/icons/`, `endfield/operator-details/`, `ptn/figures/`, `ptn/sinner-details/`, `holodori/figures/`, `holodori/jackets/`, `holodori/card-art/`, `holodori/card-full/`, `holodori/card-details/`, `holodori/holomem-details/`, `holodori/stickers/`, `holodori/icons/`, `fgo/figures/`, `talent/outfits/`, `item-icons/`, `elite-icons/`, `potential-icons/` and `event-banners/` → `dist/web/`
 
 `operator-details/` is ~32 MB, so both `dist/` folders are large. That's a known, accepted
 trade (see TODO.md, "Extension bundle size").
@@ -830,7 +841,7 @@ to nothing (found 6 December 2026). The phone rules at the foot of `styles.scss`
 the same way by the window's width, which is what a browser without container queries is left
 with, with the menu button first. Under 360px the wordmark shrinks to fit a 320px phone, and hololive Dreams' six section links take 5px a side so that they fit their row.
 
-**The footer** (`#site-foot`, 18 November 2026, the owner's ask for "a footer and credit the sources") closes every page, below `#view` in `index.html`, so the Astro layout takes it from the same file and keeps it across a page swap (`data-astro-transition-persist`); it is in the flow, not pinned (`body` is a flex column and the footer's `margin-top: auto` holds it at the window's foot on a short page; 26 November 2026, the owner's ask, with the disclaimer on the left and a column to each source on the right), so a card page's voice dock (sticky inside its own section) always ends above it. `showShell` fills it from `footer.ts`'s table, one entry per game: its owners, and a line per source (Arknights: ArknightsGamedata, arknights.wiki.gg, Sanity Gone, AN-EN-Tags, Arknight-Images, ArknightsGameResource, the dossier's layout after Sanity Gone and the schedule's after Arkpedia; Endfield: its wiki, warfarin.wiki; Path to Nowhere: its wiki, the Chinese wiki, S1N; hololive Dreams: HolodoriDB, the official site, holodori.best, hololive Dreams Lab and Steam, hololive Fan Wiki, YouTube; FGO: Atlas Academy and its ODC-BY 1.0 licence), then a fan-made, unofficial, not-affiliated line, the repository link and, on the Astro site, the build's date (`DOSSIER_NOW` pins it; the SPA leaves it empty). The Astro pages draw only that fixed part at build time and the credit list is set when the page's script runs. **A new source is a line in that table**; the pages no longer carry credit lines of their own, but for the card page's "Numbers checked against holodori.best" link to that card. Its colours are the surface variables of the world showing (Path to Nowhere restates them for its wall, which the footer stands on), so it reads in every world and theme; on Path to Nowhere's roster, the wall being a window tall, the footer is a scroll below it. Styles: `_footer.scss`.
+**The footer** (`#site-foot`, 18 November 2026, the owner's ask for "a footer and credit the sources") closes every page, below `#view` in `index.html`, so the Astro layout takes it from the same file and keeps it across a page swap (`data-astro-transition-persist`); it is in the flow, not pinned (`body` is a flex column and the footer's `margin-top: auto` holds it at the window's foot on a short page; 26 November 2026, the owner's ask, with the disclaimer on the left and a column to each source on the right), so a card page's voice dock (sticky inside its own section) always ends above it. `showShell` fills it from `footer.ts`'s table, one entry per game: its owners, and a line per source (Arknights: ArknightsGamedata, arknights.wiki.gg, Sanity Gone, AN-EN-Tags, Arknight-Images, ArknightsGameResource, the dossier's layout after Sanity Gone and the schedule's after Arkpedia; Endfield: its wiki, warfarin.wiki; Path to Nowhere: its wiki, the Chinese wiki, S1N; hololive Dreams: HolodoriDB, the official site, holodori.best, hololive Dreams Lab and Steam, hololive Fan Wiki, YouTube; Talent: the hololive official site, hololive Fan Wiki, HolodoriDB, YouTube; FGO: Atlas Academy and its ODC-BY 1.0 licence), then a fan-made, unofficial, not-affiliated line, the repository link and, on the Astro site, the build's date (`DOSSIER_NOW` pins it; the SPA leaves it empty). The Astro pages draw only that fixed part at build time and the credit list is set when the page's script runs. **A new source is a line in that table**; the pages no longer carry credit lines of their own, but for the card page's "Numbers checked against holodori.best" link to that card. Its colours are the surface variables of the world showing (Path to Nowhere restates them for its wall, which the footer stands on), so it reads in every world and theme; on Path to Nowhere's roster, the wall being a window tall, the footer is a scroll below it. Styles: `_footer.scss`.
 
 **Breadcrumbs** (`crumbsHtml` in `format.ts`) open a dossier and the schedule: the way back
 as a pill with a back chevron ("‹ Operators", or "‹ Sinners" on a Sinner's page), a chevron, and the page's own name, in the
@@ -1932,13 +1943,13 @@ ranges, costs and voice lines are the Chinese wiki's (above).
 **Hololive** (1 December 2026, the owner's ask: a Holojang section, with it and hololive
 Dreams under one "Hololive"). The sidebar tile that read Holodori reads Hololive and opens
 `#/hololive`, a page with a way into each game and no section links; the tile stays lit on
-both games' pages. **That page is the window in two halves** (5 December 2026, the owner's
+both games' pages and the Talent section's (below), whose band runs under the two halves. **That page is the window in two halves** (5 December 2026, the owner's
 pick of direction A of a critique, "with the title case": its own words say "Hololive Dreams",
 where the rest of the site still says "hololive Dreams"): hololive Dreams on its dotted sky
 with five holomems' launch ★5 cards, whole in the ★5 frame, in a shallow arc (`CARDS` in `render/hololive-html.ts`, picked by hand; 6 December 2026, the busts read as cropped), Holojang
 on its site's pastel violet with seven mahjong tiles fanned (`TILES`); each with its title
 lettered, a line on what is there, a sun "Open …" link stretched over the half and its pages
-as buttons. Stacked under 760px; both halves restated for the dark theme. **A pill after the wordmark crosses to the other game** (`#nav-sister`, `.brand` in `index.html`, set by `showShell`; 4 December 2026, the owner's ask): "Holojang" on hololive Dreams' pages, "hololive Dreams" on Holojang's, none on the Hololive page; outside the `<h1>`, so the heading stays "Dossier", and under 360px its arrow alone. **Holojang's section** is its characters (`#/holojong`: each as a mahjong
+as buttons. Stacked under 760px; both halves restated for the dark theme. **A pill after the wordmark crosses to the other game** (`#nav-sister`, `.brand` in `index.html`, set by `showShell`; 4 December 2026, the owner's ask): "Holojang" on hololive Dreams' pages, "hololive Dreams" on Holojang's, none on the Hololive page or the Talent section's; outside the `<h1>`, so the heading stays "Dossier", and under 360px its arrow alone. **Holojang's section** is its characters (`#/holojong`: each as a mahjong
 tile with its favourite gift, then the eight gift sets with who likes each, and what a
 character unlocks) and the guide, as the section links Characters and Guide, with a footer of
 its own. Both pages are `render/hololive-html.ts` and `views/hololive.ts`, in hololive
@@ -2045,8 +2056,9 @@ once (Fubuki in her first group, Gen 1). The sticker's width is set from the she
 56 to 84px) so that all 54 stand on a 1280x800 or 1440x900 screen; on a phone it scrolls.
 The branches are the game's own: DEV_IS is a Japanese branch, and the game has only ReGLOSS
 of it (four; Hiodoshi Ao's row is not playable), and no FLOW GLOW at all, in its data or on
-its site (checked 17 October 2026). **The sheet lists the talent the game lacks as well**
-(9 November 2026, the owner's ask: "DEV_IS FlowGlow and newer members such as asobi
+its site (checked 17 October 2026). **The sheet listed the talent the game lacks as well until 8 December 2026**, when every
+talent went to the Talent section (below) and the sheet became the game's **Member** page,
+the game's 54 alone (`getHolodoriCharacters()`) (9 November 2026, the owner's ask: "DEV_IS FlowGlow and newer members such as asobi
 mawaritai"): the five of FLOW GLOW and the four of ASOBI★MAWARI-TAI!, **recorded by hand** in
 `scripts/lib/holodori-outside.mjs` from hololive.wiki's infobox of each (`Debut Date`,
 `Birthday`, `Fan Name`; the owner's pick of that wiki over the official site). Only active
@@ -2111,7 +2123,7 @@ it, then tucks behind as the other grows from 94% to the front (`hd-deal-out` 0.
 after another. Cards are 72 to 108px wide. Which are turned is kept while the page is open, through a search. The talent the
 game lacks keep the avatar sticker, which opens her official profile.
 
-**The calendar** (`#/holodori/calendar`, "Calendar" and not "Birthday Calendar" since it holds
+**The calendar** (`#/hololive/calendar` since 8 December 2026, the Talent section's, below; `#/holodori/calendar` still serves it; "Calendar" and not "Birthday Calendar" since it holds
 debut anniversaries too, 10 November 2026; `views/holodori-calendar.ts`, 9 November 2026, the
 owner's ask for a rework after hololive Fan Wiki's monthly calendar post, taken for its layout
 only and drawn in the game's own look) is one month at a time, where it was the next twelve as
@@ -2579,6 +2591,55 @@ and asks for credit, which the README and the footer (below) give.
 
 Not built for any of the three: glyphs; a release order for hololive Dreams or FGO (Path
 to Nowhere has its own, from a record kept by hand). Not built for hololive Dreams: units, a gacha's rates and the cards it has besides its featured ones, stories, the launch banner. Not built for FGO: a dossier.
+
+### The Talent section (`views/talent.ts`, `render/talent-html.ts`)
+
+Built 8 December 2026, the owner's picks of `PLAN-talent-section.md` (research, mocks and the
+decisions). Under the Hololive tile, beside hololive Dreams and Holojang: every **active**
+hololive talent (70: the game's 54, the 13 of `holodori-outside.mjs`, and holoAN's 3 announcers)
+and the calendar of their days. Its section links are the calendar icon (`#nav-calendar`, which
+was hololive Dreams') and Talent; the sister pill is hidden on its pages. hololive Dreams keeps
+its own 54 as **Member** (`#/holodori/holomems`), the owner's word for it.
+
+- **The line-up** (`#/hololive/talent`, `talentLineupHtml`): a stage to each group, in the
+  official site's order, flowing on beside the last where there is room; every talent standing
+  whole in her debut outfit on a sun-yellow floor, her short name on a sticker in her colour,
+  her outfit count, and a sun tag when her birthday is within 30 days. Search (name, Japanese
+  name, short name) and Branch and Generation filters, `card.ts`'s `draw`. A stage wider than
+  a phone scrolls sideways.
+- **The wardrobe** (`#/hololive/talent/<slug>`, `talentPageHtml`, drawn at build time):
+  her face, group and branch, name and Japanese name, birthday, debut, fans and outfit count,
+  her official catchphrase, then every outfit side by side at one height with the picked one
+  large in front; a press on an outfit, the two arrows or the arrow keys step through them
+  (`talent-wardrobe.ts`, which carries no data so the page ships only it), with its name and
+  "3 / 6" under it. Links out to her official profile, YouTube and X, and her hololive Dreams
+  page where the game has her. A talent the roster lacks (holoAN) has no birthday or debut,
+  and her first outfit stands in for a face.
+
+`scripts/build-talent-index.mjs` reads the official site
+(`hololive.hololivepro.com/en/talents/`): the list page for who is active (a name with a
+bracket, "[Alum]", "[Retirement]", "[Affiliate]", is not), then each talent's page, four at a
+time, for her outfits (`<Name>_pr-img_NN.webp`, 2000x2000 on transparency, in the switcher's
+order, not the numbers' order), catchphrase, YouTube and X. The address of each file is read
+from the page every build, since a replaced file moves to a new upload month. Each outfit is
+baked once with `bakeImages`, trimmed to the figure and 1024px tall, WebP q82 (469 files, 39 MB;
+the owner approved the download, ~98 MB). A talent is joined to `characters.json` and
+`holodori-outside.mjs` by her name, folded to letters and digits, which gives her birthday,
+debut, group, colours and face; holoAN take their group from the page's breadcrumb (`GROUPS`).
+**The official site names no outfit**: the names are hololive.wiki's "Full Illustration" captions,
+matched to the official files by eye on a contact sheet (its numbers are not the official
+ones) and recorded in `scripts/lib/talent-outfit-names.mjs`; 01 is "Main", and an outfit with no
+line shows its number ("Outfit 06"). The wiki has real names mostly for EN and New Year outfits.
+None of it is load-bearing: with the site unreachable the last `talents.json` is kept, or an
+empty one written.
+
+The calendar moved here from hololive Dreams (`#/hololive/calendar`); its old address is a second
+Astro page of the same view (`site/src/pages/holodori/calendar.astro`), so links to it still land.
+The Hololive page has a third band under its two halves, Talent, with seven talent standing
+(`LINEUP` in `render/hololive-html.ts`, picked by hand).
+
+Not built: the official background art (`bg_`), the swatch thumbnails, outfits only the wiki has,
+and the holoAN's birthdays (none is published).
 
 ## The Astro site (`site/`)
 

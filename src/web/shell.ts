@@ -20,7 +20,7 @@ const GAMES = {
   arknights: { roster: '#/', cast: 'Operators' },
   endfield: { roster: '#/endfield', cast: 'Operators' },
   ptn: { roster: '#/ptn', cast: 'Sinners' },
-  holodori: { roster: '#/holodori/holomems', cast: 'Talent' },
+  holodori: { roster: '#/holodori/holomems', cast: 'Member' },
   fgo: { roster: '#/fgo', cast: 'Servants' },
 };
 type Game = keyof typeof GAMES;
@@ -33,8 +33,8 @@ let shownGame: Game | undefined;
 function gameOf(page: Route['view']): Game {
   if (page === 'endfield' || page === 'endfield-detail') return 'endfield';
   if (page === 'ptn-detail') return 'ptn';
-  // The sidebar's Hololive tile is hololive Dreams' and Holojang's both.
-  if (page.startsWith('holodori') || page === 'hololive' || page.startsWith('holojong')) return 'holodori';
+  // The sidebar's Hololive tile is hololive Dreams', Holojang's and the Talent section's.
+  if (page.startsWith('holodori') || page.startsWith('hololive') || page.startsWith('holojong') || page.startsWith('talent')) return 'holodori';
   if (page === 'ptn' || page === 'fgo') return page;
   return 'arknights';
 }
@@ -80,10 +80,12 @@ export function showShell(page: Route['view']): void {
   const guideLink = document.getElementById('nav-guide')!;
 
   const game = gameOf(page);
-  // Under Hololive: its own page, which has no sections, then Holojang's pages and Dreams'.
+  // Under Hololive: its own page, which has no sections, then Holojang's pages, the Talent
+  // section's (its talent and their calendar) and Dreams'.
   const hub = page === 'hololive';
   const jong = page === 'holojong' || page === 'holojong-character' || page === 'holodori-mahjong';
-  const dreams = game === 'holodori' && !hub && !jong;
+  const talent = page === 'talent' || page === 'talent-page' || page === 'holodori-calendar';
+  const dreams = game === 'holodori' && !hub && !jong && !talent;
   // The rosters forget their search and picks on a change of game (game-change.ts).
   if (shownGame && game !== shownGame) gameChanged();
   shownGame = game;
@@ -97,8 +99,8 @@ export function showShell(page: Route['view']): void {
   // The first section link is the roster of the game being shown, under that game's word
   // for its cast, and stays lit on a dossier, which is one of them. The schedule is
   // Arknights'; the other games have none to link to.
-  operatorsLink.href = jong ? '#/holojong' : GAMES[game].roster;
-  operatorsLabel.textContent = jong ? 'Characters' : GAMES[game].cast;
+  operatorsLink.href = jong ? '#/holojong' : talent ? '#/hololive/talent' : GAMES[game].roster;
+  operatorsLabel.textContent = jong ? 'Characters' : talent ? 'Talent' : GAMES[game].cast;
   // A page in another language words the filter panel's Clear its own way (card.ts); the
   // Arknights and Endfield grids, which never word it, find it in English again.
   document.getElementById('clear-filters')!.textContent = 'Clear';
@@ -125,7 +127,7 @@ export function showShell(page: Route['view']): void {
   songsLink.hidden = !dreams;
   cardsLink.hidden = !dreams;
   gachasLink.hidden = !dreams;
-  calendarLink.hidden = !dreams;
+  calendarLink.hidden = !talent;
   homeLink.hidden = !dreams;
   guideLink.hidden = !jong;
   // Beside the wordmark, a way across to Hololive's other game.
@@ -141,7 +143,7 @@ export function showShell(page: Route['view']): void {
   setThemeGame(oneLook ? null : game);
   markSection(hub ? undefined : front ? homeLink : own ?? operatorsLink);
   // The footer's sources are the game's.
-  const foot = footerHtml(hub ? 'hololive' : jong ? 'holojong' : game);
+  const foot = footerHtml(hub ? 'hololive' : jong ? 'holojong' : talent ? 'talent' : game);
   document.getElementById('foot-credits')!.innerHTML = foot.credits;
   document.getElementById('foot-note')!.textContent = foot.note;
 }

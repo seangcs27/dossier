@@ -43,7 +43,7 @@ $dots: var(--hd-dots);          // the paper's dots
 }
 
 // The roster, the game's two pages of its own, its songs and its cards, and a holomem's page.
-$world: "body:is([data-view='holodori'], [data-view='holodori-home'], [data-view='holodori-gachas'], [data-view='holodori-songs'], [data-view='holodori-cards'], [data-view='holodori-holomem'], [data-view='holodori-card'], [data-view='holodori-calendar'], [data-view='holodori-mahjong'], [data-view='hololive'], [data-view='holojong'], [data-view='holojong-character'])";
+$world: "body:is([data-view='holodori'], [data-view='holodori-home'], [data-view='holodori-gachas'], [data-view='holodori-songs'], [data-view='holodori-cards'], [data-view='holodori-holomem'], [data-view='holodori-card'], [data-view='holodori-calendar'], [data-view='holodori-mahjong'], [data-view='hololive'], [data-view='holojong'], [data-view='holojong-character'], [data-view='talent'], [data-view='talent-page'])";
 
 // A sheet of the album's paper, dotted as a sticker's back is, that a page's stickers,
 // jackets or cards are laid out on.
@@ -5049,6 +5049,8 @@ $jong-art: linear-gradient(160deg, #fff, #ece5ff);
   .hl-page {
     display: grid;
     grid-template-columns: 1fr 1fr;
+    // The two games take the window's height; the Talent band under them, only its own.
+    grid-template-rows: 1fr auto;
     min-height: max(560px, calc(100dvh - 170px));
     overflow: hidden;
     border: 4px solid #fff;
@@ -5231,6 +5233,55 @@ $jong-art: linear-gradient(160deg, #fff, #ece5ff);
 
     &::after { content: ''; position: absolute; inset: 0; }
     &:focus-visible { outline: 3px solid $ink-print; outline-offset: 3px; }
+  }
+
+  // The Talent section, the width of both halves under them: its words, and a few talent
+  // standing in their debut outfits on a strip of the sun.
+  .hl-half.talent {
+    --hl-text: #{$ink-print};
+    --hl-outline: #{$ink-print};
+    --hl-title: #{$sun};
+
+    grid-column: 1 / -1;
+    flex-direction: row;
+    gap: var(--sp-24);
+    border-top: 4px solid #fff;
+    background:
+      linear-gradient(transparent 78%, #{$sun} 78%, #ffb81f),
+      linear-gradient(170deg, #e9fbff, #bdf0fc);
+
+    @include dark {
+      --hl-text: #e2e4ff;
+
+      background:
+        linear-gradient(transparent 78%, #6a5410 78%, #4d3c08),
+        linear-gradient(170deg, #17306a, #0c1636);
+    }
+
+    @media (max-width: 760px) { flex-direction: column; }
+  }
+
+  .hl-words {
+    display: flex;
+    flex-direction: column;
+    flex: 0 1 26rem;
+  }
+
+  .hl-lineup {
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    min-height: 260px;
+    margin-top: 0;
+
+    img {
+      height: 280px;
+      margin: 0 -14px;
+      filter: drop-shadow(0 3px 0 rgb(255 255 255 / 90%)) drop-shadow(0 6px 8px rgb(16 60 110 / 25%));
+      transition: translate 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @media (max-width: 760px) { img { height: 200px; } }
   }
 
   .hl-half:has(.hl-open:hover) .hl-art > * { translate: 0 -6px; }
@@ -5639,5 +5690,339 @@ $jong-world: "body:is([data-view='holojong'], [data-view='holojong-character'], 
     font-size: var(--fs-lg);
 
     small { background: #fff; color: $jong-violet; }
+  }
+}
+
+// ── The Talent section (render/talent-html.ts) ──
+// Two pages in this world: the line-up, a stage to each generation with every talent standing
+// whole in her debut outfit on a sun-yellow floor, the stages flowing on beside each other
+// where there is room; and a talent's wardrobe, every outfit side by side at one height with
+// the one picked large and in front.
+#{$world} {
+  .tl-sheet {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--sp-24) var(--sp-16);
+  }
+
+  .tl-gen { flex: 0 1 auto; min-width: 0; }
+
+  // The generation's name on a tab stood on its stage.
+  .tl-gen-name {
+    display: inline-block;
+    margin: 0 0 0 var(--sp-12);
+    padding: 5px 14px 4px;
+    border-radius: 10px 10px 0 0;
+    background: $cover-deep;
+    color: #fff;
+    font-size: var(--fs-lg);
+    font-weight: 900;
+
+    small { margin-left: var(--sp-6); font-size: var(--fs-sm); font-weight: 700; opacity: 0.8; }
+  }
+
+  .tl-stage {
+    display: flex;
+    align-items: flex-end;
+    height: 330px;
+    padding: 0 var(--sp-16) 0 var(--sp-24);
+    // A generation wider than a phone scrolls sideways.
+    overflow: auto hidden;
+    scrollbar-width: none;
+    border-radius: 16px;
+    background:
+      linear-gradient(transparent 84%, #{$sun} 84%, #ffb81f),
+      linear-gradient(#bdf0fc, #e9fbff);
+    box-shadow: inset 0 0 0 3px #fff, 0 4px 0 $lift;
+
+    @include dark {
+      background:
+        linear-gradient(transparent 84%, #6a5410 84%, #4d3c08),
+        linear-gradient(#17306a, #0c1636);
+    }
+
+    @media (max-width: 640px) { height: 260px; }
+  }
+
+  // A talent: her figure as tall as the stage allows, overlapping the next a little, her name
+  // on a sticker at her feet in her colour. Her slot is narrower than most figures are wide.
+  .tl-fig {
+    position: relative;
+    flex: 0 0 auto;
+    width: 128px;
+    height: 100%;
+    margin-right: -12px;
+    color: $ink-print;
+    text-decoration: none;
+
+    img {
+      position: absolute;
+      bottom: 30px;
+      left: 50%;
+      height: calc(100% - 44px);
+      transform: translateX(-50%);
+      filter: drop-shadow(0 3px 0 rgb(255 255 255 / 90%)) drop-shadow(0 6px 8px rgb(16 60 110 / 25%));
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    &:hover, &:focus-visible {
+      z-index: 2;
+
+      img { transform: translateX(-50%) translateY(-6px) scale(1.03); }
+    }
+
+    &:focus-visible { outline: none; }
+    &:focus-visible .tl-name { outline: 3px solid $ink-print; }
+
+    @media (max-width: 640px) { width: 100px; }
+  }
+
+  .tl-name {
+    position: absolute;
+    bottom: 8px;
+    left: 50%;
+    z-index: 2;
+    padding: 2px 10px;
+    border-left: 5px solid var(--c);
+    border-radius: 8px;
+    background: #fff;
+    font-size: var(--fs-md);
+    font-weight: 800;
+    white-space: nowrap;
+    transform: translateX(-50%) rotate(-2deg);
+    box-shadow: 0 2px 0 $lift;
+  }
+
+  .tl-count, .tl-bday {
+    position: absolute;
+    top: var(--sp-8);
+    left: 50%;
+    z-index: 2;
+    padding: 1px 8px;
+    border-radius: 999px;
+    font-size: var(--fs-xs);
+    font-weight: 800;
+    white-space: nowrap;
+    transform: translateX(-50%);
+  }
+
+  .tl-count { background: $ink-print; color: #fff; }
+
+  .tl-bday {
+    top: 30px;
+    background: $sun;
+    color: $ink-print;
+
+    &.today { background: #ff8fc0; }
+  }
+
+  // ── A talent's wardrobe ──
+  .tw-card {
+    overflow: hidden;
+    border: 4px solid $white;
+    border-radius: 22px;
+    background: $paper;
+    box-shadow: 0 8px 18px rgb(16 60 110 / 20%);
+  }
+
+  .tw-band {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--sp-16) var(--sp-20);
+    padding: var(--sp-16) var(--sp-24);
+  }
+
+  .tw-face {
+    flex: none;
+    width: 72px;
+    height: 72px;
+    border: 4px solid var(--c);
+    border-radius: 50%;
+    background: #fff;
+    object-fit: cover;
+
+    &.crop { object-position: 50% 0; }
+  }
+
+  .tw-who { display: flex; flex-direction: column; min-width: 0; }
+
+  .tw-group, .tw-chip-label {
+    color: $ink-soft;
+    font-size: var(--fs-xs);
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+
+  .tw-name {
+    margin: 2px 0;
+    color: $ink;
+    font-size: clamp(26px, 3vw, 36px);
+    font-weight: 900;
+    line-height: 1.05;
+  }
+
+  .tw-jp { color: $ink-soft; font-weight: 700; }
+
+  .tw-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--sp-8);
+    margin-left: auto;
+  }
+
+  .tw-chip {
+    padding: var(--sp-6) var(--sp-12);
+    border-radius: 12px;
+    background: $panel;
+
+    b { display: block; color: $ink; font-size: var(--fs-md); font-weight: 900; }
+  }
+
+  .tw-quote {
+    margin: 0;
+    padding: 0 var(--sp-24) var(--sp-12);
+    color: $ink-soft;
+    font-size: var(--fs-md);
+    font-style: italic;
+    font-weight: 600;
+  }
+
+  // The rack: every outfit at one height, the picked one large and in front. A small one's
+  // height is what the rack's width leaves for all of them beside the picked one (--sum, their
+  // widths over their heights added up), no taller than 300px; the picked one is --big tall.
+  .tw-rack {
+    --big: clamp(300px, 58vh, 480px);
+    --h: clamp(110px, calc((100cqw - 400px) / var(--sum)), 300px);
+
+    position: relative;
+    container-type: inline-size;
+    padding: var(--sp-24) 64px 0;
+    border-top: 4px dashed $slot;
+    background: linear-gradient(#e9fbff, #bdf0fc);
+
+    @include dark { background: linear-gradient(#17306a, #0c1636); }
+
+    &:focus-visible { outline: 3px solid $ink-print; outline-offset: -3px; }
+
+    // The floor.
+    &::after {
+      content: '';
+      position: absolute;
+      right: 0;
+      bottom: 0;
+      left: 0;
+      height: 64px;
+      background: $sun;
+    }
+
+    @media (max-width: 640px) { padding: var(--sp-16) 0 0; }
+  }
+
+  .tw-row {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: flex-end;
+    justify-content: safe center;
+    min-height: calc(var(--big) + 30px);
+    padding-bottom: 30px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .tw-o {
+    flex: 0 0 auto;
+    width: calc(var(--h) * var(--r));
+    height: var(--h);
+    margin: 0 -10px;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+    opacity: 0.55;
+    filter: saturate(0.6);
+    transition: height 0.25s, width 0.25s, opacity 0.2s, filter 0.2s;
+
+    img { display: block; width: 100%; height: 100%; object-fit: contain; object-position: bottom; }
+
+    &:hover { opacity: 0.85; filter: none; }
+
+    &.on {
+      z-index: 2;
+      width: calc(var(--big) * var(--r));
+      height: var(--big);
+      opacity: 1;
+      filter: drop-shadow(0 4px 0 #fff) drop-shadow(0 12px 14px rgb(16 60 110 / 28%));
+    }
+  }
+
+  .tw-nav {
+    position: absolute;
+    top: 42%;
+    z-index: 3;
+    display: grid;
+    place-items: center;
+    width: 46px;
+    height: 46px;
+    border: 0;
+    border-radius: 50%;
+    background: $ink-print;
+    color: #fff;
+    font-size: 24px;
+    font-weight: 900;
+    cursor: pointer;
+
+    &.prev { left: var(--sp-12); }
+    &.next { right: var(--sp-12); }
+    &:hover { background: $cover-deep; }
+
+    @media (max-width: 640px) { top: auto; bottom: 10px; width: 40px; height: 40px; }
+  }
+
+  .tw-label {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    justify-content: center;
+    align-items: baseline;
+    gap: var(--sp-8);
+    height: 64px;
+    margin: -34px 0 0;
+    padding-top: var(--sp-16);
+    color: $ink-print;
+    font-size: var(--fs-md);
+
+    b {
+      padding: 2px 14px;
+      border-radius: 999px;
+      background: $ink-print;
+      color: #fff;
+      font-weight: 900;
+    }
+
+    span { font-weight: 800; }
+  }
+
+  .tw-foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--sp-12) var(--sp-24);
+    padding: var(--sp-16) var(--sp-24);
+    font-size: var(--fs-md);
+    font-weight: 700;
+
+    a { color: $ink; text-underline-offset: 3px; }
+  }
+
+  .tw-credit {
+    margin-left: auto;
+    color: $ink-soft;
+    font-size: var(--fs-xs);
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
   }
 }

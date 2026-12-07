@@ -1,0 +1,15 @@
+---
+import Shell from '../../../layouts/Shell.astro';
+---
+<Shell
+  view="talent"
+  title="Talent — Dossier"
+  description="Every active hololive talent standing in her debut outfit, a stage to each generation, with search and filters."
+/>
+
+<script>
+  import { mountTalent } from '@web/views/talent';
+  import { onPage } from '../../../lib/page';
+
+  onPage('talent', mountTalent);
+</script>

@@ -1,0 +1,33 @@
+---
+import Shell from '../../../layouts/Shell.astro';
+import { getTalents } from '@web/talent-index';
+import { talentPageHtml } from '@web/render/talent-html';
+import { buildNow } from '../../../lib/now';
+
+export function getStaticPaths() {
+  return getTalents().map(t => ({ params: { slug: t.slug }, props: { name: t.name, group: t.group } }));
+}
+
+const { slug } = Astro.params;
+const { name, group } = Astro.props;
+---
+<Shell
+  view="talent-page"
+  title={`${name} — Talent — Dossier`}
+  description={`${name} (${group}): every outfit on the hololive official site, her birthday, debut and links.`}
+>
+  <Fragment set:html={talentPageHtml(slug!, buildNow())} />
+</Shell>
+
+<script>
+  import { freshen } from '@web/fresh';
+  import { hideSearch } from '@web/shell';
+  import { wireWardrobe } from '@web/talent-wardrobe';
+  import { onPage } from '../../../lib/page';
+
+  onPage('talent-page', (view) => {
+    hideSearch();
+    freshen();
+    wireWardrobe(view);
+  });
+</script>

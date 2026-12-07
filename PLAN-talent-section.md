@@ -194,7 +194,18 @@ so links and bookmarks still land.
    `bake-holodori-avatars.mjs` for their faces. Their profiles (birthday, debut, fan name)
    are recorded from hololive.wiki as the 9 already there were.
 
-Not yet built: the build script, the pages, the route moves (section 5).
+**Built 8 December 2026** (see "The Talent section" in CLAUDE.md). What differs from the above:
+
+- **Baked size: 39 MB**, not ~33 (469 files, 70 talents).
+- **holoAN are not on the calendar.** They are announcers (staff), and no birthday is
+  published for any of the three, so they are in the line-up and have a page, with no birthday
+  or debut, and are not added to `holodori-outside.mjs`. Their debuts, from news, if a later
+  pass wants them: Izuki Michiru 15 October 2025 (kai-you.net/article/93620), Hanazono Sayaka
+  10 November 2025 (kai-you.net/article/93834), Kazeshiro Yuki 30 December 2025
+  (dengekionline.com/article/202512/62229).
+- **The old calendar address still serves**: `#/holodori/calendar` is a second Astro page of
+  the same view, since an Astro redirect page wrote its address without the site's base.
+- **Low confidence names**: Nerissa 05 "Pajama"; Mococo 03 "New Year" taken from Fuwawa's.
 
 ## Found on the way
 

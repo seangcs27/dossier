@@ -1,6 +1,6 @@
 import { escHtml } from '../format';
 import {
-  gachaLogoUrl, getHolodoriCards, getHolodoriGachas, getHolodoriSongs, getHolodoriTalent, type HolodoriSong,
+  gachaLogoUrl, getHolodoriCards, getHolodoriCharacters, getHolodoriGachas, getHolodoriSongs, getHolodoriTalent, type HolodoriSong,
 } from '../holodori-index';
 import { getHolodoriAnnouncements, type HolodoriAnnouncement } from '../holodori-news';
 import { CAKE } from './holodori-calendar-html';
@@ -20,6 +20,8 @@ const NEWEST = 6;
 const ANNOUNCED = 8;
 
 const cast = getHolodoriTalent();
+// The game's own members, whom its Member page lists.
+const members = getHolodoriCharacters();
 const songs = getHolodoriSongs();
 const cards = getHolodoriCards();
 const gachas = getHolodoriGachas();
@@ -112,7 +114,7 @@ function calendarLinkHtml(day: Date): string {
   }).sort((a, b) => daysToBirthday(a.born, day) - daysToBirthday(b.born, day)).slice(0, 4);
   const [next] = dates;
   return `
-    <a class="hh-link calendar" href="#/holodori/calendar">
+    <a class="hh-link calendar" href="#/hololive/calendar">
       <span class="hh-pics icons" aria-hidden="true">${dates.flatMap(d => faceOf(d.c).src ?? []).map(src => `<img src="${escHtml(src)}" alt="" loading="lazy" decoding="async" onerror="this.remove()">`).join('')}</span>
       <span class="hh-name">Calendar</span>
       ${next ? `<span class="hh-next">Next: ${escHtml(next.c.shortName)}'s ${next.what} · <span data-bday="${next.born.birthday}">${daysAway(daysToBirthday(next.born, day))}</span></span>` : ''}
@@ -143,7 +145,7 @@ export function homeHtml(now: number, { disc, backs }: HomeOptions = {}): string
         <p class="hd-sub">Cover's rhythm game · its holomems, songs, cards and gachas</p>
       </header>
       <nav class="hh-links" aria-label="hololive Dreams">
-        ${linkHtml('#/holodori/holomems', cast.length, 'Talent', cast.slice(0, 4).flatMap(c => faceOf(c).src ?? []), 'icons')}
+        ${linkHtml('#/holodori/holomems', members.length, 'Member', members.slice(0, 4).flatMap(c => faceOf(c).src ?? []), 'icons')}
         ${linkHtml('#/holodori/songs', songs.length, 'Songs', newest.slice(0, 3).flatMap(s => s.jacket ?? []), 'jackets')}
         ${linkHtml('#/holodori/cards', cards.length, 'Characters', newCards.flatMap(c => c.art ?? []), 'cards')}
         ${linkHtml('#/holodori/gachas', banners.length, 'Gacha Banners', banners.slice(0, 2).map(g => gachaLogoUrl(g.gachas[0])), 'logos')}
