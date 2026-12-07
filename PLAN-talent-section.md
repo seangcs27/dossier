@@ -173,19 +173,30 @@ so links and bookmarks still land.
 | `src/web/footer.ts` | The section's sources: hololive official site, hololive.wiki |
 | CLAUDE.md | The section, its routes, its source |
 
-## 6. Decisions for the owner
+## 6. Decisions (the owner, 8 December 2026)
 
-1. **Do it at all**, knowing the licence answer above.
-2. **Download**: the 448 full-body outfit files, ~94 MB fetched, ~31 MB baked (plus 63
-   `list_thumb`, ~9.5 MB fetched, for direction B). Nothing is fetched until approved.
-3. **Direction**: A, B or C, or a mix (A's grid with B's page is possible).
-4. **Outfit names**: numbers only, or names recorded by hand from hololive.wiki where it has
-   them (EN mostly; JP is ordinals there too).
-5. **What happens to hololive Dreams' Talent link**: it points at the new section, or Dreams
-   keeps a card-based roster of its own (today's sheet shows the game's ★3/★5 cards).
-6. **The 7 talents the roster lacks** (below): add them to the section.
+1. **Direction: A + C.** A's line-up is the grid (`#/hololive/talent`); C's wardrobe is the
+   talent page (`#/hololive/talent/<slug>`). B is dropped, so `list_thumb` is not needed.
+2. **Download approved**: every talent's full-body outfit files (`pr-img`). With the 7 below,
+   **469 files, ~98 MB fetched, ~33 MB baked** as 1024px WebP. `megane`, `list_thumb` and `bg_`
+   are not fetched.
+3. **Outfit names from hololive.wiki**, recorded by hand. Where the wiki has a real name
+   ("Kimono", "Sheriff") the page shows it; where it has an ordinal ("Sixth full body") or no
+   file for that outfit, the page shows the number ("Outfit 06"). Matched by eye, since the two
+   numberings do not line up.
+4. **Talent leaves hololive Dreams.** The new section is the only Talent page and the
+   Calendar moves with it. hololive Dreams keeps a link named **"Member"** in its place.
+   Assumption, to confirm: "Member" is hololive Dreams' own roster of the members the game has
+   (its 54, with their ★3/★5 cards, today's sheet), at `#/holodori/holomems`; it no longer
+   lists the talent the game lacks.
+5. **The 7 missing talents are added** (Justice 4, holoAN 3): to the section's roster, the
+   calendar, and `holodori-outside.mjs` with `holodori-channels.mjs` and a run of
+   `bake-holodori-avatars.mjs` for their faces. Their profiles (birthday, debut, fan name)
+   are recorded from hololive.wiki as the 9 already there were.
 
-## Found on the way (not done here)
+Not yet built: the build script, the pages, the route moves (section 5).
+
+## Found on the way
 
 - **The roster is short of the official site.** Active there and in neither the game's 54 nor
   `holodori-outside.mjs`: hololive English -Justice- (Elizabeth Rose Bloodflame, Gigi Murin,
