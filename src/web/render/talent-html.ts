@@ -126,7 +126,7 @@ export function talentPageHtml(slug: string, now: number): string {
         </div>
         <footer class="tw-foot">
           ${links}
-          <span class="tw-credit">Art: hololive official site · outfit names: hololive Fan Wiki</span>
+          <span class="tw-credit">Art: hololive official site${t.outfits.some(o => o.wiki) ? ' and hololive Fan Wiki' : ''} · outfit names: hololive Fan Wiki</span>
         </footer>
       </section>
     </div>`;

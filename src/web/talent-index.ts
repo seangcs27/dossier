@@ -3,10 +3,11 @@ import { getHolodoriTalent, type HolodoriCharacter } from './holodori-index';
 
 /** One full-body outfit of a talent, baked by scripts/build-talent-index.mjs from the official site. */
 export interface TalentOutfit {
-  no: string;     // the official file's number: '03', or '01_a' for one of two looks of the first
+  no: string;     // the official file's number: '03', or '01_a' for one of two looks of the first, 'wiki-04' for the wiki's
   art: string;    // the baked picture beside the page: 'talent/outfits/<slug>-<no>.webp', 1024px tall
   ratio: number;  // its width over its height
   name?: string;  // hololive.wiki's name for it, 'Kimono'; absent where the wiki has none
+  wiki?: true;    // baked from hololive.wiki's file: an outfit the official site no longer shows
 }
 
 /** One active hololive talent, in the official site's order. */
