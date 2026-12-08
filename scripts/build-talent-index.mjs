@@ -11,7 +11,8 @@
 //
 // Each outfit is baked once, cut to the figure's edges and 1024px tall, as WebP, and kept.
 // The site names no outfit; the names are hololive.wiki's, recorded by hand in
-// lib/talent-outfit-names.mjs.
+// lib/talent-outfit-names.mjs, as are two outfits the site no longer shows, baked from the wiki
+// the same way and put after the official ones.
 //
 // A talent is joined to the roster hololive Dreams reads (the game's 54 and
 // lib/holodori-outside.mjs) by her name, which gives her birthday, debut, group and colours.
@@ -27,7 +28,7 @@ import sharp from 'sharp';
 import { bakeImages } from './lib/bake-images.mjs';
 import { timedFetch } from './lib/fetch.mjs';
 import { OUTSIDE } from './lib/holodori-outside.mjs';
-import { MAIN, OUTFIT_NAMES } from './lib/talent-outfit-names.mjs';
+import { MAIN, OUTFIT_NAMES, WIKI_OUTFITS } from './lib/talent-outfit-names.mjs';
 
 const generated = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'src', 'shared', 'generated');
 const outDir = path.join(generated, 'talent');
@@ -106,6 +107,9 @@ async function buildTalents() {
   if (!list.length) throw new Error('the list page has no talent');
   const [pages, roster] = await Promise.all([readPages(list), readRoster()]);
 
+  for (const [i, [slug]] of list.entries()) {
+    pages[i].outfits.push(...(WIKI_OUTFITS[slug] ?? []).map(o => ({ ...o, wiki: true })));
+  }
   const images = list.flatMap(([slug, name], i) => pages[i].outfits.map(o => ({
     name: `${slug}-${o.no}`, url: o.url, label: `${name} ${o.no}`,
   })));
@@ -118,12 +122,12 @@ async function buildTalents() {
     if (!member) unmatched.push(name);
     const names = OUTFIT_NAMES[slug] ?? {};
     const outfits = [];
-    for (const { no } of page.outfits) {
+    for (const { no, wiki } of page.outfits) {
       const file = `${slug}-${no}`;
       if (!baked.has(file)) continue;
       const { width, height } = await sharp(path.join(outfitDir, `${file}.webp`)).metadata();
       const label = no.startsWith('01') ? MAIN : names[no];
-      outfits.push({ no, art: `${OUTFIT_PATH}/${file}.webp`, ratio: +(width / height).toFixed(3), ...(label ? { name: label } : {}) });
+      outfits.push({ no, art: `${OUTFIT_PATH}/${file}.webp`, ratio: +(width / height).toFixed(3), ...(label ? { name: label } : {}), ...(wiki ? { wiki } : {}) });
     }
     return {
       slug, name, jp,
@@ -134,7 +138,7 @@ async function buildTalents() {
       outfits,
     };
   }));
-  for (const slug of Object.keys(OUTFIT_NAMES)) {
+  for (const slug of [...Object.keys(OUTFIT_NAMES), ...Object.keys(WIKI_OUTFITS)]) {
     if (!list.some(([s]) => s === slug)) console.warn(`talent-outfit-names: ${slug} is no active talent's page`);
   }
   if (unmatched.length) console.warn(`talent: not on the roster, so no birthday: ${unmatched.join(', ')}`);

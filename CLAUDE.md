@@ -125,7 +125,8 @@ scripts/
   measure-l2d-fit.mjs        ← where each Live2D recording's figure sits on its still, into lib/l2d-fit.json, run by hand
   build-fgo-index.mjs        ← fgo/servants.json + fgo/figures/
   build-talent-index.mjs     ← talent/talents.json + talent/outfits/
-  lib/talent-outfit-names.mjs  ← hololive.wiki's names for the official outfits, matched by eye, recorded by hand
+  lib/talent-outfit-names.mjs  ← hololive.wiki's names for the official outfits, matched by eye, and the two
+                               outfits taken from the wiki (WIKI_OUTFITS), recorded by hand
   lib/mode-order.mjs         ← where each mode-only operator sorts, recorded by hand
   lib/wiki-text.mjs          ← reads an arknights.wiki.gg operator page: templates, wiki markup to the game's
   lib/endfield-page.mjs      ← reads an endfield.wiki.gg operator page into its payload
@@ -221,7 +222,7 @@ src/
       fgo/servants.json          ← Fate/Grand Order's roster (470), bundled into the web target
       fgo/figures/<id>.webp      ← its card art (470), 148x296, copied as static files
       talent/talents.json        ← the Talent section's roster (70), bundled into the web target
-      talent/outfits/<slug>-<no>.webp  ← every talent's full-body outfits (469), 1024px tall, copied as static files
+      talent/outfits/<slug>-<no>.webp  ← every talent's full-body outfits (471), 1024px tall, copied as static files
     types/
       operator.ts   ← Operator, OperatorData, Rarity, Profession, Position, …
       index.ts      ← re-export barrel
@@ -2627,14 +2628,22 @@ bracket, "[Alum]", "[Retirement]", "[Affiliate]", is not), then each talent's pa
 time, for her outfits (`<Name>_pr-img_NN.webp`, 2000x2000 on transparency, in the switcher's
 order, not the numbers' order), catchphrase, YouTube and X. The address of each file is read
 from the page every build, since a replaced file moves to a new upload month. Each outfit is
-baked once with `bakeImages`, trimmed to the figure and 1024px tall, WebP q82 (469 files, 39 MB;
+baked once with `bakeImages`, trimmed to the figure and 1024px tall, WebP q82 (471 files, 39 MB;
 the owner approved the download, ~98 MB). A talent is joined to `characters.json` and
 `holodori-outside.mjs` by her name, folded to letters and digits, which gives her birthday,
 debut, group, colours and face; holoAN take their group from the page's breadcrumb (`GROUPS`).
 **The official site names no outfit**: the names are hololive.wiki's "Full Illustration" captions,
 matched to the official files by eye on a contact sheet (its numbers are not the official
 ones) and recorded in `scripts/lib/talent-outfit-names.mjs`; 01 is "Main", and an outfit with no
-line shows its number ("Outfit 06"). The wiki has real names mostly for EN and New Year outfits.
+line is called by its place in the wardrobe ("Outfit 3"). The wiki has real names mostly for EN and
+New Year outfits. **Two outfits are the wiki's own files** (`WIKI_OUTFITS` in the same file; 9
+December 2026, the owner's approval): Sora's and Okayu's official pages show only their current
+outfit, and the wiki keeps their old ones. Checked against every official page that day (a HEAD
+probe of every upload month from 2019 for the numbers missing from Sora's, Okayu's and Baelz's
+pages found nothing). Only a picture on transparency is taken: Sora's idol outfit (04-1) and
+Okayu's sailor outfit (04). Left out: the wiki's two on a white ground (Sora's 05, Okayu's New
+Year 02) and Okayu's 01, an older drawing of the outfit the site has. They stand after the
+official ones (`wiki: true` on the outfit), and the wardrobe's credit line names the wiki for them.
 None of it is load-bearing: with the site unreachable the last `talents.json` is kept, or an
 empty one written.
 
@@ -2643,8 +2652,8 @@ Astro page of the same view (`site/src/pages/holodori/calendar.astro`), so links
 The Hololive page has a third band under its two halves, Talent, with seven talent standing
 (`LINEUP` in `render/hololive-html.ts`, picked by hand).
 
-Not built: the official background art (`bg_`), the swatch thumbnails, outfits only the wiki has,
-and the holoAN's birthdays (none is published).
+Not built: the official background art (`bg_`), the swatch thumbnails, the wiki's outfits on a
+white ground, and the holoAN's birthdays (none is published).
 
 ## The Astro site (`site/`)
 

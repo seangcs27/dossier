@@ -74,7 +74,7 @@ const CREDITS: Record<Exclude<FooterGame, 'hololive'>, GameCredits> = {
     owners: 'COVER Corp.',
     credits: [
       { what: 'Talent, quotes and outfit art', from: [['hololive official site', 'https://hololive.hololivepro.com/en/talents/']] },
-      { what: 'Outfit names, and birthdays and debuts the game lacks', from: [['hololive Fan Wiki', 'https://hololive.wiki']] },
+      { what: 'Outfit names, outfits the official site no longer shows, and birthdays and debuts the game lacks', from: [['hololive Fan Wiki', 'https://hololive.wiki']] },
       { what: 'Birthdays, debuts and colours', from: [['HolodoriDB', 'https://github.com/HolodoriDB']] },
       { what: 'Channel avatars', from: [['YouTube', 'https://www.youtube.com']] },
     ],
