@@ -5718,7 +5718,7 @@ $jong-world: "body:is([data-view='holojong'], [data-view='holojong-character'], 
     font-size: var(--fs-lg);
     font-weight: 900;
 
-    small { margin-left: var(--sp-6); font-size: var(--fs-sm); font-weight: 700; opacity: 0.8; }
+    small { margin-left: var(--sp-6); font-size: var(--fs-sm); font-weight: 700; }
   }
 
   .tl-stage {
@@ -5788,12 +5788,17 @@ $jong-world: "body:is([data-view='holojong'], [data-view='holojong-character'], 
     background: #fff;
     font-size: var(--fs-md);
     font-weight: 800;
-    white-space: nowrap;
+    // A name too long for her slot (holoAN's, which have no short name) takes two lines
+    // rather than run under her neighbour's.
+    width: max-content;
+    max-width: calc(100% - 16px);
+    line-height: 1.15;
+    text-align: center;
     transform: translateX(-50%) rotate(-2deg);
     box-shadow: 0 2px 0 $lift;
   }
 
-  .tl-count, .tl-bday {
+  .tl-bday {
     position: absolute;
     top: var(--sp-8);
     left: 50%;
@@ -5804,12 +5809,6 @@ $jong-world: "body:is([data-view='holojong'], [data-view='holojong-character'], 
     font-weight: 800;
     white-space: nowrap;
     transform: translateX(-50%);
-  }
-
-  .tl-count { background: $ink-print; color: #fff; }
-
-  .tl-bday {
-    top: 30px;
     background: $sun;
     color: $ink-print;
 
@@ -5880,6 +5879,9 @@ $jong-world: "body:is([data-view='holojong'], [data-view='holojong-character'], 
     b { display: block; color: $ink; font-size: var(--fs-md); font-weight: 900; }
   }
 
+  // The soft ink is 4.3:1 on a chip's panel; a third of the way to the ink makes it 5.4.
+  .tw-chip-label { color: color-mix(in srgb, #{$ink-soft}, #{$ink} 35%); }
+
   .tw-quote {
     margin: 0;
     padding: 0 var(--sp-24) var(--sp-12);
@@ -5904,8 +5906,6 @@ $jong-world: "body:is([data-view='holojong'], [data-view='holojong-character'], 
 
     @include dark { background: linear-gradient(#17306a, #0c1636); }
 
-    &:focus-visible { outline: 3px solid $ink-print; outline-offset: -3px; }
-
     // The floor.
     &::after {
       content: '';
@@ -5915,6 +5915,8 @@ $jong-world: "body:is([data-view='holojong'], [data-view='holojong-character'], 
       left: 0;
       height: 64px;
       background: $sun;
+
+      @include dark { background: linear-gradient(#6a5410, #4d3c08); }
     }
 
     @media (max-width: 640px) { padding: var(--sp-16) 0 0; }
@@ -5948,11 +5950,15 @@ $jong-world: "body:is([data-view='holojong'], [data-view='holojong-character'], 
     img { display: block; width: 100%; height: 100%; object-fit: contain; object-position: bottom; }
 
     &:hover { opacity: 0.85; filter: none; }
+    &:focus-visible { outline: 3px solid $ink; outline-offset: 2px; }
 
+    // The picked one is --big tall, or less where that would be wider than the rack.
     &.on {
+      --on-h: min(var(--big), calc(90cqw / var(--r)));
+
       z-index: 2;
-      width: calc(var(--big) * var(--r));
-      height: var(--big);
+      width: calc(var(--on-h) * var(--r));
+      height: var(--on-h);
       opacity: 1;
       filter: drop-shadow(0 4px 0 #fff) drop-shadow(0 12px 14px rgb(16 60 110 / 28%));
     }
@@ -5993,6 +5999,8 @@ $jong-world: "body:is([data-view='holojong'], [data-view='holojong-character'], 
     padding-top: var(--sp-16);
     color: $ink-print;
     font-size: var(--fs-md);
+
+    @include dark { color: $ink; }
 
     b {
       padding: 2px 14px;
