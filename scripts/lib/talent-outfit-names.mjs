@@ -20,6 +20,8 @@ export const OUTFIT_NAMES = {
   'oozora-subaru': { '04': 'New Year' },
   'ookami-mio': { '04': 'New Year' },
   'inugami-korone': { '04': 'New Year' },
+  // Her page numbers its one outfit 02, so the rule for 01 misses it.
+  'nekomata-okayu': { '02': MAIN },
   'usada-pekora': { '03': 'New Year' },
   'shirogane-noel': { '03': 'New Year' },
   'houshou-marine': { '03': 'New Year', '05': 'Swimsuit' },
