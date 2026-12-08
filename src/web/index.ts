@@ -18,6 +18,7 @@ import { mountHolodoriSongs } from './views/holodori-songs';
 import { mountHololive, mountHolojong, mountHolojongCharacter } from './views/hololive';
 import { mountPtn } from './views/ptn';
 import { mountPtnDetail } from './views/ptn-detail';
+import { mountTalent, mountTalentPage } from './views/talent';
 import { initShell, showShell } from './shell';
 
 initShell();
@@ -43,6 +44,10 @@ function dispatch(): void {
     mountHololive(view);
   } else if (route.view === 'holojong') {
     mountHolojong(view);
+  } else if (route.view === 'talent') {
+    mountTalent(view);
+  } else if (route.view === 'talent-page') {
+    mountTalentPage(view, route.id);
   } else if (route.view === 'holojong-character') {
     mountHolojongCharacter(view, route.id);
   } else if (route.view === 'holodori-home') {

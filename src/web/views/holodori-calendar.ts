@@ -5,7 +5,7 @@ import {
 import { MONTHS } from '../render/holodori-dates';
 import { hideSearch } from '../shell';
 
-// hololive Dreams' calendar (#/holodori/calendar), where the topbar's calendar icon leads: one
+// The Talent section's calendar (#/hololive/calendar; hololive Dreams' until 8 December 2026), where the topbar's calendar icon leads: one
 // month at a time as a grid of days, the face of whoever's birthday or debut anniversary it is
 // on each, with the month's dates listed beside it. The month is picked from a panel of the
 // year and its twelve months (calendar-picker.ts), or stepped to with the arrows. It covers

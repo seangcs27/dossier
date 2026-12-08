@@ -1,7 +1,7 @@
 import { mountRoster, newRosterState, type RosterFilter } from '../card';
 import { escHtml } from '../format';
 import {
-  getHolodoriCards, getHolodoriGachas, getHolodoriTalent, type HolodoriCard, type HolodoriCharacter,
+  getHolodoriCards, getHolodoriCharacters, getHolodoriGachas, type HolodoriCard, type HolodoriCharacter,
 } from '../holodori-index';
 import { typeHtml } from '../render/holodori-cards-html';
 import {
@@ -9,8 +9,9 @@ import {
 } from '../render/holodori-format';
 
 // hololive Dreams' roster as the stickers the game would hand you, on the sheet they come
-// on, all of them at once (the owner's ask of 16 October 2026): the game's 54 and the talent
-// it does not have yet. A holomem in the game is her two standing cards, one on each side:
+// on, all of them at once (the owner's ask of 16 October 2026): the game's 54. The talent it
+// does not have yet were on it too until 8 December 2026, when every talent went to the Talent
+// section (views/talent.ts) and this page became the game's Members. A holomem in the game is her two standing cards, one on each side:
 // her ★3 in front and her standard ★5 behind (4 December 2026, the owner's ask). A press near
 // either side edge turns it over; a press in the middle opens her page. One the game does not have is a sticker of
 // her channel avatar that opens her official profile. One whose birthday is coming stands
@@ -21,7 +22,7 @@ import {
 // A sticker stands lifted when her birthday is this many days off or nearer.
 const LIFT_DAYS = 60;
 
-const cast = getHolodoriTalent();
+const cast = getHolodoriCharacters();
 
 const state = newRosterState();
 
@@ -239,7 +240,7 @@ function draw(page: HTMLElement, items: HolodoriCharacter[]): void {
   page.innerHTML = `
     <header class="hd-head">
       <h2 class="hd-title">Holomem Stickers</h2>
-      <p class="hd-sub">Every holomem on one sheet · press a card's edge to turn it between her ★3 and ★5, its middle to open her page · lifted: a birthday in the next ${LIFT_DAYS} days · a channel avatar: not in the game yet</p>
+      <p class="hd-sub">Every holomem on one sheet · press a card's edge to turn it between her ★3 and ★5, its middle to open her page · lifted: a birthday in the next ${LIFT_DAYS} days</p>
     </header>
     ${spotlightHtml(soon)}
     <div class="sheet-wrap"><div class="sheet${nudged ? '' : ' nudge'}">${sheetHtml(shown, soon)}</div></div>

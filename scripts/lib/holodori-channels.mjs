@@ -70,4 +70,8 @@ export const CHANNELS = [
   ['outside-sorashina-sopia', 'Sorashina Sopia', '@SorashinaSopia'],
   ['outside-suzuna-tsuzuri', 'Suzuna Tsuzuri', '@SuzunaTsuzuri'],
   ['outside-hyakuto-kyoko', 'Hyakuto Kyoko', '@HyakutoKyoko'],
+  ['outside-elizabeth-rose-bloodflame', 'Elizabeth Rose Bloodflame', '@holoen_erbloodflame'],
+  ['outside-gigi-murin', 'Gigi Murin', '@holoen_gigimurin'],
+  ['outside-cecilia-immergreen', 'Cecilia Immergreen', '@holoen_ceciliaimmergreen'],
+  ['outside-raora-panthera', 'Raora Panthera', '@holoen_raorapanthera'],
 ];

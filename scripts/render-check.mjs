@@ -23,6 +23,7 @@ const holomemVoices = await json(`holodori/holomem-details/${characters[0].id}.j
 const five = cards.find(card => card.rarity === 5);
 const three = cards.find(card => card.rarity === 3);
 const [fiveDetail, threeDetail] = await Promise.all([five, three].map(card => json(`holodori/card-details/${card.id}.json`)));
+const talents = await json('talent/talents.json');
 
 // module -> [export, ...arguments] for each way it is drawn. An empty list is a module with
 // nothing to draw (it is only imported).
@@ -58,6 +59,10 @@ const CHECKS = {
   'endfield-detail-html': [
     ['endfieldDetailHtml', 'chr_0032_lizhiyan'], ['endfieldDetailHtml', 'chr_0002_endminm'],
     ['endfieldDetailHtml', 'chr_0003_endminf'], ['endfieldDetailHtml', 'nobody'],
+  ],
+  'talent-html': [
+    ['talentLineupHtml', talents, NOW], ['talentPageHtml', 'ouro-kronii', NOW], ['talentPageHtml', 'izuki-michiru', NOW],
+    ['talentPageHtml', 'nobody', NOW],
   ],
   'holodori-card-html': [
     ['cardHtml', five.id, fiveDetail], ['cardHtml', five.id, fiveDetail, 1, 5, 0], ['cardHtml', five.id],

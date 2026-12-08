@@ -30,12 +30,13 @@ async function loadParseHash() {
 async function gameRoutes() {
   // Holojang's cast is recorded by hand in src/web/holojong-members.ts, whose ids are the first of each row.
   const holojongIds = [...(await readFile('src/web/holojong-members.ts', 'utf8')).matchAll(/\['([\w-]+)', '[^']*', '[^']*', '\w+'\]/g)].map(m => m[1]);
-  const [operators, endfield, sinners, holomems, cards] = await Promise.all([
+  const [operators, endfield, sinners, holomems, cards, talents] = await Promise.all([
     readJson('operators.json'),
     readJson('endfield/operators.json'),
     readJson('ptn/sinners.json'),
     readJson('holodori/characters.json'),
     readJson('holodori/cards.json'),
+    readJson('talent/talents.json'),
   ]);
   const withId = (prefix, view, entries) => entries.map(({ id }) => [`${prefix}${id}`, view, id]);
   return {
@@ -49,6 +50,11 @@ async function gameRoutes() {
     Endfield: [['#/endfield', 'endfield'], ...withId('#/endfield/op/', 'endfield-detail', endfield)],
     'Path to Nowhere': [['#/ptn', 'ptn'], ...withId('#/ptn/sinner/', 'ptn-detail', sinners)],
     Hololive: [['#/hololive', 'hololive'], ['#/holojong', 'holojong'], ...holojongIds.map(id => [`#/holojong/${id}`, 'holojong-character', id])],
+    Talent: [
+      ['#/hololive/talent', 'talent'],
+      ['#/hololive/calendar', 'holodori-calendar'],
+      ...talents.map(({ slug }) => [`#/hololive/talent/${slug}`, 'talent-page', slug]),
+    ],
     'hololive Dreams': [
       ['#/holodori', 'holodori-home'],
       ['#/holodori/holomems', 'holodori'],

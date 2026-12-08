@@ -4,9 +4,10 @@ import { AFFECTION, AFFINITY_UNLOCKS, AFFINITY_WAYS, GIFTS, GROUPS, UNLOCKS, typ
 import { LINKS } from '../holojong-links';
 import { PROFILES } from '../holojong-profiles';
 import { PROFILES_EN } from '../holojong-profiles-en';
+import { getTalents } from '../talent-index';
 
 // The Hololive page (#/hololive), where the sidebar's tile lands, which leads to hololive's two
-// games; and Holojang's characters (#/holojong). Both in hololive Dreams' world
+// games and to its talent; and Holojang's characters (#/holojong). Both in hololive Dreams' world
 // (_holodori.scss). No DOM and no window: the view and the pages built at build time (site/)
 // draw from this.
 
@@ -23,6 +24,8 @@ const portrait = (id: string, alt = ''): string =>
 // page's), laid in a shallow arc, spaced so no face is covered.
 const CARDS = ['card-00006-5-uniq-0007-00', 'card-00015-5-uniq-0003-00', 'card-00001-5-uniq-0000-00',
   'card-00031-5-uniq-0025-00', 'card-03009-5-uniq-0041-00'];
+// The Talent section's line-up, in their debut outfits, picked by hand from its slugs.
+const LINEUP = ['tokino-sora', 'shirakami-fubuki', 'houshou-marine', 'ouro-kronii', 'kobo-kanaeru', 'todoroki-hajime', 'rindo-chihaya'];
 const TILES = ['chr-00001', 'chr-00006', 'chr-00015', 'chr-00031', 'chr-00022', 'chr-00036', 'chr-06002'];
 
 // A card's place in its arc, from -2 at the left to 2 at the right.
@@ -39,15 +42,18 @@ export function hololiveHtml(): string {
       <img src="holodori/card-art/${id}.webp" alt="" width="256" height="363" loading="lazy" decoding="async" onerror="this.remove()"></span>`).join('');
   const tiles = TILES.map((id, i) => `<span class="hl-tile" style="--r: ${(i - (TILES.length - 1) / 2) * 11}deg">
       <img src="icons/holojong/tile/${id}.webp" alt="" width="360" height="480" loading="lazy" decoding="async" onerror="this.remove()"></span>`).join('');
+  const talents = getTalents();
+  const lineup = LINEUP.flatMap(slug => talents.find(t => t.slug === slug)?.outfits[0] ?? []).map(o =>
+    `<img src="${escHtml(o.art)}" alt="" style="aspect-ratio: ${o.ratio}" loading="lazy" decoding="async" onerror="this.remove()">`).join('');
   return `
     <div class="roster-page"><div class="hl-page">
       <section class="hl-half dreams" aria-labelledby="hl-dreams">
         <p class="hl-kicker"><img src="icons/holodori/home.webp" alt="" width="40" height="40">Rhythm Game · ${getHolodoriCharacters().length} Holomems</p>
         <h2 class="hl-title" id="hl-dreams">Hololive Dreams</h2>
-        <p class="hl-blurb">Talent, songs, cards and gachas, and every birthday on one calendar.</p>
+        <p class="hl-blurb">Its members, songs, cards and gachas.</p>
         <div class="hl-art hl-fan" aria-hidden="true">${cards}</div>
         <a class="hl-open" href="#/holodori">Open Hololive Dreams <span aria-hidden="true">→</span></a>
-        ${pagesHtml('Hololive Dreams pages', [['#/holodori/holomems', 'Talent'], ['#/holodori/songs', 'Songs'], ['#/holodori/cards', 'Characters'], ['#/holodori/gachas', 'Gacha Banner']])}
+        ${pagesHtml('Hololive Dreams pages', [['#/holodori/holomems', 'Member'], ['#/holodori/songs', 'Songs'], ['#/holodori/cards', 'Characters'], ['#/holodori/gachas', 'Gacha Banner']])}
       </section>
       <section class="hl-half jong" aria-labelledby="hl-jong">
         <p class="hl-kicker">Mahjong · ${members.length} Characters</p>
@@ -56,6 +62,16 @@ export function hololiveHtml(): string {
         <div class="hl-art hl-fan" aria-hidden="true">${tiles}</div>
         <a class="hl-open" href="#/holojong">Open Holojang <span aria-hidden="true">→</span></a>
         ${pagesHtml('Holojang pages', [['#/holojong', 'Characters'], ['#/holodori/mahjong', 'Guide']])}
+      </section>
+      <section class="hl-half talent" aria-labelledby="hl-talent">
+        <div class="hl-words">
+          <p class="hl-kicker">hololive production · ${talents.length} Talent</p>
+          <h2 class="hl-title" id="hl-talent">Talent</h2>
+          <p class="hl-blurb">Every active talent in every outfit, and every birthday on one calendar.</p>
+          <a class="hl-open" href="#/hololive/talent">Open Talent <span aria-hidden="true">→</span></a>
+          ${pagesHtml('Talent pages', [['#/hololive/talent', 'Talent'], ['#/hololive/calendar', 'Calendar']])}
+        </div>
+        <div class="hl-art hl-lineup" aria-hidden="true">${lineup}</div>
       </section>
     </div></div>
   `;

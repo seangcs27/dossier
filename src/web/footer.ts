@@ -8,7 +8,7 @@ interface Credit { what: string; from: Link[]; }
 interface GameCredits { owners: string; credits: Credit[]; }
 
 // 'hololive' is the Hololive page, which shows both of its games' faces and so credits both.
-export type FooterGame = 'arknights' | 'endfield' | 'ptn' | 'holodori' | 'holojong' | 'hololive' | 'fgo';
+export type FooterGame = 'arknights' | 'endfield' | 'ptn' | 'holodori' | 'holojong' | 'talent' | 'hololive' | 'fgo';
 
 const CREDITS: Record<Exclude<FooterGame, 'hololive'>, GameCredits> = {
   arknights: {
@@ -68,6 +68,15 @@ const CREDITS: Record<Exclude<FooterGame, 'hololive'>, GameCredits> = {
         what: 'Characters, their art and profiles; gifts and unlocks',
         from: [['Holojang official site', 'https://www.holo-jong.com/'], ['Gamerch', 'https://gamerch.com/holo-jong/']],
       },
+    ],
+  },
+  talent: {
+    owners: 'COVER Corp.',
+    credits: [
+      { what: 'Talent, quotes and outfit art', from: [['hololive official site', 'https://hololive.hololivepro.com/en/talents/']] },
+      { what: 'Outfit names, and birthdays and debuts the game lacks', from: [['hololive Fan Wiki', 'https://hololive.wiki']] },
+      { what: 'Birthdays, debuts and colours', from: [['HolodoriDB', 'https://github.com/HolodoriDB']] },
+      { what: 'Channel avatars', from: [['YouTube', 'https://www.youtube.com']] },
     ],
   },
   fgo: {

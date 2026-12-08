@@ -12,6 +12,8 @@ export type Route =
   | { view: 'holodori-calendar' }
   | { view: 'holodori-mahjong' }
   | { view: 'hololive' }
+  | { view: 'talent' }
+  | { view: 'talent-page'; id: string }
   | { view: 'holojong' }
   | { view: 'holojong-character'; id: string }
   | { view: 'holodori-holomem'; id: string }
@@ -40,16 +42,21 @@ export function parseHash(hash: string): Route {
   if (sinner) return { view: 'ptn-detail', id: decodeURIComponent(sinner[1]) };
   // The Hololive page leads to hololive's two games, and Holojang's characters are its own.
   if (hash === '#/hololive') return { view: 'hololive' };
+  // hololive's talent, every active one, and the calendar of their days, under the same tile.
+  // The calendar was hololive Dreams' until 8 December 2026, and its old address still lands.
+  if (hash === '#/hololive/talent') return { view: 'talent' };
+  const talent = /^#\/hololive\/talent\/([^/]+)$/.exec(hash);
+  if (talent) return { view: 'talent-page', id: decodeURIComponent(talent[1]) };
+  if (hash === '#/hololive/calendar' || hash === '#/holodori/calendar') return { view: 'holodori-calendar' };
   if (hash === '#/holojong') return { view: 'holojong' };
   const jong = /^#\/holojong\/([^/]+)$/.exec(hash);
   if (jong) return { view: 'holojong-character', id: decodeURIComponent(jong[1]) };
-  // hololive Dreams opens on its front page; its roster, the sticker sheet, is a page under it.
+  // hololive Dreams opens on its front page; its roster of the game's members is a page under it.
   if (hash === '#/holodori') return { view: 'holodori-home' };
   if (hash === '#/holodori/holomems') return { view: 'holodori' };
   if (hash === '#/holodori/gachas') return { view: 'holodori-gachas' };
   if (hash === '#/holodori/songs') return { view: 'holodori-songs' };
   if (hash === '#/holodori/cards') return { view: 'holodori-cards' };
-  if (hash === '#/holodori/calendar') return { view: 'holodori-calendar' };
   // The guide to hololive's mahjong game, Holojang, in hololive Dreams' world. Part of the
   // Holojang section, at the address it had before there was one.
   if (hash === '#/holodori/mahjong') return { view: 'holodori-mahjong' };
