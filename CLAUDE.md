@@ -2603,16 +2603,21 @@ its own 54 as **Member** (`#/holodori/holomems`), the owner's word for it.
 
 - **The line-up** (`#/hololive/talent`, `talentLineupHtml`): a stage to each group, in the
   official site's order, flowing on beside the last where there is room; every talent standing
-  whole in her debut outfit on a sun-yellow floor, her short name on a sticker in her colour,
-  her outfit count, and a sun tag when her birthday is within 30 days. Search (name, Japanese
+  whole in her debut outfit on a sun-yellow floor, her short name on a sticker in her colour
+  (two lines where it is wider than her slot), and a sun tag when her birthday is within 30
+  days. No outfit counts, on either page (9 December 2026, the owner's ask). Search (name, Japanese
   name, short name) and Branch and Generation filters, `card.ts`'s `draw`. A stage wider than
   a phone scrolls sideways.
 - **The wardrobe** (`#/hololive/talent/<slug>`, `talentPageHtml`, drawn at build time):
-  her face, group and branch, name and Japanese name, birthday, debut, fans and outfit count,
+  her face, group and branch, name and Japanese name, birthday, debut and fans,
   her official catchphrase, then every outfit side by side at one height with the picked one
-  large in front; a press on an outfit, the two arrows or the arrow keys step through them
-  (`talent-wardrobe.ts`, which carries no data so the page ships only it), with its name and
-  "3 / 6" under it. Links out to her official profile, YouTube and X, and her hololive Dreams
+  large in front (no wider than 90% of the rack); a press on an outfit, the two arrows or the
+  arrow keys step through them (`talent-wardrobe.ts`, which carries no data so the page ships
+  only it), with its name and "3 of 6" under it. The outfits are a radio group (one Tab stop,
+  the arrow keys move the focus with the pick), and the picked one is scrolled to the row's
+  middle once it has grown, so that on a phone it is never off the screen. An outfit with no
+  name is called by its place ("Outfit 3"), not its file's number. Previous and Next are the
+  holomem page's pills (`hm-step`), with her group over the name. Links out to her official profile, YouTube and X, and her hololive Dreams
   page where the game has her. A talent the roster lacks (holoAN) has no birthday or debut,
   and her first outfit stands in for a face.
 

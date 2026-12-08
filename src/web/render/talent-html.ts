@@ -15,8 +15,8 @@ const talents = getTalents();
 
 const colorOf = (t: Talent): string => memberOf(t)?.colors[0] ?? '#18c9f0';
 const shortOf = (t: Talent): string => memberOf(t)?.shortName ?? t.name;
-const outfitName = (o: TalentOutfit): string => o.name ?? `Outfit ${o.no}`;
-const plural = (n: number, word: string): string => `${n} ${word}${n === 1 ? '' : 's'}`;
+// An outfit the wiki names no name for is called by its place in the wardrobe, not its file's number.
+const outfitName = (o: TalentOutfit, i: number): string => o.name ?? `Outfit ${i + 1}`;
 
 // ── The line-up ──
 
@@ -27,9 +27,8 @@ function figureHtml(t: Talent, day: Date): string {
   return `
     <a class="tl-fig" href="#/hololive/talent/${encodeURIComponent(t.slug)}" style="--c: ${escHtml(colorOf(t))}">
       ${main ? `<img src="${escHtml(main.art)}" alt="" loading="lazy" style="aspect-ratio: ${main.ratio}">` : ''}
-      <span class="tl-count">${plural(t.outfits.length, 'outfit')}</span>
-      ${m && days <= SOON_DAYS ? `<span class="tl-bday${days === 0 ? ' today' : ''}">${birthdayText(m)} · <span data-bday="${m.birthday}">${daysAway(days)}</span></span>` : ''}
       <span class="tl-name">${escHtml(shortOf(t))}</span>
+      ${m && days <= SOON_DAYS ? `<span class="tl-bday${days === 0 ? ' today' : ''}">${birthdayText(m)} · <span data-bday="${m.birthday}">${daysAway(days)}</span></span>` : ''}
     </a>`;
 }
 
@@ -47,7 +46,7 @@ export function talentLineupHtml(items: Talent[], now: number): string {
     <div class="tl-sheet">
       ${[...groups].map(([group, list]) => `
         <section class="tl-gen" aria-label="${escHtml(group)}">
-          <h3 class="tl-gen-name">${escHtml(group)}<small>${list.length}</small></h3>
+          <h3 class="tl-gen-name">${escHtml(group)}<small><span class="visually-hidden">, </span>${list.length}<span class="visually-hidden"> talent</span></small></h3>
           <div class="tl-stage">${list.map(t => figureHtml(t, day)).join('')}</div>
         </section>`).join('')}
     </div>`;
@@ -57,7 +56,7 @@ export function talentLineupHtml(items: Talent[], now: number): string {
 
 function outfitHtml(o: TalentOutfit, i: number, on: boolean): string {
   return `
-    <button type="button" class="tw-o${on ? ' on' : ''}" data-i="${i}" style="--r: ${o.ratio}" aria-pressed="${on}" aria-label="${escHtml(outfitName(o))}">
+    <button type="button" role="radio" class="tw-o${on ? ' on' : ''}" data-i="${i}" style="--r: ${o.ratio}" aria-checked="${on}" tabindex="${on ? 0 : -1}" aria-label="${escHtml(outfitName(o, i))}">
       <img src="${escHtml(o.art)}" alt="" ${on ? '' : 'loading="lazy"'}>
     </button>`;
 }
@@ -84,12 +83,14 @@ export function talentPageHtml(slug: string, now: number): string {
     m ? chipHtml('Birthday', `${birthdayText(m, true)} · <span data-bday="${m.birthday}">${daysAway(daysToBirthday(m, day))}</span>`) : '',
     m ? chipHtml('Debut', `${escHtml(debutText(m))} · <span data-debut="${m.debut}">${debutYears(m.debut, day)}</span>`) : '',
     m?.fanName ? chipHtml('Fans', escHtml(m.fanName)) : '',
-    chipHtml('Outfits', String(t.outfits.length)),
   ].join('');
   const sum = t.outfits.reduce((n, o) => n + o.ratio, 0);
   const first = t.outfits[0];
+  // The holomem page's Previous and Next (render/holodori-holomem-html.ts), with her group for its number.
   const step = (other: Talent, dir: 'prev' | 'next'): string => `
-    <a class="tw-step ${dir}" href="#/hololive/talent/${encodeURIComponent(other.slug)}" aria-label="${dir === 'prev' ? 'Previous' : 'Next'}: ${escHtml(other.name)}">${escHtml(shortOf(other))}</a>`;
+    <a class="hm-step ${dir}" href="#/hololive/talent/${encodeURIComponent(other.slug)}" rel="${dir}" aria-label="${dir === 'prev' ? 'Previous' : 'Next'}: ${escHtml(other.name)}">
+      <svg viewBox="0 0 16 16" aria-hidden="true">${dir === 'prev' ? '<path d="M10 3.5L5.5 8l4.5 4.5"></path>' : '<path d="M6 3.5L10.5 8 6 12.5"></path>'}</svg>
+      <span><small>${escHtml(other.group)}</small>${escHtml(shortOf(other))}</span></a>`;
   const links = [
     `<a href="${escHtml(profileUrl(t))}" target="_blank" rel="noopener">Official profile ↗</a>`,
     t.youtube ? `<a href="${escHtml(t.youtube)}" target="_blank" rel="noopener">YouTube ↗</a>` : '',
@@ -116,12 +117,12 @@ export function talentPageHtml(slug: string, now: number): string {
           <div class="tw-chips">${chips}</div>
         </header>
         ${t.quote ? `<p class="tw-quote">${escHtml(t.quote)}</p>` : ''}
-        <div class="tw-rack" style="--sum: ${sum.toFixed(3)}; --n: ${t.outfits.length}" tabindex="0" aria-label="Outfits: arrow keys step through them">
+        <div class="tw-rack" style="--sum: ${sum.toFixed(3)}; --n: ${t.outfits.length}">
           ${t.outfits.length > 1 ? `
             <button type="button" class="tw-nav prev" aria-label="Previous outfit">‹</button>
             <button type="button" class="tw-nav next" aria-label="Next outfit">›</button>` : ''}
-          <div class="tw-row">${t.outfits.map((o, k) => outfitHtml(o, k, k === 0)).join('')}</div>
-          <p class="tw-label" aria-live="polite"><b>${first ? escHtml(outfitName(first)) : ''}</b> <span>1 / ${t.outfits.length}</span></p>
+          <div class="tw-row" role="radiogroup" aria-label="Outfits">${t.outfits.map((o, k) => outfitHtml(o, k, k === 0)).join('')}</div>
+          <p class="tw-label" aria-live="polite"><b>${first ? escHtml(outfitName(first, 0)) : ''}</b> <span>1 of ${t.outfits.length}</span></p>
         </div>
         <footer class="tw-foot">
           ${links}
