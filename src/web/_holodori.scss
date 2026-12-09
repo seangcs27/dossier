@@ -55,6 +55,59 @@ $world: "body:is([data-view='holodori'], [data-view='holodori-home'], [data-view
   box-shadow: 0 8px 18px rgb(16 60 110 / 20%);
 }
 
+// A card's illustration whole in its rarity's frame (sky 3 stars, lilac 4, sun-to-pink foil 5),
+// as the card's own page frames it, with its stars and name on an ink plate over the frame's
+// foot (.print-plate). The Hololive page's showcase and the Members page's tiles.
+@mixin print-frame {
+  --frame: linear-gradient(150deg, #e2f7fe, #8fd8f2 60%);
+
+  position: relative;
+  padding: 6px;
+  border-radius: 22px;
+  background: var(--frame);
+
+  &.r4 { --frame: linear-gradient(150deg, #efe9ff, #b49ffc 60%); }
+  &.r5 { --frame: linear-gradient(150deg, #fff6cf, #{$sun} 45%, #ff9fc8); }
+
+  img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1024 / 576;
+    border-radius: 16px;
+    background: color-mix(in srgb, var(--a, #cfe8f5) 30%, #{$white});
+  }
+
+  .print-plate {
+    position: absolute;
+    bottom: -16px;
+    left: 22px;
+    display: flex;
+    align-items: center;
+    gap: var(--sp-8);
+    max-width: calc(100% - 44px);
+    padding: 7px 14px 7px 10px;
+    border: 3px solid #fff;
+    border-radius: var(--radius-pill);
+    background: $ink-print;
+    color: #fff;
+    font-size: var(--fs-md);
+    font-weight: 800;
+    white-space: nowrap;
+    box-shadow: 0 4px 10px rgb(16 60 110 / 25%);
+  }
+
+  .print-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+
+  .print-stars {
+    display: flex;
+    flex-shrink: 0;
+    gap: 1px;
+
+    svg { width: 14px; height: 14px; fill: $sun; stroke: $ink-print; stroke-width: 1.2; stroke-linejoin: round; }
+  }
+}
+
 // The shell takes every colour from the site's surface variables, so these turn the
 // sidebar, the topbar and the filter panel white and ink.
 #{$world} {
@@ -2417,6 +2470,52 @@ $world: "body:is([data-view='holodori'], [data-view='holodori-home'], [data-view
     list-style: none;
   }
 
+  // The Members page: every card as a print, its illustration whole (16:9) in its frame.
+  .hprint-grid {
+    @include paper;
+
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
+    gap: 36px 24px;
+    margin: 0;
+    padding-bottom: var(--sp-24);
+    list-style: none;
+  }
+
+  .hprint { min-width: 0; }
+
+  .hprint-face {
+    @include print-frame;
+
+    display: block;
+    text-decoration: none;
+    box-shadow: 0 1px 1px rgb(16 60 110 / 12%), 0 4px 8px $lift;
+    transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.18s;
+
+    .print-plate { bottom: -14px; left: 14px; max-width: calc(100% - 28px); padding: 4px 12px 4px 8px; font-size: var(--fs-sm); }
+    .print-stars svg { width: 12px; height: 12px; }
+
+    &:hover { transform: translateY(-3px) rotate(-0.8deg); box-shadow: 0 10px 16px rgb(16 60 110 / 26%); }
+    &:focus-visible { outline: 3px solid $ink; outline-offset: 3px; }
+  }
+
+  // The frame's colour is the tile's rarity, which sits on the list item.
+  .hprint.r4 .hprint-face { --frame: linear-gradient(150deg, #efe9ff, #b49ffc 60%); }
+  .hprint.r5 .hprint-face { --frame: linear-gradient(150deg, #fff6cf, #{$sun} 45%, #ff9fc8); }
+
+  .hprint-who {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--sp-8);
+    margin: 22px 4px 0;
+    color: $ink-soft;
+    font-size: var(--fs-sm);
+    font-weight: 800;
+
+    .hcard-type { position: static; }
+  }
+
   // A card's page frames its illustration in its rarity's colours too.
   .hcard,
   .hc-page {
@@ -3892,6 +3991,7 @@ $world: "body:is([data-view='holodori'], [data-view='holodori-home'], [data-view
     align-items: baseline;
     gap: var(--sp-12) var(--sp-8);
     padding: var(--sp-16) 18px;
+    container-type: inline-size;
     color: $ink;
     text-decoration: none;
     transition: transform 0.15s;
@@ -3917,8 +4017,12 @@ $world: "body:is([data-view='holodori'], [data-view='holodori-home'], [data-view
       & + img { margin-left: -16px; }
     }
 
-    &.icons img { height: 64px; border-radius: 50%; }
-    &.jackets img { aspect-ratio: 1; }
+    // Each set no wider than its tile (cqi, the tile's width): five tiles in a row on a 1366
+    // to 1536px laptop left three jackets 40px past the tile's edge. n pictures of height h
+    // overlapping by 16px take n*h - 16*(n-1).
+    &.icons img { height: min(64px, calc(25cqi + 12px)); border-radius: 50%; }
+    &.jackets { justify-content: space-between; }
+    &.jackets img { height: min(100%, calc(33cqi + 10px)); aspect-ratio: 1; }
     &.logos img { height: 72px; border: 0; box-shadow: none; filter: drop-shadow(0 3px 4px $lift); }
     &.logos img + img { margin-left: -24px; }
   }
@@ -4927,6 +5031,10 @@ $tile-back-deep: #d77a12;
     transform: translateY(8px) scale(0.98);
     transform-origin: bottom right;
     transition: opacity 0.16s, transform 0.16s, visibility 0.16s;
+
+    // The track stops short of the round corners (the paper's 22px less its 4px border), where
+    // the thumb ran into them.
+    &::-webkit-scrollbar-track { margin-block: 18px; }
   }
 
   .hj-cheat.open .hj-cheat-panel { opacity: 1; visibility: visible; transform: none; }
@@ -5151,24 +5259,47 @@ $jong-art: linear-gradient(160deg, #fff, #ece5ff);
 
   .hl-fan { margin-bottom: var(--sp-24); }
 
-  // A holomem's ★5 card, whole, in its frame: a shallow arc across the middle of the art, the
-  // middle one highest, each a fifth of the half wide and a little more than that apart, so
-  // that none covers another.
-  .hl-card {
+  // Shiori Novella cut out of one of her cards, in the half's bottom right corner: the card crops
+  // her at its foot, which meets the half's own. The words and the buttons stand over it.
+  .hl-key {
     position: absolute;
-    top: 50%;
-    left: calc(50% + var(--i) * 19%);
-    width: 18%;
-    max-width: 150px;
-    transform: translate(-50%, calc(-50% + var(--i) * var(--i) * 7px)) rotate(calc(var(--i) * 4deg));
-    aspect-ratio: 256 / 363;
-    padding: 5px;
-    border-radius: 14px;
-    background: linear-gradient(150deg, #fff6cf, #{$sun} 45%, #ff9fc8);
-    box-shadow: 0 8px 18px rgb(16 60 110 / 25%);
+    right: 0;
+    bottom: 0;
+    // By the half's height, so she fills what the words leave above the buttons. The Library
+    // card has her face near its left edge and her hat high: at this height it stood under the
+    // blurb, so that one is a little shorter. Since the Talent band took the window's foot the half
+    // is about 760px tall at any width and its words end at most 292px down, so no card stands
+    // taller than what is left under them.
+    width: auto;
+    max-width: none;
+    height: min(64%, calc(100% - 300px));
+    pointer-events: none;
 
-    img { display: block; width: 100%; height: 100%; border-radius: 10px; object-fit: cover; }
+    &[data-card='5-uniq-0052'] { height: 56%; }
+
+    // The ★4 is a close-up of her head and shoulders, as wide as the art is: it runs across the
+    // half's foot rather than standing up in the corner like the three portrait cards.
+    &[data-card='4-cmmn-0000'] {
+      width: 100%;
+      height: auto;
+      right: 0;
+    }
+
+    // Stacked, the half is no taller than its words: room is made above the buttons for her face.
+    @media (max-width: 760px) {
+      height: 520px;
+
+      // A phone's half is narrower than the landscape cards: each is set so her face is on it.
+      &[data-card='5-uniq-0052'] { right: auto; left: 0; height: 520px; }
+      &[data-card='5-uniq-0123'] { right: -30%; }
+      // The close-up stands as tall as her whole face needs to clear the buttons, running off both edges.
+      &[data-card='4-cmmn-0000'] { width: auto; height: 440px; right: -41%; }
+    }
   }
+
+  .hl-half.dreams .hl-art { @media (max-width: 760px) { min-height: 380px; } }
+
+  .hl-half.dreams > :not(.hl-key) { position: relative; z-index: 1; }
 
   // A character's mahjong tile, fanned from a point under the hand.
   .hl-tile {
@@ -5285,7 +5416,7 @@ $jong-art: linear-gradient(160deg, #fff, #ece5ff);
   }
 
   .hl-half:has(.hl-open:hover) .hl-art > * { translate: 0 -6px; }
-  .hl-card, .hl-tile { transition: translate 0.25s cubic-bezier(0.22, 1, 0.36, 1); }
+  .hl-tile { transition: translate 0.25s cubic-bezier(0.22, 1, 0.36, 1); }
 
   // ── The characters ──
   // A sheet of paper to a group, flowing on beside the last where there is room.

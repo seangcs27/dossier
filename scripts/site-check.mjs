@@ -57,7 +57,11 @@ async function pages(dir) {
 }
 
 const problems = [];
-const files = await pages(root);
+// An old address Astro's `redirects` answers is a meta refresh, not a page of a route.
+const files = [];
+for (const file of await pages(root)) {
+  if (!(await readFile(file, 'utf8')).startsWith('<!doctype html><title>Redirecting to:')) files.push(file);
+}
 
 // 1. one page a route
 const { hashes } = await routeInventory();

@@ -59,7 +59,7 @@ async function gameRoutes() {
       ['#/holodori', 'holodori-home'],
       ['#/holodori/holomems', 'holodori'],
       ['#/holodori/songs', 'holodori-songs'],
-      ['#/holodori/cards', 'holodori-cards'],
+      ['#/holodori/members', 'holodori-cards'],
       ['#/holodori/gachas', 'holodori-gachas'],
       ['#/holodori/calendar', 'holodori-calendar'],
       ['#/holodori/mahjong', 'holodori-mahjong'],
