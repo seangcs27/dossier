@@ -477,3 +477,87 @@ edge = (~solid) & (a > 0) & (dist <= 3) & ndimage.binary_dilation(zones, iterati
 px[edge, :3] = px[iy[edge], ix[edge], :3]
 Image.fromarray(px).save(f'fix10.png')
 print('wrote fix10.png')
+
+
+# ==================================================================================================
+# Fifth pass on the swimsuit card (0083), 11 December 2026, the owner's ask: the gun and the hand
+# holding it. A close-up of the hand for the models, then the pass over the fourth's fix10.png.
+# ==================================================================================================
+# crops2.py: the hand on the gun as a close-up, for both models (as crops.py).
+import pathlib
+from PIL import Image
+from rembg import new_session, remove
+src = Image.open('src5/04013-5-uniq-0083-00.webp').convert('RGB')
+CROPS = {'hand': (1090, 230, 1330, 470), 'grip': (1040, 180, 1230, 370)}
+out = pathlib.Path('crops'); out.mkdir(exist_ok=True)
+for model in ('isnet-anime', 'birefnet-general-lite'):
+    sess = new_session(model)
+    for name, box in CROPS.items():
+        m = remove(src.crop(box), session=sess, only_mask=True)
+        full = Image.new('L', src.size, 0); full.paste(m.convert('L'), box[:2])
+        full.save(out / f'{name}-{model}.png'); print(name, model)
+
+# Fifth pass on the swimsuit card (0083), 11 December 2026: the hand on the gun, from BiRefNet run
+# on a close-up of it (crops2.py), over the fourth pass's output. That crop has the hand's lit left
+# edge, all four nails and a clean right edge and cuff, but drops a strip of the green grip beside
+# her fingers, so wherever the art is the toy's green or blue the fourth pass is kept.
+import numpy as np
+from PIL import Image, ImageFilter
+from scipy import ndimage
+
+s = '04013-5-uniq-0083-00'
+prev = np.asarray(Image.open('fix10.png').convert('RGBA')).copy()
+rgb = np.asarray(Image.open(f'src5/{s}.webp').convert('RGB')).astype(int)
+R, G, B = rgb[..., 0], rgb[..., 1], rgb[..., 2]
+H, W = R.shape
+
+hand = np.asarray(Image.open('crops/hand-birefnet-general-lite.png')).astype(float)
+hand = np.clip((hand - 40) / 160, 0, 1) * 255
+zone = np.zeros((H, W), bool); zone[265:455, 1125:1325] = True
+toy = ((G > R + 30) | (B > R + 80)) & (prev[..., 3] > 128)
+toy = ndimage.binary_dilation(toy, iterations=1) & (prev[..., 3] > 128)
+new = np.where(toy, prev[..., 3].astype(float), hand)
+# and the lit tip of her thumb against the grip, which the crop drops and the fourth pass has
+thumb = np.zeros((H, W), bool); thumb[295:345, 1140:1172] = True
+new[thumb] = np.maximum(new[thumb], prev[..., 3][thumb])
+
+z = np.asarray(Image.fromarray((zone * 255).astype('uint8')).filter(ImageFilter.GaussianBlur(3))).astype(float) / 255
+a = prev[..., 3] * (1 - z) + new * z
+# The green barrel's left edge: the art lights it lime-yellow, and past that is the sky's white glow,
+# which the fourth pass kept a few px of as a sawtooth band. The glow goes; the lime edge stays.
+mn = rgb.min(axis=2)
+glow = (mn > 175) & (B > R - 25)
+rim = np.zeros((H, W), bool); rim[20:235, 1085:1222] = True
+cut = rim & glow & ~ndimage.binary_erosion(a > 128, iterations=8)
+a[cut] = 0
+# under the tank, a firework streak and a dark notch on the bracket's foot
+foot = np.zeros((H, W), bool); foot[224:252, 1236:1262] = True
+a[foot & ((mn > 140) | ((B > R + 25) & (mn > 100)) | ((R - G > 30) & (mn > 80)))] = 0
+lab, n = ndimage.label(a > 40)
+sz = ndimage.sum(np.ones_like(lab), lab, index=np.arange(1, n + 1))
+a[(rim | foot) & np.isin(lab, np.nonzero(sz < 60)[0] + 1)] = 0
+soft = np.asarray(Image.fromarray(a.clip(0, 255).astype('uint8')).filter(ImageFilter.GaussianBlur(0.6))).astype(float)
+a = np.where(rim | foot, np.minimum(a, soft + 40), a)
+# The barrel's lit edge is a straight line in the art from the cap down to its rings: fitted to
+# the edge the glow cut left (its leftmost opaque pixel, rows 45 to 138) and drawn anti-aliased.
+ys = np.arange(45, 139)
+xs = np.array([1100 + np.argmax(a[y, 1100:1216] > 128) for y in ys])
+m, c = np.polyfit(ys, xs, 1)
+keep = np.abs(xs - (m * ys + c)) < 3
+m, c = np.polyfit(ys[keep], xs[keep], 1)
+for y in range(40, 141):
+    e = m * y + c - 0.5
+    x0, x1 = int(e) - 4, int(e) + 4
+    a[y, x0:x1] = np.clip(np.arange(x0, x1) - e, 0, 1) * 255
+print('barrel edge x = %.3f y + %.1f' % (m, c))
+a = np.clip(a, 0, 255).astype('uint8')
+
+px = prev.copy()
+px[zone, :3] = rgb[zone]
+px[..., 3] = a
+solid = a >= 250
+dist, (iy, ix) = ndimage.distance_transform_edt(~solid, return_indices=True)
+edge = (~solid) & (a > 0) & (dist <= 3) & ndimage.binary_dilation(zone, iterations=4)
+px[edge, :3] = px[iy[edge], ix[edge], :3]
+Image.fromarray(px).save('fix11.png')
+print('wrote fix11.png')
