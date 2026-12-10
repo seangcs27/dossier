@@ -134,7 +134,7 @@ export function showShell(page: Route['view']): void {
   const sister = document.getElementById('nav-sister') as HTMLAnchorElement;
   sister.hidden = !dreams && !jong;
   sister.href = jong ? '#/holodori' : '#/holojong';
-  sister.querySelector('.sister-name')!.textContent = jong ? 'hololive Dreams' : 'Holojang';
+  sister.querySelector('.sister-name')!.textContent = jong ? 'Hololive Dreams' : 'Holojang';
   // Arknights and Fate/Grand Order are drawn dark and look the same in both themes, so the
   // switch would do nothing there.
   const oneLook = game === 'arknights' || game === 'fgo';

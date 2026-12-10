@@ -11,8 +11,12 @@ import { hololiveHtml } from '@web/render/hololive-html';
 </Shell>
 
 <script>
+  import { pickShowcase } from '@web/hololive-cast';
   import { hideSearch } from '@web/shell';
   import { onPage } from '../../lib/page';
 
-  onPage('hololive', () => hideSearch());
+  onPage('hololive', (view) => {
+    hideSearch();
+    pickShowcase(view);
+  });
 </script>

@@ -20,16 +20,20 @@ const portrait = (id: string, alt = ''): string =>
 
 // The Hololive page: the window in two halves, a game to each in its own look. A half is one
 // link (its sun button, stretched over the half), with its pages as buttons over that.
-// Picked by hand: each holomem's launch ★5, its whole portrait in the ★5 frame (the Cards
-// page's), laid in a shallow arc, spaced so no face is covered.
-const CARDS = ['card-00006-5-uniq-0007-00', 'card-00015-5-uniq-0003-00', 'card-00001-5-uniq-0000-00',
-  'card-00031-5-uniq-0025-00', 'card-03009-5-uniq-0041-00'];
+// The holomem the hololive Dreams half shows: Shiori Novella, one of her cards on every visit, her
+// figure cut out of the card's illustration (icons/holodori/cutout/; the card's id follows `card-`).
+// Her three ★5s stand in the corner; the ★4 is a close-up, which runs across the half's foot
+// instead. The page draws no picture, since it is drawn the same at every build: it carries the
+// four here and hololive-cast.ts picks one when the page opens. Picked by the owner.
+const SHOWCASE = [
+  '04013-5-uniq-0052-00',
+  '04013-5-uniq-0083-00',
+  '04013-5-uniq-0123-00',
+  '04013-4-cmmn-0000-00',
+];
 // The Talent section's line-up, in their debut outfits, picked by hand from its slugs.
 const LINEUP = ['tokino-sora', 'shirakami-fubuki', 'houshou-marine', 'ouro-kronii', 'kobo-kanaeru', 'todoroki-hajime', 'rindo-chihaya'];
 const TILES = ['chr-00001', 'chr-00006', 'chr-00015', 'chr-00031', 'chr-00022', 'chr-00036', 'chr-06002'];
-
-// A card's place in its arc, from -2 at the left to 2 at the right.
-const arc = (i: number, n: number): string => `--i: ${i - (n - 1) / 2}`;
 
 const pagesHtml = (label: string, pages: [string, string][]): string => `
   <nav class="hl-pages" aria-label="${label}">
@@ -38,8 +42,9 @@ const pagesHtml = (label: string, pages: [string, string][]): string => `
 
 /** The Hololive page's body. */
 export function hololiveHtml(): string {
-  const cards = CARDS.map((id, i) => `<span class="hl-card" style="${arc(i, CARDS.length)}">
-      <img src="holodori/card-art/${id}.webp" alt="" width="256" height="363" loading="lazy" decoding="async" onerror="this.remove()"></span>`).join('');
+  // Her figure, cut out of a card's illustration, standing on the half's sky in its bottom right
+  // corner. The card crops her at its own foot, so the picture's foot meets the half's.
+  const cutouts = SHOWCASE.map((id) => `icons/holodori/cutout/card-${id}.webp`).join(' ');
   const tiles = TILES.map((id, i) => `<span class="hl-tile" style="--r: ${(i - (TILES.length - 1) / 2) * 11}deg">
       <img src="icons/holojong/tile/${id}.webp" alt="" width="360" height="480" loading="lazy" decoding="async" onerror="this.remove()"></span>`).join('');
   const talents = getTalents();
@@ -51,9 +56,10 @@ export function hololiveHtml(): string {
         <p class="hl-kicker"><img src="icons/holodori/home.webp" alt="" width="40" height="40">Rhythm Game · ${getHolodoriCharacters().length} Holomems</p>
         <h2 class="hl-title" id="hl-dreams">Hololive Dreams</h2>
         <p class="hl-blurb">Its members, songs, cards and gachas.</p>
-        <div class="hl-art hl-fan" aria-hidden="true">${cards}</div>
+        <img class="hl-key" data-pool="${cutouts}" alt="" decoding="async" onerror="this.remove()">
+        <div class="hl-art" aria-hidden="true"></div>
         <a class="hl-open" href="#/holodori">Open Hololive Dreams <span aria-hidden="true">→</span></a>
-        ${pagesHtml('Hololive Dreams pages', [['#/holodori/holomems', 'Member'], ['#/holodori/songs', 'Songs'], ['#/holodori/cards', 'Characters'], ['#/holodori/gachas', 'Gacha Banner']])}
+        ${pagesHtml('Hololive Dreams pages', [['#/holodori/holomems', 'Member'], ['#/holodori/songs', 'Songs'], ['#/holodori/members', 'Members'], ['#/holodori/gachas', 'Gacha Banner']])}
       </section>
       <section class="hl-half jong" aria-labelledby="hl-jong">
         <p class="hl-kicker">Mahjong · ${members.length} Characters</p>

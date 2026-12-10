@@ -58,7 +58,7 @@ const PAGES = [
   { name: 'hd-home', hash: '#/holodori' },
   { name: 'hd-sheet', hash: '#/holodori/holomems' },
   { name: 'hd-songs', hash: '#/holodori/songs' },
-  { name: 'hd-cards', hash: '#/holodori/cards' },
+  { name: 'hd-cards', hash: '#/holodori/members' },
   { name: 'hd-gachas', hash: '#/holodori/gachas' },
   { name: 'hd-calendar', hash: '#/hololive/calendar' },
   { name: 'talent', hash: '#/hololive/talent' },

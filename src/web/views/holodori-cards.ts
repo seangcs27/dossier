@@ -1,8 +1,8 @@
 import { mountRoster, newRosterState, type RosterFilter } from '../card';
 import { getHolodoriCards, getHolodoriCharacters, type HolodoriCard, type HolodoriCharacter } from '../holodori-index';
-import { cardTileHtml, typeIconUrl } from '../render/holodori-cards-html';
+import { cardPrintHtml, typeIconUrl } from '../render/holodori-cards-html';
 
-// hololive Dreams' cards (#/holodori/cards): every card the game has, three or four to a
+// hololive Dreams' cards (#/holodori/members): every card the game has, three or four to a
 // holomem, as its portrait in a frame of its rarity with its name and type. A card opens
 // its own page (holodori-card.ts). In the album's world (_holodori.scss). The tile is drawn
 // by render/holodori-cards-html.ts.
@@ -20,10 +20,10 @@ const state = newRosterState();
 function draw(page: HTMLElement, items: HolodoriCard[]): void {
   page.innerHTML = `
     <header class="hd-head">
-      <h2 class="hd-title">Cards</h2>
+      <h2 class="hd-title">Members</h2>
       <p class="hd-sub">Every card in the game · open one for its stats, skills and voice lines</p>
     </header>
-    <ul class="hcard-grid">${items.map(cardTileHtml).join('')}</ul>
+    <ul class="hprint-grid">${items.map(cardPrintHtml).join('')}</ul>
   `;
 }
 
@@ -51,7 +51,7 @@ export function mountHolodoriCards(container: HTMLElement): void {
         { id: 'rarity', label: 'Rarity', compare: (a, b) => b.rarity - a.rarity },
       ],
     },
-    noun: 'cards',
+    noun: 'members',
     emptyNote: 'The last build could not reach the game data on GitHub.',
     find: {
       state,

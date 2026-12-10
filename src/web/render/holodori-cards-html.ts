@@ -46,3 +46,20 @@ export function cardTileHtml(card: HolodoriCard): string {
     </li>
   `;
 }
+
+/** A card as the Members page shows it: its illustration whole in its rarity's frame, its stars
+ *  and name on a plate over the frame's foot, and its holomem and type under it. */
+export function cardPrintHtml(card: HolodoriCard): string {
+  const c = byId.get(card.holomem);
+  return `
+    <li class="hprint r${card.rarity}">
+      <a class="hprint-face" href="#/holodori/card/${encodeURIComponent(card.id)}"
+         aria-label="${escHtml(`${card.name}, ${c?.name ?? ''}, ${card.rarity} stars${card.type ? `, ${card.type} type` : ''}`)}"
+         style="--a: ${escHtml(c?.colors[0] ?? '#18c9f0')}">
+        ${card.full ? `<img src="${escHtml(card.full)}" alt="" width="1024" height="576" loading="lazy" decoding="async" onerror="this.remove()">` : ''}
+        <span class="print-plate" aria-hidden="true"><span class="print-stars">${starsHtml(card.rarity)}</span><span class="print-name">${escHtml(card.name)}</span></span>
+      </a>
+      <p class="hprint-who">${escHtml(c?.shortName ?? '')}${card.type ? typeHtml(card.type, true) : ''}</p>
+    </li>
+  `;
+}

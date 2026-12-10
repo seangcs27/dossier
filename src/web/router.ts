@@ -56,7 +56,7 @@ export function parseHash(hash: string): Route {
   if (hash === '#/holodori/holomems') return { view: 'holodori' };
   if (hash === '#/holodori/gachas') return { view: 'holodori-gachas' };
   if (hash === '#/holodori/songs') return { view: 'holodori-songs' };
-  if (hash === '#/holodori/cards') return { view: 'holodori-cards' };
+  if (hash === '#/holodori/members' || hash === '#/holodori/cards') return { view: 'holodori-cards' }; // cards: its address until 8 December 2026
   // The guide to hololive's mahjong game, Holojang, in hololive Dreams' world. Part of the
   // Holojang section, at the address it had before there was one.
   if (hash === '#/holodori/mahjong') return { view: 'holodori-mahjong' };

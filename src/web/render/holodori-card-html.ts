@@ -350,7 +350,7 @@ export function cardHtml(
   if (!card) {
     return `
       <div class="roster-page hc-page">
-        ${crumbsHtml(undefined, '#/holodori/cards', 'Return')}
+        ${crumbsHtml(undefined, '#/holodori/members', 'Return')}
         <div class="state-msg"><div class="label">Unknown card</div>No card in the game is <code>${escHtml(id)}</code>.</div>
       </div>
     `;
@@ -359,7 +359,7 @@ export function cardHtml(
   return `
       <div class="roster-page hc-page r${card.rarity}" style="--a: ${escHtml(c?.colors[0] ?? '#18c9f0')}">
         <div class="hm-trail">
-          ${crumbsHtml(card.name, '#/holodori/cards', 'Return')}
+          ${crumbsHtml(card.name, '#/holodori/members', 'Return')}
           <nav class="hm-steps" aria-label="Other cards">
             ${stepHtml(cards[(i - 1 + cards.length) % cards.length], 'prev')}
             ${stepHtml(cards[(i + 1) % cards.length], 'next')}
