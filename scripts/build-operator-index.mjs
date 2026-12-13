@@ -876,7 +876,7 @@ function normalizeWikiName(name) {
   return name.toLowerCase().replace(/\s*[-·]\s*/g, ' ').trim();
 }
 
-// wiki.gg's `trait` Cargo field is what CLAUDE.md calls "Trait:" in the detail view —
+// wiki.gg's `trait` Cargo field is what AGENTS.md calls "Trait:" in the detail view —
 // it's actually OperatorData.description (a short tagline), not OperatorData.trait,
 // which is null across the board (confirmed on official operators too, not a CN-data
 // quirk). Its `description` field is the longer profile blurb, OperatorData.itemUsage
