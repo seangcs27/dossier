@@ -8,7 +8,7 @@ picking one up later doesn't need re-investigation.
 ### Path to Nowhere, hololive Dreams, Fate/Grand Order — what is left
 
 Each has a sidebar tile with an emblem and a roster (`#/ptn` 144 Sinners, `#/holodori` 54
-holomems, `#/fgo` 470 Servants); CLAUDE.md, "The other games' rosters", has how. They are
+holomems, `#/fgo` 470 Servants); AGENTS.md, "The other games' rosters", has how. They are
 the rest of the owner's plan of 20 September 2026 (a Hololive section beside the game is the
 one part of it not started). PtN's and FGO's card art is baked (143 mugshots, 6.1 MB; 470
 figures, 5.3 MB), and the three emblems are in; the owner approved those downloads on 11
@@ -17,7 +17,7 @@ hololive Dreams a sticker sheet with search and filters (54 busts from the game'
 site, approved 15 October 2026). Not built yet:
 
 - **A design of its own for each game.** The owner means them to differ. Path to Nowhere
-  is the first: its roster is a line-up wall (CLAUDE.md), built on 12 October 2026 to a
+  is the first: its roster is a line-up wall (AGENTS.md), built on 12 October 2026 to a
   brief the owner confirmed. hololive Dreams is the second: a sheet of all 54 stickers and a
   birthday calendar (the album and grid built on 15 October 2026 were taken out on 17
   October at the owner's ask). Its game itself has a Songs page (215 songs, 157 jackets from its official site,
@@ -27,7 +27,7 @@ site, approved 15 October 2026). Not built yet:
   (`#/holodori`; the sheet moved to `#/holodori/holomems`), a Gachas page (a record kept by
   hand from holodori.best, `scripts/lib/holodori-gachas.mjs`) and each holomem's membership
   stickers. Endfield's roster is a showcase and FGO's a summoning circle with the game's
-  frames, built on 22 October 2026 from a canvas of three directions each (CLAUDE.md).
+  frames, built on 22 October 2026 from a canvas of three directions each (AGENTS.md).
   A Sinner's page is in the same world, and the wall is set in Barlow Condensed.
 - **What the line-up wall still wants:**
   - **The placard face as WOFF2.** The two TTFs are 213 KB; a Latin-only WOFF2 of each
@@ -48,7 +48,7 @@ site, approved 15 October 2026). Not built yet:
   the interrogation pictures are 399 files and about 1.4 GB. (The originals, for the cards,
   are baked: 142 files.)
 - **Path to Nowhere's release record is kept by hand** (`scripts/lib/ptn-record.mjs`, read
-  off S1N on 12 October 2026; CLAUDE.md has how and why). Each release wants a line added:
+  off S1N on 12 October 2026; AGENTS.md has how and why). Each release wants a line added:
   the day of the Sinner's first Global banner, from the Archive tab of `s1n.gg/banners`,
   and their names as the wiki titles their pages. The build says so when the roster has a
   Sinner the record lacks. Its last line is 8 October 2026 (Phanuel, Evie); S1N lists five
@@ -97,7 +97,7 @@ site, approved 15 October 2026). Not built yet:
   machine after a day of probing it (for about 10 minutes at first, hours in all), and to
   GitHub's runner for a whole deploy. The build waits and asks again, and then reads
   `scripts/lib/ptn-bili-snapshot.json`, a tracked copy of what that wiki last gave whole
-  (CLAUDE.md has it). **Its upkeep is yours**: a new Sinner or an edited page reaches the
+  (AGENTS.md has it). **Its upkeep is yours**: a new Sinner or an edited page reaches the
   site only once a build that read the wiki live has rewritten the snapshot and it is
   committed, so after the game's patch days run `npm run build:index:ptn` locally and commit
   the file. The deploy log says `from the snapshot of the Chinese wiki` when it was used.
@@ -169,6 +169,12 @@ site, approved 15 October 2026). Not built yet:
 - **The drawer shows the short names** (PtN, Holodori, FGO) where it has room for the full
   ones.
 
+### hololive Dreams — combine Holomems and Members
+
+The owner's ask (14 December 2026, while the Hololive page was being redesigned): hololive Dreams'
+holomem pages and its Members page (`#/holodori/members`, the cards) need combining into one.
+Not started; nothing decided yet about which address survives or how a holomem's cards sit.
+
 ### Astro hybrid for the website
 
 A phase-by-phase plan is in `PLAN-astro-hybrid.md` (written 22 October 2026, not started): Astro for the shell and the read-mostly pages, the existing views kept as client scripts, the extension untouched. It has two go/no-go gates, and the cheaper fallback is on-demand loading of each game inside the webpack build (about 74% of `app.js` is bundled JSON).
@@ -179,7 +185,7 @@ The second game has a sidebar tile (Endfield Industries' emblem), a roster (`#/e
 operators as a showcase of one at a time and a filmstrip, on the game's paper, with name search and a filter panel for class, element,
 weapon, rarity and faction) and a first dossier page (`#/endfield/op/<id>`: splash art, name,
 class / element / weapon, quote, the profile facts, tags), all baked from `endfield.wiki.gg`.
-CLAUDE.md has how. Not built yet, roughly in the order worth doing:
+AGENTS.md has how. Not built yet, roughly in the order worth doing:
 
 - **The dossier's sections from the payload.** The build already bakes
   `endfield/operator-details/<id>.json` for all 33 (the rest of the file, attributes at six
@@ -402,7 +408,7 @@ Not blocked on anything; needs a design pass rather than investigation.
 logo on the card back and in the detail header, in place of the Rhodes Island badge the game
 files them under. The four files are in `scripts/collab-logos/` (not `design/source/`, which
 turned out to be gitignored whole, so the deploy build could not have read them there);
-CLAUDE.md has how they are baked and wired. Rainbow Six Siege keeps the game's own badge.
+AGENTS.md has how they are baked and wired. Rainbow Six Siege keeps the game's own badge.
 
 | Collab | Wikimedia Commons file | Shape |
 |---|---|---|

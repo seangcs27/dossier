@@ -1,6 +1,6 @@
-# CLAUDE.md
+# AGENTS.md
 
-This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+This file provides guidance to coding agents (OpenCode, Claude Code and others) working in this repository. `CLAUDE.md` imports it, so the two never drift.
 
 ## Project Overview
 
@@ -11,7 +11,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
    deployable to GitHub Pages. It also carries four more games: **Arknights: Endfield**, as
    a roster and a first dossier page (see "Endfield" below), **Path to Nowhere**, as a
    roster with search and filters and a dossier per Sinner, **hololive Dreams**, as a
-   front page, a sticker sheet of its cast with search and filters, its songs, its cards, its gachas and a page per holomem, beside it
+   front page, its songs, its cards, its gachas and a page per holomem, beside it
    a **Talent** section of every active hololive talent and her outfits, with the calendar of their
    days (see "The Talent section"), and **Fate/Grand Order**, as a roster
    with a summoning circle for its classes, search and filters, and no dossier yet (see "The
@@ -166,7 +166,8 @@ icons/             ← extension + favicon PNGs; 7 Wiš'adel variants per size (
   holodori/type-<type>.webp  ← hololive Dreams' three card type icons, 64px, from Gamerch (tracked)
   holodori/avatars/<id>.webp  ← each hololive talent's YouTube avatar, 256px, the face the pages show (63, tracked)
   holodori/motif/<asset>.webp  ← each holomem's mascot as line art, 256px, from the game's asset catalog (tracked)
-  holodori/cutout/card-<id>.webp  ← Shiori Novella's figure cut out of her card art for the Hololive page (4, 108 to 153 KB; baked by hand, scripts/lib/holodori-cutouts.py records the run; tracked)
+  holodori/cursor-04013.png  ← the Hololive page's cursor over Shiori's print: her emblem in her purple, 48px (tracked)
+  holodori/cutout/card-<id>.webp  ← Shiori Novella's figure cut out of her card art, shown on the Hololive page until 14 December 2026 and unused since (4, 108 to 153 KB; baked by hand, scripts/lib/holodori-cutouts.py records the run; tracked)
 docs/              ← local process docs (gitignored)
 TODO.md            ← running backlog
 site/              ← the Astro site (an npm workspace), the deployed web target since 3 November 2026
@@ -215,6 +216,7 @@ src/
       holodori/cards.json        ← its cards (192): name, holomem, rarity, type, outfit, bundled into the web target
       holodori/card-art/<id>.webp   ← each card's portrait, 256x512 (192), copied as static files
       holodori/card-full/<id>.webp  ← each card's illustration at 1024 wide (192), copied as static files
+      holodori/card-hd/<id>.webp    ← the Hololive page's four cards of Shiori whole, 1820 wide, copied as static files
       holodori/card-details/<id>.json  ← 192 card payloads: stats by level, blooms, skills, voice lines, dialogues
       holodori/holomem-details/<id>.json  ← 54 holomem payloads: her voice lines by the game's groups (2,960 in all), copied as static files
       holodori/gachas.json       ← the gacha record (17 entries), bundled into the web target
@@ -265,7 +267,7 @@ src/
                       search box's and filter tab's handling every roster shares
     router.ts       ← hash routing (#/ , #/op/<id> , #/events , #/events/pools ,
                       #/events/calendar , #/endfield , #/endfield/op/<id> , #/ptn ,
-                      #/ptn/sinner/<id> , #/holodori , #/holodori/holomems ,
+                      #/ptn/sinner/<id> , #/holodori , #/holodori/holomems (the old address, the Talent page) ,
                       #/holodori/gachas , #/holodori/songs , #/holodori/calendar ,
                       #/holodori/members , #/holodori/cards (the old address) , #/holodori/card/<id> ,
                       #/holodori/holomem/<id> , #/hololive , #/hololive/talent ,
@@ -335,7 +337,7 @@ src/
                       showcase and its panel; the dossier's rules on that paper
     _ptn.scss / _fgo.scss  ← PtN's roster, a world of its own (the line-up wall), and its dossier's
                       own rules; FGO's world (Chaldea navy and gold), its summoning circle and its frames
-    _holodori.scss  ← hololive Dreams' world: its front page, the sticker sheet, its calendar, songs, cards,
+    _holodori.scss  ← hololive Dreams' world: its front page, its calendar, songs, cards,
                       gachas and a holomem's page
     views/
       grid.ts       ← operator grid, live search, filter popover
@@ -759,8 +761,8 @@ variables and does not persist across popup close/reopen.
 Vanilla TS, no framework. Hash-routed: `#/` shows the operator grid; `#/op/<id>` shows the
 operator dossier; `#/events` shows the Global event schedule; `#/endfield` and
 `#/endfield/op/<id>` are the second game's roster and dossier; `#/ptn` and
-`#/ptn/sinner/<id>` are Path to Nowhere's; `#/holodori` is hololive Dreams' front page, `#/holodori/holomems` its
-sticker sheet, `#/holodori/songs`, `#/holodori/members` (`#/holodori/cards` until 8 December 2026; the Astro site answers the old path with a redirect page, which `site-check.mjs` passes over) and `#/holodori/gachas` its game's songs, cards and gachas, `#/holodori/card/<id>` a card's page and
+`#/ptn/sinner/<id>` are Path to Nowhere's; `#/holodori` is hololive Dreams' front page, `#/holodori/holomems` the old
+address of its sticker sheet (retired 13 December 2026; it lands on the Talent page), `#/holodori/songs`, `#/holodori/members` (`#/holodori/cards` until 8 December 2026; the Astro site answers the old path with a redirect page, which `site-check.mjs` passes over) and `#/holodori/gachas` its game's songs, cards and gachas, `#/holodori/card/<id>` a card's page and
 `#/holodori/holomem/<id>` a holomem's page;
 `#/fgo` is the roster of the one game that has nothing else yet. Every link to `#/`
 (the wordmark, the Arknights tile, Operators, a breadcrumb) is taken over on a plain click
@@ -1945,13 +1947,7 @@ ranges, costs and voice lines are the Chinese wiki's (above).
 **Hololive** (1 December 2026, the owner's ask: a Holojang section, with it and hololive
 Dreams under one "Hololive"). The sidebar tile that read Holodori reads Hololive and opens
 `#/hololive`, a page with a way into each game and no section links; the tile stays lit on
-both games' pages and the Talent section's (below), whose band runs under the two halves. **That page is the window in two halves** (5 December 2026, the owner's
-pick of direction A of a critique, "with the title case": its own words say "Hololive Dreams",
-where the rest of the site still says "hololive Dreams"): hololive Dreams on its dotted sky
-with Shiori Novella, one of her four cards on every visit, her figure cut out of the card's illustration and standing on the half's sky in its bottom right corner (the card crops her at its foot, which meets the half's; 9 December 2026, the owner's approval of the cut-outs and their ask to shuffle them). The cut-outs are `icons/holodori/cutout/card-<card id>.webp` (four, 108 to 153 KB, tracked), her figure at the 1820px art's own size, less what is transparent round it: her three ★5s (Library Inquisitor, Archived Night Pool, Lured by Candlelight) stand in the corner, sized by the half's height (64%, and 56% for the Library card, whose hat would reach the blurb, and never taller than the half less 300px, the room its words take, since the Talent band made the half shorter; 520px when stacked, with 380px of room made above the buttons for her face), and the ★4 Unmasked Performance is a close-up of her face that runs across the half's foot instead (`width: 100%` on a desktop, 440px at `right: -41%` on a phone), its top 90px feathered into the sky in the baked alpha, since the art crops her head at its frame. **They are baked once by hand, not by the build**, from the CDN's full-size illustration (`img_card_full_<id>_unsquished.webp`), with rembg (`isnet-anime` and `birefnet-general-lite`; neither is clean alone) and a mask script that joins the two inside shapes set by hand and takes the water gun by colour (`scripts/lib/holodori-cutouts.py`, a record of the run): one model keeps what the other drops, and the other way round. The Pool card took three passes (the script's foot has the third, run on the second's output), since neither model reads its water gun or its arms against the city's lights: near the gun what is kept is what has the toy's colours or her own (its green, saturated blue and orange, her skin, the dark lines beside them), closed and filled, so the fireworks' sparks and the sky through the trigger guard and between her fingers are left out; by her left wrist the background is what is neither her skin nor a lace and joins the open sky (a lit building stands behind the laces, which isnet otherwise keeps as a faint grid of windows); and where her upper arm meets the raised forearm, which both models cut into, the skin is taken inside its outline read off the art. The light theme's sky showed what the dark one hid (10 December 2026, the owner's screenshot): the card cuts her hair off flat at its top, so its top 24 rows fade into the sky as the ★4's do; violet night sky kept opaque between her loose strands and beside her hair is taken out where it joins the open background; her left forearm's edge is a curve fitted to the art's outline; and each semi-transparent edge pixel takes the colour of the nearest solid one, since the art's own edge pixels carry the night sky and read as a dark rim on a pale page. The same day the gun hand's dark purple outline was made a neutral dark, and the Library and Candlelight cards, whose hats the card also crops flat, got the same 24-row fade at the top. **A fourth pass on the Pool card** (10 December 2026, the owner's screenshots of the gun, the hair beside it, the strands under her arm, a hole in the side lacing and the thigh ribbon): the models read fine detail far better on a close-up crop than on the whole card, so BiRefNet was run again on four crops (the gun, the hair to its left, the armpit, the ribbon) and its masks laid over the third pass's there; the gun's mask is thinned of the fireworks' streaks and its tank's top and right edges cut on the straight lines the art draws, the clip's hooked end, which no model keeps, is taken by its blue, and the lacing window and a nail have their holes filled. **A fifth pass** (11 December 2026, the owner's ask: the gun and the hand holding it): the hand is BiRefNet's on a close-up of it alone (its lit left edge, all four nails, the outline, the cuff's tip), with the fourth pass kept wherever the art is the toy's green or blue and at the lit tip of her thumb, which that crop drops; along the green barrel the sky's white glow past the art's own lime-yellow lit edge is cut, and the edge, a straight line in the art, is fitted and drawn anti-aliased; a firework streak on the bracket under the tank is cleared. **The ★3 is not cut out**: its "Shiori / Advent" wordmark is baked across her chest, so no mask can separate her from it. A new card's cut-out is the same steps by hand. The page is drawn the same at every build, so it carries the four addresses on the image (`data-pool`) and `hololive-cast.ts` (`pickShowcase`) picks one when the page opens, naming the card it drew on the image (`data-card`, `5-uniq-0083`) for the rules that place one card differently from another; with no script nothing shows. The words and buttons stand over her (7 to 9 December 2026, the owner's asks: card tiles, which had replaced busts that read as cropped, then cut-out key art, then masked illustrations the owner threw out as an abomination, then a card framed whole, then a first pass at cutting her out of each card that looked bad, since every card crops her at its frame and bakes in its background; then the key art, while the ★5 cut-outs were made again from the full-size art; the frame is the Members page's tile now). One flaw is left: every card cuts her at its left or lower edge, which the half's own edge hides only where the two meet Holojang
-on its site's pastel violet with seven mahjong tiles fanned (`TILES`); each with its title
-lettered, a line on what is there, a sun "Open …" link stretched over the half and its pages
-as buttons. Stacked under 760px; both halves restated for the dark theme. **A pill after the wordmark crosses to the other game** (`#nav-sister`, `.brand` in `index.html`, set by `showShell`; 4 December 2026, the owner's ask): "Holojang" on hololive Dreams' pages, "Hololive Dreams" (title case, the owner's ask of 7 December 2026) on Holojang's, none on the Hololive page or the Talent section's; outside the `<h1>`, so the heading stays "Dossier", and under 360px its arrow alone. **Holojang's section** is its characters (`#/holojong`: each as a mahjong
+both games' pages and the Talent section's (below), whose sticker runs wide above the two games'. **That page is Shiori Novella's holo print** (14 December 2026, the owner's design, worked out with impeccable over two days of mocks in place of a scrapbook of three stickers; `render/hololive-html.ts` draws it, `hololive-hub.ts` moves it, styles under `.hl-` in `_holodori.scss`). One drawing in one unit, `--u`, a 1440x900 window's pixel scaled to the room under the topbar (`container-type: size` on `.hl-page`, the window less the topbar's measured 77px), so a 1440p or 32" screen shows the same page larger; `hololive-hub.ts` reads the unit off `.hl-unit`. **The print** is one of her four cards' own illustrations (`HUB_CARDS`, one per visit) in a photograph's square white border, shaped to the card (Archived Night Pool near square, Library Inquisitor and Lured by Candlelight 4:3, Unmasked Performance 16:9 and lifted), as large as the room the name and the sections leave and running a little under them. It tilts toward the pointer (9°) under a faint holographic film that shifts with the angle, its cursor her emblem (`icons/holodori/cursor-04013.png`, the game's mascot line art for her, `icons/holodori/motif/04013.webp`, in her purple with a die-cut edge; there is no official Novelite icon). **Her autograph** is the game's signature video (`mov_card_sign_<asset>`, from HolodoriDB's CDN): its top half is the writing in colour and its bottom half a matte, so each of its two pieces (her line, her name; boxes in the 1280x720 frame read off the videos, `parts`) is cut out of every frame onto two canvases and composited as the card page's reveal does, writing itself when the page opens and again each time the pointer comes onto the print, and stopping on the frame before the video's fade; it sits as near the photo's bottom-right corner as nothing covers, her line over her name or beside it. The ★4 has none in the game. **Two or three of her membership stickers** are stuck at random on the photo, raised off it so they ride the tilt, never on her (`fig`, her box in the art), the autograph or under a section. On a screen where the print is wider than the 1024px copy it loads `holodori/card-hd/` (the four at 1820, baked by the build: the owner's ask to serve them from this site). **Her name** and "Open Hololive Dreams" stand at the top left. **Talent** (top right) is a card with talents in their outfits standing on its floor, their heads over its top, as many as its width holds, picked at random from all 70 with one of each one's outfits; each is a link to her page and hops under the pointer. **The Calendar** (bottom left) is a tear-off desk pad: today's date, who has a birthday or debut anniversary today and the next ones, by the reader's clock, from hololive Dreams' talent with their avatars; the sheet lifts under the pointer onto the next date. **Holojang** (bottom right) is nothing but mahjong tiles drawn as 3D blocks on a table tilted toward the reader (an ivory body and a blue back, the owner's angle from a photo): at rest one hololive tile (the triangle, white on the blue back); under the pointer it slides back along the line and eight Holojang characters' tiles (a hand dealt at random from the 37) slide out of its right side one after another, run along the line, once round a loop standing over it and on to their places, the hololive tile coming home; parked, they turn over to H O L O J A N G in white on blue and an arrow's tile is put down at the end; the pointer leaving plays it back, faster. The motion is sampled from one path per tile into Web Animations keyframes. **The hololive tile cannot stay still** (the owner asked; three tries broke the loop): H parks right beside it, so the loop has to sit there, and the run before the loop only has room behind it. Every way in is an arrow (no "Open" words) with its link stretched over the object; nothing on the page drags. **A phone (760px and under)** stacks it in a 480px column's unit: the print, the name, Talent, Holojang (played once as it comes into view, there being no pointer) and the Calendar. Both themes: the Talent card and the pad go navy in the dark. The four hand-made cut-outs of her (`icons/holodori/cutout/`, below) are no longer shown: the owner chose the cards' own art with the signature on 13 December 2026. **A pill after the wordmark crosses to the other game** (`#nav-sister`, `.brand` in `index.html`, set by `showShell`; 4 December 2026, the owner's ask): "Holojang" on hololive Dreams' pages, "Hololive Dreams" (title case, the owner's ask of 7 December 2026) on Holojang's, none on the Hololive page or the Talent section's; outside the `<h1>`, so the heading stays "Dossier", and under 360px its arrow alone. **Holojang's section** is its characters (`#/holojong`: each as a mahjong
 tile with its favourite gift, then the eight gift sets with who likes each, and what a
 character unlocks) and the guide, as the section links Characters and Guide, with a footer of
 its own. Both pages are `render/hololive-html.ts` and `views/hololive.ts`, in hololive
@@ -2022,7 +2018,7 @@ triangle; the cake
 is ours still, a search of the game's stamps and items and of the web that day finding no
 hololive one; an anniversary's "in N days" carries the birthdays' `data-bday` hook with the
 debut's month and day, so `freshen()` sets it with no rule of its own),
-and the six newest songs. The sticker sheet is `#/holodori/holomems`.
+and the six newest songs. Its first tile leads to the Talent section's line-up, where the sticker sheet's did until 13 December 2026.
 `scripts/build-holodori-index.mjs` reads six tables of HolodoriDB's dump of the game's
 master database from `raw.githubusercontent.com` (`HolodoriDB/holodori-db-eng-diff`, one of
 six per-language repositories that are each the whole database; a bot refreshes them every
@@ -2047,7 +2043,8 @@ owner chose these pictures after being told that the game's guidelines bar repro
 promotional material without permission, and approved the download on 15 October 2026 (54
 pictures, about 1.6 MB, baked to 750 KB). The footer credits both sources.
 
-**The roster is a sheet of stickers** (`draw` in `views/holodori.ts`, `_holodori.scss`); its
+**Retired 13 December 2026** (see "The Talent section"): what follows is the sheet as it was, kept for its history; its code was deleted.
+**The roster was a sheet of stickers** (`draw` in `views/holodori.ts`, `_holodori.scss`); its
 calendar has a page of its own, below. It began on 15 October 2026
 as a sticker album, the owner's pick from the fifth hand of directions, with the category's
 grid beside it; the sheet came before both on 16 October, and on 17 October the owner had
@@ -2600,8 +2597,13 @@ Built 8 December 2026, the owner's picks of `PLAN-talent-section.md` (research, 
 decisions). Under the Hololive tile, beside hololive Dreams and Holojang: every **active**
 hololive talent (70: the game's 54, the 13 of `holodori-outside.mjs`, and holoAN's 3 announcers)
 and the calendar of their days. Its section links are the calendar icon (`#nav-calendar`, which
-was hololive Dreams') and Talent; the sister pill is hidden on its pages. hololive Dreams keeps
-its own 54 as **Member** (`#/holodori/holomems`), the owner's word for it.
+was hololive Dreams') and Talent; the sister pill is hidden on its pages. hololive Dreams kept
+its own 54 as **Member** (`#/holodori/holomems`) until 13 December 2026, when the owner had it
+retired for this section: the address lands on the line-up (the router, and Astro's `redirects`),
+a holomem's page leads back to her own Talent page, and hololive Dreams' pages lead with the crown,
+Songs, Members and Gacha Banner (`operatorsLink` hidden there in `showShell`). Its view
+(`views/holodori.ts`, the sheet of her two cards, the next-birthday loop and the spotlight) and
+its styles were deleted; git has them.
 
 - **The line-up** (`#/hololive/talent`, `talentLineupHtml`): a stage to each group, in the
   official site's order, flowing on beside the last where there is room; every talent standing
@@ -2650,8 +2652,7 @@ empty one written.
 
 The calendar moved here from hololive Dreams (`#/hololive/calendar`); its old address is a second
 Astro page of the same view (`site/src/pages/holodori/calendar.astro`), so links to it still land.
-The Hololive page has a third band under its two halves, Talent, with seven talent standing
-(`LINEUP` in `render/hololive-html.ts`, picked by hand).
+The Hololive page's Talent card stands talents picked at random, each in one of her outfits (`hololive-hub.ts`).
 
 Not built: the official background art (`bg_`), the swatch thumbnails, the wiki's outfits on a
 white ground, and the holoAN's birthdays (none is published).
@@ -2702,7 +2703,7 @@ it (`mountHolodoriCard(view, id, payload)`). `site/src/ported-routes.json` lists
 shoots them.
 
 **The rosters** (Phase 4, 25 October 2026; 456 pages): the Arknights grid at the root, then
-`endfield/`, `ptn/`, `holodori/holomems/`, `holodori/songs/`, `holodori/members/` and `fgo/`, each
+`endfield/`, `ptn/`, `holodori/songs/`, `holodori/members/` and `fgo/`, each
 the shell and its view's `mount*` called unchanged; their search, filters, look and order reset
 on each load until Phase 6. **The root is where every `#/…` link lands** through `<base>`, so its
 page sends the route on to its page (`site/src/lib/ported.ts`, `location.replace`), on load and
