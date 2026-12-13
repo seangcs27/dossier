@@ -25,7 +25,7 @@ export type EventsTab = 'list' | 'pools' | 'calendar';
 
 // The games whose roster is card.ts's page, at '#/' and the game's name. Path to Nowhere
 // has a dossier under its own as well.
-const ROSTER_GAMES = ['ptn', 'holodori', 'fgo'] as const;
+const ROSTER_GAMES = ['ptn', 'fgo'] as const;
 type RosterGame = (typeof ROSTER_GAMES)[number];
 
 export function parseHash(hash: string): Route {
@@ -53,7 +53,8 @@ export function parseHash(hash: string): Route {
   if (jong) return { view: 'holojong-character', id: decodeURIComponent(jong[1]) };
   // hololive Dreams opens on its front page; its roster of the game's members is a page under it.
   if (hash === '#/holodori') return { view: 'holodori-home' };
-  if (hash === '#/holodori/holomems') return { view: 'holodori' };
+  // Its Member sheet was retired on 13 December 2026 for the Talent section, where its address lands.
+  if (hash === '#/holodori/holomems') return { view: 'talent' };
   if (hash === '#/holodori/gachas') return { view: 'holodori-gachas' };
   if (hash === '#/holodori/songs') return { view: 'holodori-songs' };
   if (hash === '#/holodori/members' || hash === '#/holodori/cards') return { view: 'holodori-cards' }; // cards: its address until 8 December 2026

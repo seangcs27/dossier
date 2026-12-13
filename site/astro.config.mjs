@@ -15,7 +15,10 @@ export default defineConfig({
   outDir: '../dist/astro',
   integrations: [assets(), preload()],
   // A page's old address, kept so that a link to it still lands (static: a page that redirects).
-  redirects: { '/holodori/cards': `${base.replace(/\/$/, '')}/holodori/members/` }, // renamed 8 December 2026
+  redirects: {
+    '/holodori/cards': `${base.replace(/\/$/, '')}/holodori/members/`, // renamed 8 December 2026
+    '/holodori/holomems': `${base.replace(/\/$/, '')}/hololive/talent/`, // retired 13 December 2026
+  },
   vite: {
     resolve: {
       // The SPA's own modules, which the pages import: '@web/render/…', '@web/shell'.

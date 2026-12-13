@@ -57,7 +57,6 @@ async function gameRoutes() {
     ],
     'hololive Dreams': [
       ['#/holodori', 'holodori-home'],
-      ['#/holodori/holomems', 'holodori'],
       ['#/holodori/songs', 'holodori-songs'],
       ['#/holodori/members', 'holodori-cards'],
       ['#/holodori/gachas', 'holodori-gachas'],

@@ -20,7 +20,7 @@ const GAMES = {
   arknights: { roster: '#/', cast: 'Operators' },
   endfield: { roster: '#/endfield', cast: 'Operators' },
   ptn: { roster: '#/ptn', cast: 'Sinners' },
-  holodori: { roster: '#/holodori/holomems', cast: 'Member' },
+  holodori: { roster: '#/hololive/talent', cast: 'Talent' },
   fgo: { roster: '#/fgo', cast: 'Servants' },
 };
 type Game = keyof typeof GAMES;
@@ -124,6 +124,9 @@ export function showShell(page: Route['view']): void {
   setCurrent(guideLink, own === guideLink);
   document.querySelector<HTMLElement>('.sections')!.hidden = hub;
   eventsLink.hidden = game !== 'arknights';
+  // hololive Dreams' cast is the Talent section's since its Member sheet was retired: its pages
+  // lead with the crown, Songs, Members and Gacha Banner.
+  operatorsLink.hidden = dreams;
   songsLink.hidden = !dreams;
   cardsLink.hidden = !dreams;
   gachasLink.hidden = !dreams;

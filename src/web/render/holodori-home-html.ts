@@ -3,6 +3,7 @@ import {
   gachaLogoUrl, getHolodoriCards, getHolodoriCharacters, getHolodoriGachas, getHolodoriSongs, getHolodoriTalent, type HolodoriSong,
 } from '../holodori-index';
 import { getHolodoriAnnouncements, type HolodoriAnnouncement } from '../holodori-news';
+import { getTalents } from '../talent-index';
 import { CAKE } from './holodori-calendar-html';
 import { birthdayText, daysAway, daysToBirthday, faceOf, holomemLinkAttrs, MONTHS, nextBirthday, ordinal, today } from './holodori-format';
 import { bannerHtml, isLive, upNext } from './holodori-gachas-html';
@@ -145,7 +146,7 @@ export function homeHtml(now: number, { disc, backs }: HomeOptions = {}): string
         <p class="hd-sub">Cover's rhythm game · its holomems, songs, cards and gachas</p>
       </header>
       <nav class="hh-links" aria-label="hololive Dreams">
-        ${linkHtml('#/holodori/holomems', members.length, 'Member', members.slice(0, 4).flatMap(c => faceOf(c).src ?? []), 'icons')}
+        ${linkHtml('#/hololive/talent', getTalents().length, 'Talent', members.slice(0, 4).flatMap(c => faceOf(c).src ?? []), 'icons')}
         ${linkHtml('#/holodori/songs', songs.length, 'Songs', newest.slice(0, 3).flatMap(s => s.jacket ?? []), 'jackets')}
         ${linkHtml('#/holodori/members', cards.length, 'Members', newCards.flatMap(c => c.art ?? []), 'cards')}
         ${linkHtml('#/holodori/gachas', banners.length, 'Gacha Banners', banners.slice(0, 2).map(g => gachaLogoUrl(g.gachas[0])), 'logos')}

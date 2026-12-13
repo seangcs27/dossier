@@ -6,7 +6,6 @@ import { mountEvents } from './views/events';
 import { mountEndfield } from './views/endfield';
 import { mountEndfieldDetail } from './views/endfield-detail';
 import { mountFgo } from './views/fgo';
-import { mountHolodori } from './views/holodori';
 import { mountHolodoriCalendar } from './views/holodori-calendar';
 import { mountHolodoriCard } from './views/holodori-card';
 import { mountHolodoriCards } from './views/holodori-cards';
@@ -54,8 +53,6 @@ function dispatch(): void {
     mountHolodoriHome(view);
   } else if (route.view === 'holodori-gachas') {
     mountHolodoriGachas(view);
-  } else if (route.view === 'holodori') {
-    mountHolodori(view);
   } else if (route.view === 'holodori-songs') {
     mountHolodoriSongs(view);
   } else if (route.view === 'holodori-cards') {
