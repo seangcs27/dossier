@@ -4482,6 +4482,8 @@ $jong-violet: #5d41e8;
 $jong-art: linear-gradient(160deg, #fff, #ece5ff);
 // The Hololive page's unit: a 1440x900 window's pixel, scaled (--u, on .hl-stage).
 @function u($n) { @return calc(#{$n} * var(--u)); }
+// When the Hololive page stacks into one column (hololive-hub.ts's STACKED is the same query).
+$hl-stacked: '(max-width: 760px), (max-aspect-ratio: 23/20), (max-height: 560px)';
 
 #{$world} {
   .jong-page .hd-head { padding-right: 0; }
@@ -4496,6 +4498,8 @@ $jong-art: linear-gradient(160deg, #fff, #ece5ff);
   .hl-page {
     container-type: size;
     position: relative;
+    // a tile's corner or a rotated card's must not widen the page into a sideways scroll
+    overflow-x: clip;
     // the window less the topbar (77px, measured; Path to Nowhere's wall does the same, --ptn-over)
     height: max(600px, calc(100dvh - 77px));
   }
@@ -5106,27 +5110,33 @@ $jong-art: linear-gradient(160deg, #fff, #ece5ff);
     @include dark { color: $ink-print; }
   }
 
-  // ── A phone: one column, the name, the print, and the three ways in under it ──
-  @media (max-width: 760px) {
+  // ── Stacked: one column, her name, the print, and the three ways in under it ──
+  // On a phone, and on any window the drawing would shrink in: a portrait one (a tablet held upright,
+  // a half-screen window) or a short one (a phone on its side). The column's unit is a 480px column's,
+  // capped at 600px wide so a tablet does not blow it up. hololive-hub.ts asks the same question ($hl-stacked).
+  @media #{$hl-stacked} {
     .hl-page { container-type: inline-size; height: auto; }
 
     .hl-stage {
-      --u: calc(100cqw / 480);
+      --u: calc(min(100cqw, 600px) / 480);
 
       position: relative;
       display: flex;
       flex-direction: column;
       gap: u(30);
+      max-width: 600px;
+      margin: 0 auto;
       padding: u(24) u(15) u(40);
     }
 
     .hl-name, .hl-deck, .hl-sec { position: relative; inset: auto; }
-    .hl-name { align-self: start; }
+    .hl-name { order: -1; align-self: start; }
     .hl-deck { height: u(300); margin: 0 u(6); }
     .hl-sec { align-self: center; }
     .hl-talent { margin-top: u(50); }
-    .hl-jong { height: u(230); rotate: 0deg; }
-    .hl-row { left: u(24); }
+    // only the row's height: the loop rises into the room above it, over the gap
+    .hl-jong { width: u(450); height: u(96); margin-top: u(20); rotate: 0deg; }
+    .hl-row { bottom: u(14); left: u(6); transform: perspective(u(1100)) rotateX(44deg) rotateZ(-14deg) scale(0.94); }
     .hl-cal { width: u(450); height: u(270); rotate: -1deg; }
     .hl-pad { grid-template-columns: u(124) 1fr; gap: u(14); padding: u(14) u(18) 0 u(20); }
   }

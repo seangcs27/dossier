@@ -33,8 +33,10 @@ const rng = (s: number) => (): number => {
   return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
 };
 const signUrl = (a: string): string => `${CDN}/resources/mov_card_sign_${a}.usm/mov_card_sign_${a}/mov_card_sign_${a}.h264.mp4`;
-// A phone stacks the page (the rules at the foot of the page's styles); nothing covers the print there.
-const phone = (): boolean => matchMedia('(max-width: 760px)').matches;
+// A phone, a portrait window and a short one stack the page into one column (the page's styles,
+// $hl-stacked: keep the two queries the same); nothing covers the print there.
+const STACKED = '(max-width: 760px), (max-aspect-ratio: 23/20), (max-height: 560px)';
+const phone = (): boolean => matchMedia(STACKED).matches;
 
 export function mountHololiveHub(root: ParentNode): void {
   const stage = root.querySelector<HTMLElement>('.hl-stage');
@@ -115,24 +117,107 @@ function print(stage: HTMLElement, data: Data, unit: () => number): () => void {
   };
   layout();
 
-  // Tilt toward the pointer, the film's colours shifting with it; no flip, no spin. Coming onto the
-  // photo, the autograph writes itself again.
-  const TILT = 9;
-  el.addEventListener('pointermove', e => {
-    if (e.pointerType === 'touch') return;
-    const r = el.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
+  tilt(el, write);
+  return layout;
+}
+
+// The print's tilt, the holo film's colours shifting with it; no flip, no spin. Three ways to it:
+// - a mouse: toward the pointer, and the autograph writes itself again as it comes onto the photo;
+// - a finger held on the photo (a quarter-second, without moving, which a scroll would be): toward
+//   the finger for as long as it stays, the page not scrolling meanwhile; lifting it does not open the link;
+// - the phone itself (the gyroscope): leaning it leans the photo, as a holo card is turned in the hand,
+//   about a resting angle that follows the hand slowly. Android gives the readings freely; an iPhone gives
+//   none until it is asked, so its first tap on the photo asks (and does not open the link), once.
+const TILT = 9;
+const MOTION_KEY = 'dossier-hl-motion';
+type OrientationCtor = typeof DeviceOrientationEvent & { requestPermission?: () => Promise<'granted' | 'denied'> };
+
+function tilt(el: HTMLElement, write: () => void): void {
+  const set = (x: number, y: number): void => {
+    x = clamp(x); y = clamp(y);
     el.classList.add('is-lit');
     el.style.setProperty('--ry', `${((x - 0.5) * TILT * 2).toFixed(2)}deg`);
     el.style.setProperty('--rx', `${(-(y - 0.5) * TILT * 2).toFixed(2)}deg`);
     el.style.setProperty('--px', `${(x * 100).toFixed(1)}%`);
     el.style.setProperty('--py', `${(y * 100).toFixed(1)}%`);
-  });
-  el.addEventListener('pointerenter', () => write());
-  el.addEventListener('pointerleave', () => {
+  };
+  const rest = (): void => {
     el.classList.remove('is-lit');
     for (const k of ['--rx', '--ry', '--px', '--py']) el.style.removeProperty(k);
+  };
+  const at = (cx: number, cy: number): void => {
+    const r = el.getBoundingClientRect();
+    set((cx - r.left) / r.width, (cy - r.top) / r.height);
+  };
+
+  // a mouse
+  el.addEventListener('pointermove', e => { if (e.pointerType !== 'touch') at(e.clientX, e.clientY); });
+  el.addEventListener('pointerenter', e => { if (e.pointerType !== 'touch') write(); });
+  el.addEventListener('pointerleave', e => { if (e.pointerType !== 'touch') rest(); });
+
+  // a finger held on the photo
+  let timer = 0, holding = false, swallow = false, start = { x: 0, y: 0 };
+  el.style.setProperty('-webkit-touch-callout', 'none');
+  el.addEventListener('contextmenu', e => { if (holding) e.preventDefault(); });
+  el.addEventListener('touchstart', e => {
+    const p = e.touches[0];
+    start = { x: p.clientX, y: p.clientY };
+    clearTimeout(timer);
+    timer = window.setTimeout(() => { holding = true; at(start.x, start.y); write(); }, 250);
+  }, { passive: true });
+  el.addEventListener('touchmove', e => {
+    const p = e.touches[0];
+    if (holding) { e.preventDefault(); at(p.clientX, p.clientY); return; }
+    if (Math.hypot(p.clientX - start.x, p.clientY - start.y) > 8) clearTimeout(timer);
+  }, { passive: false });
+  const lift = (): void => {
+    clearTimeout(timer);
+    if (!holding) return;
+    holding = false;
+    // the click a hold may end in is not a tap (a long press often ends in none, so this lapses)
+    swallow = true;
+    setTimeout(() => { swallow = false; }, 400);
+    if (!gyro) rest();
+  };
+  el.addEventListener('touchend', lift);
+  el.addEventListener('touchcancel', lift);
+
+  // the phone itself
+  let gyro = false, base: { b: number; g: number } | null = null, frame = 0, last = { b: 0, g: 0 };
+  const onTurn = (e: DeviceOrientationEvent): void => {
+    if (!el.isConnected) { removeEventListener('deviceorientation', onTurn); return; }
+    if (e.beta == null || e.gamma == null) return;
+    gyro = true;
+    // the screen's own axes: on its side, the phone's front-back lean is the photo's left-right
+    const angle = (screen.orientation?.angle ?? 0) % 360;
+    let g = e.gamma, b = e.beta;
+    if (angle === 90) [g, b] = [b, -g];
+    else if (angle === 270) [g, b] = [-b, g];
+    base = base ? { b: base.b + (b - base.b) * 0.02, g: base.g + (g - base.g) * 0.02 } : { b, g };
+    last = { b: b - base.b, g: g - base.g };
+    if (frame || holding) return;
+    frame = requestAnimationFrame(() => {
+      frame = 0;
+      if (!holding) set(0.5 + last.g / 40, 0.5 + last.b / 40);
+    });
+  };
+  const listen = (): void => addEventListener('deviceorientation', onTurn);
+  const Ctor = (window as unknown as { DeviceOrientationEvent?: OrientationCtor }).DeviceOrientationEvent;
+  const touch = navigator.maxTouchPoints > 0;
+  // Listened for from the start: Android (and Chrome anywhere) sends readings without asking. Only where
+  // none have come by the first tap, and the browser can be asked (an iPhone), is it asked, once.
+  if (touch && Ctor) listen();
+  const ask = (): boolean => touch && !gyro && typeof Ctor?.requestPermission === 'function' && !localStorage.getItem(MOTION_KEY);
+
+  // a tap: after a hold it does nothing; on an iPhone that has not been asked, it asks
+  el.addEventListener('click', e => {
+    if (swallow) { swallow = false; e.preventDefault(); return; }
+    if (!ask() || !Ctor?.requestPermission) return;
+    e.preventDefault();
+    Ctor.requestPermission().then(state => {
+      localStorage.setItem(MOTION_KEY, state);
+    }, () => localStorage.setItem(MOTION_KEY, 'denied'));
   });
-  return layout;
 }
 
 // Her autograph, as the game writes it: the signature video's top half is the writing in colour and
