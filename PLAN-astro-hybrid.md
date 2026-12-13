@@ -439,7 +439,7 @@ page stayed the SPA's: about 1.3 s faster on the phone, 0.1 s on desktop.
 ### Phase 8 — Cleanup · S
 Delete `webpack.web.js`, the CopyPlugin lists, `src/web/index.html`, `router.ts` and
 `index.ts`'s dispatch. Keep `webpack.ext.js`. Rewrite the router, sidebar and build sections
-of `CLAUDE.md`; close the items in `TODO.md`. Remove `/next/`.
+of `AGENTS.md`; close the items in `TODO.md`. Remove `/next/`.
 
 ## Route inventory (what must exist at the end)
 

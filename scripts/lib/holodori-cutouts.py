@@ -561,3 +561,140 @@ edge = (~solid) & (a > 0) & (dist <= 3) & ndimage.binary_dilation(zone, iteratio
 px[edge, :3] = px[iy[edge], ix[edge], :3]
 Image.fromarray(px).save('fix11.png')
 print('wrote fix11.png')
+
+
+# ==================================================================================================
+# Sixth pass on the swimsuit card (0083), 12 December 2026, the owner's ask: her body's outline. The art
+# draws a thin brown contour round her skin, and along about 40% of her skin edge the cut stopped on or
+# inside it, so the line came and went. Where her skin meets the cut's edge: the art's own contour within
+# 4px outside it is taken in, joined to her; where the art has none there (a lit rim, where the backlight
+# covers it) a line of its colour is drawn on the skin's outermost pixel. Skin edges only: hair, costume,
+# the gun and the laces keep what the fifth pass gave them. Over the fifth pass's fix11.png.
+# ==================================================================================================
+import numpy as np
+from PIL import Image, ImageFilter
+from scipy import ndimage
+
+s = '04013-5-uniq-0083-00'
+prev = np.asarray(Image.open('fix11.png').convert('RGBA')).copy()
+rgb = np.asarray(Image.open(f'src5/{s}.webp').convert('RGB')).astype(int)
+R, G, B = rgb[..., 0], rgb[..., 1], rgb[..., 2]
+mx = rgb.max(axis=2)
+a = prev[..., 3].astype(float)
+solid = a > 128
+
+skin = (R - B > 25) & (R > 170)
+skinzone = ndimage.binary_dilation(skin & ndimage.binary_erosion(solid, iterations=3), iterations=6)
+skinzone[:30] = False                                   # the faded top stays as it is
+# Her left forearm's inner edge, against a grey building the rule takes for line: the fourth pass
+# fitted its outline as a curve, which is carried on down to the laces below instead.
+fore = np.zeros(skinzone.shape, bool); fore[470:705, 560:665] = True
+skinzone &= ~fore
+line = (mx < 175) & (R >= B - 5) & (R >= G)             # the contour: a dark warm brown; the night is blue
+
+# the art's contour just outside the cut, where it touches her
+band = ndimage.binary_dilation(solid, iterations=4) & ~solid & skinzone
+add = ndimage.binary_propagation(solid, mask=solid | (band & line)) & ~solid
+# and its anti-aliased outer pixel, a mix of line and night, half in
+rim = ndimage.binary_dilation(add, iterations=1) & band & ~add & (mx < 200)
+
+new = solid | add
+ring = new & ~ndimage.binary_erosion(new) & skinzone
+bare = ring & skin & ~line                               # skin at the edge with no line under it
+inner = ndimage.binary_dilation(bare, iterations=1) & new & ~ring & skin & skinzone
+
+px = prev.copy()
+px[add, :3] = rgb[add]
+px[rim, :3] = rgb[rim]
+lc = np.array([107, 70, 72], float)
+px[bare, :3] = (rgb[bare] * 0.15 + lc * 0.85).astype('uint8')
+px[inner, :3] = (rgb[inner] * 0.6 + lc * 0.4).astype('uint8')
+a[add] = 255
+a[rim] = np.maximum(a[rim], 110)
+# The fourth pass's curve for the forearm's inner edge (x of the skin's end against y), on from row
+# 496 to where the laces cross it; past it only a lace (a neutral near-black) stays. Everything outside
+# the skin's end is the contour's colour, so no glow is left along it
+fit = (-4.55642489e-04, 7.13025894e-01, 3.25498960e+02)
+# (past row 638, where the curve was fitted to, by the skin's end measured every 4 rows; under row
+# 656 the laces wrap the wrist and it is left as it was)
+for y in range(496, 656):
+    e = np.polyval(fit, y) if y < 639 else np.interp(y, [638, 644, 648, 652, 656], [596, 598, 599, 601, 602])
+    xs_ = np.arange(int(e) - 1, int(e) + 18)
+    cap = np.clip(e + 2.2 - xs_, 0, 1) * 255
+    a[y, xs_] = np.minimum(a[y, xs_], cap) if y < 639 else cap
+    px[y, xs_[(xs_ > e - 0.5) & (xs_ < e + 3)], :3] = lc.astype('uint8')
+px[..., 3] = np.clip(a, 0, 255).astype('uint8')
+Image.fromarray(px).save('fix12.png')
+print('contour taken in', int(add.sum()), 'rim', int(rim.sum()), 'line drawn', int(bare.sum()))
+
+
+# ==================================================================================================
+# Seventh pass on the swimsuit card (0083), 12 December 2026, the owner's report that her hair's
+# edge looked lossy: its outer edge on the left was toothy with the sky in notches, and the top right,
+# where the fireworks were cut out row by row, was stepped. BiRefNet run on close-ups of the two
+# (crops3.py) has their outer edges clean; inside them the sixth pass's hair is kept (the close-up of
+# the left drops the grey hair within), and holes are filled. Over the sixth pass's fix12.png.
+# ==================================================================================================
+# crops3.py: her head and hair as close-ups, for both models (as crops.py).
+import pathlib
+from PIL import Image
+from rembg import new_session, remove
+src = Image.open('src5/04013-5-uniq-0083-00.webp').convert('RGB')
+CROPS = {'hairleft': (640, 30, 840, 460), 'hairtop': (900, 0, 1080, 220)}
+out = pathlib.Path('crops'); out.mkdir(exist_ok=True)
+for model in ('isnet-anime', 'birefnet-general-lite'):
+    sess = new_session(model)
+    for name, box in CROPS.items():
+        m = remove(src.crop(box), session=sess, only_mask=True)
+        full = Image.new('L', src.size, 0); full.paste(m.convert('L'), box[:2])
+        full.save(out / f'{name}-{model}.png'); print(name, model)
+
+import numpy as np
+from PIL import Image, ImageFilter
+from scipy import ndimage
+
+s = '04013-5-uniq-0083-00'
+prev = np.asarray(Image.open('fix12.png').convert('RGBA')).copy()
+rgb = np.asarray(Image.open(f'src5/{s}.webp').convert('RGB')).astype(int)
+H, W = rgb.shape[:2]
+a0 = prev[..., 3].astype(float)
+
+def crop(name):
+    c = np.asarray(Image.open(f'crops/{name}-birefnet-general-lite.png')).astype(float)
+    return np.clip((c - 40) / 160, 0, 1) * 255
+
+def rect(x0, y0, x1, y1):
+    m = np.zeros((H, W), bool); m[y0:y1, x0:x1] = True; return m
+
+a = a0.copy()
+mn = rgb.min(axis=2)
+R, B = rgb[..., 0], rgb[..., 2]
+for name, zone, depth in (('hairleft', rect(650, 115, 770, 345), 6), ('hairtop', rect(930, 24, 1075, 200), 8)):
+    inner = ndimage.binary_erosion(a0 > 128, iterations=depth)
+    new = crop(name) > 128
+    solid = (inner | new) & zone
+    if name == 'hairleft':  # the close-up drops a white lock the sixth pass has: added to it, not in its place
+        solid |= (a0 > 128) & zone
+    else:                   # the fireworks' sparks seen between and past her dark strands: near white
+        solid &= ~((mn > 175) & (B > R - 25))
+    solid = ndimage.binary_closing(solid, structure=np.ones((3, 3)), iterations=2) & zone
+    solid = ndimage.binary_fill_holes(solid)
+    lab, n = ndimage.label(solid)
+    sz = ndimage.sum(np.ones_like(lab), lab, index=np.arange(1, n + 1))
+    solid = np.isin(lab, np.nonzero(sz > 30)[0] + 1)
+    solid |= (a0 > 128) & ~zone          # blurred with what stands round the zone, so no seam shows at its edge
+    soft = np.asarray(Image.fromarray((solid * 255).astype('uint8')).filter(ImageFilter.GaussianBlur(0.7))).astype(float)
+    z = np.asarray(Image.fromarray((zone * 255).astype('uint8')).filter(ImageFilter.GaussianBlur(3))).astype(float) / 255
+    a = a * (1 - z) + soft * z
+a = np.clip(a, 0, 255).astype('uint8')
+
+px = prev.copy()
+zones = rect(650, 115, 770, 345) | rect(930, 24, 1075, 200)
+px[zones, :3] = rgb[zones]
+px[..., 3] = a
+solid = a >= 250
+dist, (iy, ix) = ndimage.distance_transform_edt(~solid, return_indices=True)
+edge = (~solid) & (a > 0) & (dist <= 3) & ndimage.binary_dilation(zones, iterations=4)
+px[edge, :3] = px[iy[edge], ix[edge], :3]
+Image.fromarray(px).save('fix13.png')
+print('wrote fix13.png')

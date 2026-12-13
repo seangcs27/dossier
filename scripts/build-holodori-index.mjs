@@ -401,6 +401,11 @@ const CDN = 'https://cdn.holodori.dev/assets/assetbundles';
 const CARD_THUMB_DIR = path.join(outDir, 'card-art');
 const CARD_FULL_DIR = path.join(outDir, 'card-full');
 const CARD_DETAIL_DIR = path.join(outDir, 'card-details');
+// The cards the Hololive page's print shows (render/hololive-html.ts, HUB_CARDS: keep the two
+// together), baked again whole, 1820 wide: on a 1440p screen the print is wider than the 1024px copy
+// (the owner's ask, 14 December 2026, to serve them from this site and not from the CDN).
+const CARD_HD_DIR = path.join(outDir, 'card-hd');
+const HUB_CARDS = ['04013-5-uniq-0083-00', '04013-5-uniq-0052-00', '04013-5-uniq-0123-00', '04013-4-cmmn-0000-00'];
 // The full illustration as the card's page shows it, at most this wide.
 const CARD_FULL_W = 1024;
 // A card's voice lines, in the order holodori.best lists them, and what each is called.
@@ -565,6 +570,8 @@ async function addCardArt(list) {
     original => sharp(original).webp({ quality: 80 }).toBuffer());
   const fulls = await bakeImages('holodori card illustrations', CARD_FULL_DIR, of('full', '_unsquished'),
     original => sharp(original).resize({ width: CARD_FULL_W, withoutEnlargement: true }).webp({ quality: 80 }).toBuffer());
+  await bakeImages('holodori card illustrations, full size', CARD_HD_DIR, of('full', '_unsquished').filter((_, i) => HUB_CARDS.includes(list[i].asset)),
+    original => sharp(original).webp({ quality: 82 }).toBuffer());
   for (const c of list) if (thumbs.has(c.id)) c.art = `holodori/card-art/${c.id}.webp`;
   for (const c of list) if (fulls.has(c.id)) c.full = `holodori/card-full/${c.id}.webp`;
 }

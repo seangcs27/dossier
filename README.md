@@ -217,7 +217,7 @@ Only the first is read, by the deploy. The other two are not a fallback: no page
 them. The assets are not in the repo itself (about 1.7 GB, and GitHub Pages caps a site at
 1 GB). **Hosting them ourselves on object storage is planned, not built**
 ([PLAN-asset-hosting.md](PLAN-asset-hosting.md), 9 November 2026): until it is, the backups
-are the only copy. [CLAUDE.md](CLAUDE.md) ("Where the pictures and media live") has the
+are the only copy. [AGENTS.md](AGENTS.md) ("Where the pictures and media live") has the
 numbers and the reasoning.
 
 ---
@@ -249,7 +249,7 @@ dossier/
 │   └── build-design-previews.mjs # Component previews for design review
 ├── .github/workflows/
 │   └── deploy-pages.yml          # Build, check, deploy: every push and every 6 hours
-├── CLAUDE.md                     # The detailed notes: decisions, sources, how each page works
+├── AGENTS.md                     # The detailed notes: decisions, sources, how each page works
 ├── TODO.md                       # The running backlog
 ├── PLAN-astro-hybrid.md          # The move onto Astro, by phase
 ├── PLAN-asset-hosting.md         # Hosting the source art and media ourselves (planned)

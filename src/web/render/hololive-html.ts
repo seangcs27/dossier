@@ -1,5 +1,5 @@
 import { crumbsHtml, escHtml } from '../format';
-import { getHolodoriCharacters } from '../holodori-index';
+import { getHolodoriCards, getHolodoriCharacters, getHolodoriSongs, getHolodoriTalent } from '../holodori-index';
 import { AFFECTION, AFFINITY_UNLOCKS, AFFINITY_WAYS, GIFTS, GROUPS, UNLOCKS, type Gift, type Member } from '../holojong-members';
 import { LINKS } from '../holojong-links';
 import { PROFILES } from '../holojong-profiles';
@@ -18,68 +18,100 @@ const members = GROUPS.flatMap(([, list]) => list);
 const portrait = (id: string, alt = ''): string =>
   `<img src="icons/holojong/art/${id}.webp" alt="${escHtml(alt)}" width="480" height="644" loading="lazy" decoding="async" onerror="this.remove()">`;
 
-// The Hololive page: the window in two halves, a game to each in its own look. A half is one
-// link (its sun button, stretched over the half), with its pages as buttons over that.
-// The holomem the hololive Dreams half shows: Shiori Novella, one of her cards on every visit, her
-// figure cut out of the card's illustration (icons/holodori/cutout/; the card's id follows `card-`).
-// Her three ★5s stand in the corner; the ★4 is a close-up, which runs across the half's foot
-// instead. The page draws no picture, since it is drawn the same at every build: it carries the
-// four here and hololive-cast.ts picks one when the page opens. Picked by the owner.
-const SHOWCASE = [
-  '04013-5-uniq-0052-00',
-  '04013-5-uniq-0083-00',
-  '04013-5-uniq-0123-00',
-  '04013-4-cmmn-0000-00',
-];
-// The Talent section's line-up, in their debut outfits, picked by hand from its slugs.
-const LINEUP = ['tokino-sora', 'shirakami-fubuki', 'houshou-marine', 'ouro-kronii', 'kobo-kanaeru', 'todoroki-hajime', 'rindo-chihaya'];
-const TILES = ['chr-00001', 'chr-00006', 'chr-00015', 'chr-00031', 'chr-00022', 'chr-00036', 'chr-06002'];
+// ── The Hololive page ──
+// Shiori Novella's holo print in the middle, her name and the way into hololive Dreams beside it,
+// and the other three ways in stuck round it, over its edges (13 and 14 December 2026, the owner's
+// design, worked out in a mock over two days):
+// - the print is one of her cards' own illustrations, in a photograph's white border, shaped to the
+//   card (a portrait or a landscape), with her autograph written in its corner as the game writes it
+//   and two or three of her membership stickers stuck on it; it tilts toward the pointer under a
+//   faint holographic film;
+// - Talent, a line-up of talents in their outfits standing on its card;
+// - Holojang, a hololive mahjong tile: under the pointer the tiles come out of it, run round a loop
+//   and park as H O L O J A N G, then turn over;
+// - the Calendar, a tear-off desk pad with today and the next two dates.
+// The page is drawn the same at every build; what is picked per visit (her card, the stickers, the
+// line-up, the Holojang hand) and what the reader's clock decides (the calendar) is hololive-hub.ts's,
+// from the data carried in #hl-data.
 
-const pagesHtml = (label: string, pages: [string, string][]): string => `
-  <nav class="hl-pages" aria-label="${label}">
-    ${pages.map(([href, name]) => `<a href="${href}">${name}</a>`).join('')}
-  </nav>`;
+// Her cards the print shows, one per visit, picked by the owner. For each: the print's shape (width
+// over height), where she stands across the 16:9 art (0 left, 1 right), the box her figure fills in
+// the art (x0, y0, x1, y1, as shares; no sticker goes on her), how far a wide print is lifted (in the
+// page's 1440-wide units), and the two pieces of her autograph in the game's 1280x720 signature frame
+// (x, y, w, h), read off the signature videos. The 4-star has no autograph in the game.
+// scripts/build-holodori-index.mjs bakes these four at full size (holodori/card-hd/): keep the lists together.
+export const HUB_CARDS = [
+  { asset: '04013-5-uniq-0083-00', shape: 0.92, focus: 0.5, fig: [0.35, 0, 0.6, 1], parts: [[16, 40, 536, 392], [784, 352, 448, 368]] },
+  { asset: '04013-5-uniq-0052-00', shape: 4 / 3, focus: 0.3, fig: [0.14, 0, 0.56, 1], parts: [[536, 16, 728, 256], [744, 304, 496, 400]] },
+  { asset: '04013-5-uniq-0123-00', shape: 4 / 3, focus: 0.78, fig: [0.47, 0, 0.9, 1], parts: [[40, 48, 544, 328], [808, 344, 440, 376]] },
+  { asset: '04013-4-cmmn-0000-00', shape: 16 / 9, focus: 0.5, lift: 100, fig: [0.32, 0, 0.82, 1] },
+];
+const HUB_HOLOMEM = 'chr-04013';
+
+const ARROW = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11M10.5 5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const CAL_ICON = '<svg class="hl-ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 3.5h11v10h-11zM2.5 6.5h11M5.5 1.5v3M10.5 1.5v3M5.5 10h.01M8 10h.01M10.5 10h.01"></path></svg>';
+
+// A mahjong tile as a block: its two broad faces and its four edges. `top` is what lies up.
+const blockHtml = (cls: string, top: string, bot = '', style = ''): string =>
+  `<span class="${cls}"${style ? ` style="${style}"` : ''}><span class="hl-shd"></span><span class="hl-fl"><span class="hl-f hl-f-bot">${bot}</span><span class="hl-f hl-f-bk"></span><span class="hl-f hl-f-lf"></span><span class="hl-f hl-f-rt"></span><span class="hl-f hl-f-fr"></span><span class="hl-f hl-f-top">${top}</span></span></span>`;
+
+// What the page's script needs and the page does not show, as JSON (`<` escaped, so no string in it can close the script).
+const dataHtml = (data: unknown): string =>
+  `<script type="application/json" id="hl-data">${JSON.stringify(data).replace(/</g, '\\u003c')}</script>`;
 
 /** The Hololive page's body. */
 export function hololiveHtml(): string {
-  // Her figure, cut out of a card's illustration, standing on the half's sky in its bottom right
-  // corner. The card crops her at its own foot, so the picture's foot meets the half's.
-  const cutouts = SHOWCASE.map((id) => `icons/holodori/cutout/card-${id}.webp`).join(' ');
-  const tiles = TILES.map((id, i) => `<span class="hl-tile" style="--r: ${(i - (TILES.length - 1) / 2) * 11}deg">
-      <img src="icons/holojong/tile/${id}.webp" alt="" width="360" height="480" loading="lazy" decoding="async" onerror="this.remove()"></span>`).join('');
   const talents = getTalents();
-  const lineup = LINEUP.flatMap(slug => talents.find(t => t.slug === slug)?.outfits[0] ?? []).map(o =>
-    `<img src="${escHtml(o.art)}" alt="" style="aspect-ratio: ${o.ratio}" loading="lazy" decoding="async" onerror="this.remove()">`).join('');
+  const shiori = getHolodoriCharacters().find(c => c.id === HUB_HOLOMEM);
+  const cards = new Map(getHolodoriCards().map(c => [c.asset, c]));
+  const data = {
+    cards: HUB_CARDS.map(c => ({ ...c, name: cards.get(c.asset)?.name ?? '' })),
+    stickers: (shiori?.stickers ?? []).map(s => s.art),
+    talents: talents.map(t => [t.slug, t.name, t.outfits.map(o => [o.art, o.ratio])]),
+    calendar: getHolodoriTalent().filter(c => c.avatar && c.birthday).map(c => [c.name, c.shortName, c.birthday, c.debut, c.avatar, c.colors[0] ?? '#7aa6c9']),
+    tiles: members.map(m => m[0]),
+  };
+  const outfits = talents.reduce((n, t) => n + t.outfits.length, 0);
+  const word = [...'HOLOJANG'].map((ch, i) =>
+    blockHtml('hl-wt', '<img alt="" draggable="false" decoding="async">', `<b>${ch}</b>`, `--n: ${i}`)).join('');
   return `
-    <div class="roster-page"><div class="hl-page">
-      <section class="hl-half dreams" aria-labelledby="hl-dreams">
-        <p class="hl-kicker"><img src="icons/holodori/home.webp" alt="" width="40" height="40">Rhythm Game · ${getHolodoriCharacters().length} Holomems</p>
-        <h2 class="hl-title" id="hl-dreams">Hololive Dreams</h2>
-        <p class="hl-blurb">Its members, songs, cards and gachas.</p>
-        <img class="hl-key" data-pool="${cutouts}" alt="" decoding="async" onerror="this.remove()">
-        <div class="hl-art" aria-hidden="true"></div>
-        <a class="hl-open" href="#/holodori">Open Hololive Dreams <span aria-hidden="true">→</span></a>
-        ${pagesHtml('Hololive Dreams pages', [['#/holodori/holomems', 'Member'], ['#/holodori/songs', 'Songs'], ['#/holodori/members', 'Members'], ['#/holodori/gachas', 'Gacha Banner']])}
-      </section>
-      <section class="hl-half jong" aria-labelledby="hl-jong">
-        <p class="hl-kicker">Mahjong · ${members.length} Characters</p>
-        <h2 class="hl-title" id="hl-jong">Holojang</h2>
-        <p class="hl-blurb">Who likes which gift, what each character unlocks, and a beginner's guide to riichi mahjong.</p>
-        <div class="hl-art hl-fan" aria-hidden="true">${tiles}</div>
-        <a class="hl-open" href="#/holojong">Open Holojang <span aria-hidden="true">→</span></a>
-        ${pagesHtml('Holojang pages', [['#/holojong', 'Characters'], ['#/holodori/mahjong', 'Guide']])}
-      </section>
-      <section class="hl-half talent" aria-labelledby="hl-talent">
+    <div class="hl-page"><div class="hl-stage">
+      <span class="hl-unit" aria-hidden="true"></span>
+      <div class="hl-deck">
+        <a class="hl-print" href="#/holodori" draggable="false" aria-label="Open Hololive Dreams">
+          <span class="hl-photo"><span class="hl-frame"><img alt="" draggable="false" decoding="async"></span>
+            <span class="hl-sig"></span>
+            <span class="hl-holo"></span><span class="hl-glitter"></span><span class="hl-sheen"></span></span>
+        </a>
+      </div>
+      <a class="hl-name" href="#/holodori" draggable="false">
+        <h2>Shiori<br>Novella</h2>
+        <p>Hololive Dreams · ${getHolodoriSongs().length} songs</p>
+        <span class="hl-open">Open Hololive Dreams <i>${ARROW}</i></span>
+      </a>
+      <section class="hl-sec hl-talent" aria-labelledby="hl-talent">
+        <span class="hl-card"></span>
         <div class="hl-words">
-          <p class="hl-kicker">hololive production · ${talents.length} Talent</p>
-          <h2 class="hl-title" id="hl-talent">Talent</h2>
-          <p class="hl-blurb">Every active talent in every outfit, and every birthday on one calendar.</p>
-          <a class="hl-open" href="#/hololive/talent">Open Talent <span aria-hidden="true">→</span></a>
-          ${pagesHtml('Talent pages', [['#/hololive/talent', 'Talent'], ['#/hololive/calendar', 'Calendar']])}
+          <div class="hl-ttl"><h2 id="hl-talent">Talent</h2><a class="hl-go" href="#/hololive/talent" aria-label="Open Talent" draggable="false">${ARROW}</a></div>
+          <p class="hl-stat"><b>${talents.length}</b> talents<br><b>${outfits}</b> outfits</p>
         </div>
-        <div class="hl-art hl-lineup" aria-hidden="true">${lineup}</div>
+        <div class="hl-lineup"></div>
+      </section>
+      <section class="hl-sec hl-jong" aria-labelledby="hl-jong">
+        <h2 class="hl-sr" id="hl-jong">Holojang</h2>
+        <a class="hl-cover" href="#/holojong" aria-label="Open Holojang" draggable="false"></a>
+        <div class="hl-row" aria-hidden="true"><span class="hl-word">${blockHtml('hl-logo hl-blue', '<i></i>')}${word}${blockHtml('hl-atile hl-blue', ARROW)}</span></div>
+      </section>
+      <section class="hl-sec hl-cal" aria-labelledby="hl-cal">
+        <span class="hl-under hl-u2"></span><span class="hl-under hl-u1"><span class="hl-peek"></span></span>
+        <div class="hl-sheet">
+          <header>${CAL_ICON}<h2 id="hl-cal">Calendar</h2><a class="hl-go" href="#/hololive/calendar" aria-label="Open Calendar" draggable="false">${ARROW}</a></header>
+          <div class="hl-pad"><div class="hl-today"><b></b><span></span></div><div class="hl-who"></div></div>
+        </div>
+        <span class="hl-rings" aria-hidden="true"><i></i><i></i><i></i></span>
       </section>
     </div></div>
+    ${dataHtml(data)}
   `;
 }
 

@@ -1,7 +1,7 @@
 # Plan: hosting the source art and media ourselves
 
 Written 9 November 2026, at the owner's ask, after the backups were renamed and the first
-research. Nothing here is built. CLAUDE.md ("Where the pictures and media live") has the
+research. Nothing here is built. AGENTS.md ("Where the pictures and media live") has the
 backups, the sizes and why the assets are not in the repo; this is the way out of depending on
 other people's hosts.
 

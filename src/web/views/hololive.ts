@@ -1,14 +1,14 @@
 import { hololiveHtml, holojongCharacterHtml, holojongHtml } from '../render/hololive-html';
-import { pickShowcase } from '../hololive-cast';
+import { mountHololiveHub } from '../hololive-hub';
 import { hideSearch } from '../shell';
 
 // The Hololive page (#/hololive) and Holojang's characters (#/holojong). Both are drawn whole
-// by render/hololive-html.ts; the Hololive page picks which cut-out it shows.
+// by render/hololive-html.ts; the Hololive page's moving parts are hololive-hub.ts's.
 
 export function mountHololive(container: HTMLElement): void {
   hideSearch();
   container.innerHTML = hololiveHtml();
-  pickShowcase(container);
+  mountHololiveHub(container);
 }
 
 export function mountHolojong(container: HTMLElement): void {

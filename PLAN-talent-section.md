@@ -171,7 +171,7 @@ so links and bookmarks still land.
 | `scripts/route-inventory.mjs`, `scripts/shots.mjs` | New routes; `npm run routes` count goes up by 65 |
 | `scripts/build-holodori-index.mjs` or a new `build-talent-index.mjs` | Read the 63 official pages, record the outfits (page order), bake `pr-img` |
 | `src/web/footer.ts` | The section's sources: hololive official site, hololive.wiki |
-| CLAUDE.md | The section, its routes, its source |
+| AGENTS.md | The section, its routes, its source |
 
 ## 6. Decisions (the owner, 8 December 2026)
 
@@ -194,7 +194,7 @@ so links and bookmarks still land.
    `bake-holodori-avatars.mjs` for their faces. Their profiles (birthday, debut, fan name)
    are recorded from hololive.wiki as the 9 already there were.
 
-**Built 8 December 2026** (see "The Talent section" in CLAUDE.md). What differs from the above:
+**Built 8 December 2026** (see "The Talent section" in AGENTS.md). What differs from the above:
 
 - **Baked size: 39 MB**, not ~33 (469 files, 70 talents).
 - **holoAN are not on the calendar.** They are announcers (staff), and no birthday is

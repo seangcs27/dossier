@@ -5,18 +5,18 @@ import { hololiveHtml } from '@web/render/hololive-html';
 <Shell
   view="hololive"
   title="Hololive — Dossier"
-  description="Hololive's games: Hololive Dreams and Hololive Mahjong -Holojang-."
+  description="Hololive's talent, its calendar, and its games: Hololive Dreams and Hololive Mahjong -Holojang-."
 >
   <Fragment set:html={hololiveHtml()} />
 </Shell>
 
 <script>
-  import { pickShowcase } from '@web/hololive-cast';
+  import { mountHololiveHub } from '@web/hololive-hub';
   import { hideSearch } from '@web/shell';
   import { onPage } from '../../lib/page';
 
   onPage('hololive', (view) => {
     hideSearch();
-    pickShowcase(view);
+    mountHololiveHub(view);
   });
 </script>
