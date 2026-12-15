@@ -27,11 +27,12 @@ const portrait = (id: string, alt = ''): string =>
 //   and two or three of her membership stickers stuck on it; it tilts toward the pointer under a
 //   faint holographic film;
 // - Talent, one of four talents standing on its card (bottom left), in one of her outfits;
-// - Holojang, a hololive mahjong tile: under the pointer the tiles come out of it, run round a loop
-//   and park as H O L O J A N G, then turn over, and a riichi stick is put down after them;
-// - the Calendar (top right), a tear-off desk pad with today and the next dates.
+// - Holojang, a hololive mahjong tile: under the pointer eight more come out from under it face down,
+//   fan out, close up into one line with it, and the line is turned over: a Holojang character's tile, then
+//   H O L O J A N G;
+// - the Calendar (top right), a small daily pad: the nearest birthday or anniversary, the next under it.
 // The page is drawn the same at every build; what is picked per visit (her card, the stickers, the
-// line-up, the Holojang hand) and what the reader's clock decides (the calendar) is hololive-hub.ts's,
+// line-up) and what the reader's clock decides (the calendar) is hololive-hub.ts's,
 // from the data carried in #hl-data.
 
 // Her cards the print shows, one per visit, picked by the owner. For each: the print's shape (width
@@ -49,7 +50,6 @@ export const HUB_CARDS = [
 const HUB_HOLOMEM = 'chr-04013';
 
 const ARROW = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11M10.5 5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-const CAL_ICON = '<svg class="hl-ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 3.5h11v10h-11zM2.5 6.5h11M5.5 1.5v3M10.5 1.5v3M5.5 10h.01M8 10h.01M10.5 10h.01"></path></svg>';
 
 // A mahjong tile as a block: its two broad faces and its four edges. `top` is what lies up.
 const blockHtml = (cls: string, top: string, bot = '', style = ''): string =>
@@ -68,12 +68,12 @@ export function hololiveHtml(): string {
     cards: HUB_CARDS.map(c => ({ ...c, name: cards.get(c.asset)?.name ?? '' })),
     stickers: (shiori?.stickers ?? []).map(s => s.art),
     talents: talents.map(t => [t.slug, t.name, t.outfits.map(o => [o.art, o.ratio])]),
-    calendar: getHolodoriTalent().filter(c => c.avatar && c.birthday).map(c => [c.name, c.shortName, c.birthday, c.debut, c.avatar, c.colors[0] ?? '#7aa6c9']),
     tiles: members.map(m => m[0]),
+    calendar: getHolodoriTalent().filter(c => c.avatar && c.birthday).map(c => [c.name, c.shortName, c.birthday, c.debut, c.avatar, c.colors[0] ?? '#7aa6c9']),
   };
   const outfits = talents.reduce((n, t) => n + t.outfits.length, 0);
   const word = [...'HOLOJANG'].map((ch, i) =>
-    blockHtml('hl-wt', '<img alt="" draggable="false" decoding="async">', `<b>${ch}</b>`, `--n: ${i}`)).join('');
+    blockHtml('hl-wt hl-blue', '', `<b>${ch}</b>`, `--n: ${i}`)).join('');
   return `
     <div class="hl-page"><div class="hl-stage">
       <span class="hl-unit" aria-hidden="true"></span>
@@ -90,17 +90,17 @@ export function hololiveHtml(): string {
       </a>
       <section class="hl-sec hl-cal" aria-labelledby="hl-cal">
         <a class="hl-cal-link" href="#/hololive/calendar" aria-label="Open Calendar" draggable="false"></a>
-        <span class="hl-under hl-u2"></span><span class="hl-under hl-u1"><span class="hl-next"></span></span>
+        <span class="hl-under hl-u2"></span><span class="hl-under hl-u1"><span class="hl-pg hl-next"></span></span>
         <div class="hl-sheet">
-          <header>${CAL_ICON}<h2 id="hl-cal">Calendar</h2></header>
-          <div class="hl-pad"><div class="hl-today"><b></b><span></span></div><div class="hl-who"></div></div>
+          <header><h2 class="hl-sr" id="hl-cal">Calendar</h2></header>
+          <div class="hl-pg hl-first"></div>
         </div>
-        <span class="hl-rings" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="hl-rings" aria-hidden="true"><i></i><i></i></span>
       </section>
       <section class="hl-sec hl-jong" aria-labelledby="hl-jong">
         <h2 class="hl-sr" id="hl-jong">Holojang</h2>
         <a class="hl-cover" href="#/holojong" aria-label="Open Holojang" draggable="false"></a>
-        <div class="hl-row" aria-hidden="true"><span class="hl-word">${blockHtml('hl-logo hl-blue', '<i></i>')}${word}${blockHtml('hl-stick', '<i></i>')}</span></div>
+        <div class="hl-row" aria-hidden="true"><span class="hl-word">${blockHtml('hl-logo hl-blue', '<i></i>', '<img alt="" draggable="false" decoding="async">')}${word}</span></div>
       </section>
       <section class="hl-sec hl-talent" aria-labelledby="hl-talent">
         <span class="hl-card"></span>

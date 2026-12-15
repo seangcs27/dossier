@@ -4819,22 +4819,25 @@ $hl-stacked: '(max-width: 760px), (max-aspect-ratio: 23/20), (max-height: 560px)
 
   @keyframes hl-hop { 40% { translate: 0 u(-14); } }
 
-  // Holojang: nothing but its tiles on the sky. A hololive tile; under the pointer the script runs
-  // eight characters' tiles out of it, round a loop and into a row after it, and then they turn over
-  // to H O L O J A N G (.is-shown) and the arrow's tile is put down at the end. The row lies on a
-  // table tilted toward the reader.
+  // Holojang: nothing but its tiles on the sky. A hololive tile; under the pointer the script fans
+  // eight characters' tiles out from under it into a hand, and then they turn over to H O L O J A N G
+  // (.is-shown) and a riichi stick is thrown down after them. The row lies on a table tilted toward the
+  // reader. Only the link answers the pointer, which the script sizes to the tiles (15 December 2026: the
+  // whole corner of the page did).
   .hl-jong {
     right: u(30);
     bottom: u(24);
     width: u(450);
-    height: u(236);
+    height: u(140);
     rotate: -2deg;
+    pointer-events: none;
   }
 
   .hl-cover {
     position: absolute;
     inset: 0;
     z-index: 1;
+    pointer-events: auto;
     border-radius: u(24);
 
     &:focus-visible { outline: u(4) solid $sun; outline-offset: u(4); }
@@ -4869,27 +4872,47 @@ $hl-stacked: '(max-width: 760px), (max-aspect-ratio: 23/20), (max-height: 560px)
 
   .hl-fl { position: absolute; inset: 0; transform-style: preserve-3d; }
 
-  // At rest the hololive tile hops and rocks on the table every few seconds, to be noticed (15 December
-  // 2026, the owner's ask); its faces move and its shadow stays on the table. Not while the run is on.
-  .hl-logo .hl-fl { animation: hl-nudge 3.2s ease-in-out 1s infinite; }
+  // At rest the hololive tile rattles every few seconds, as a crate with something in it does in a Zelda
+  // game: a quick burst of jolts side to side, rocking up onto one bottom edge and then the other, then
+  // still (16 December 2026, the owner's ask; it hopped and twisted on the table for a day). Its faces move
+  // and its shadow stays on the table. Not while the hand is out.
+  .hl-logo .hl-fl { animation: hl-rattle 2.8s linear 1s infinite; }
   .hl-jong.is-live .hl-logo .hl-fl { animation: none; }
 
-  @keyframes hl-nudge {
-    0%, 34%, 100% { transform: none; }
-    5% { transform: translateZ(u(12)) rotate(-13deg); }
-    11% { transform: translateZ(u(2)) rotate(11deg); }
-    16% { transform: translateZ(u(8)) rotate(-8deg); }
-    21% { transform: translateZ(u(1)) rotate(5deg); }
-    26% { transform: translateZ(u(3)) rotate(-2deg); }
+  @keyframes hl-rattle {
+    0%, 26%, 100% { transform: none; }
+    2% { transform: translateZ(u(3)); }
+    4% { transform: translate3d(u(-2.2), 0, u(3.4)) rotateY(-11deg); }
+    7% { transform: translate3d(u(2.2), 0, u(3.4)) rotateY(11deg); }
+    10% { transform: translate3d(u(-1.9), 0, u(2.8)) rotateY(-9deg); }
+    13% { transform: translate3d(u(1.6), 0, u(2.3)) rotateY(8deg); }
+    16% { transform: translate3d(u(-1), 0, u(1.3)) rotateY(-5deg); }
+    19% { transform: translate3d(u(0.7), 0, u(0.8)) rotateY(3deg); }
+    22% { transform: translate3d(u(-0.3), 0, u(0.3)) rotateY(-1.5deg); }
   }
   .hl-wt { visibility: hidden; }
-  .hl-wt .hl-fl { transition: transform 0.55s cubic-bezier(0.3, 1.25, 0.5, 1) calc(var(--n) * 70ms); }
-  .hl-jong.is-shown .hl-wt .hl-fl { transform: rotateY(180deg); }
-  .hl-jong.is-unwinding .hl-wt .hl-fl { transition-delay: calc(0.22s + (7 - var(--n)) * 70ms); }
+
+  // In one line, the whole hand is turned over at once, face up, as a hand is laid open (16 December 2026,
+  // the owner's ask; each tile turned over on its own until then); back face down before it gathers.
+  // After the idle hop's rule, which it outranks by coming later.
+  .hl-jong.is-shown :is(.hl-logo, .hl-wt) .hl-fl { animation: hl-open 0.5s cubic-bezier(0.35, 0, 0.3, 1) calc(var(--n, -1) * 12ms + 12ms) both; }
+  .hl-jong.is-unwinding :is(.hl-logo, .hl-wt) .hl-fl { animation: hl-shut 0.45s cubic-bezier(0.35, 0, 0.3, 1) calc((7 - var(--n, -1)) * 12ms) both; }
+
+  @keyframes hl-open {
+    0% { transform: none; }
+    50% { transform: translateZ(u(24)) rotateX(90deg); }
+    100% { transform: rotateX(180deg); }
+  }
+
+  @keyframes hl-shut {
+    0% { transform: rotateX(180deg); }
+    50% { transform: translateZ(u(24)) rotateX(90deg); }
+    100% { transform: none; }
+  }
 
   .hl-f { position: absolute; top: 0; left: 0; width: var(--w); height: var(--h); }
   .hl-f-top { border-radius: u(3); transform: translateZ(calc(var(--t) / 2)); }
-  .hl-f-bot { border-radius: u(3); transform: rotateY(180deg) translateZ(calc(var(--t) / 2)); }
+  .hl-f-bot { border-radius: u(3); transform: rotateX(180deg) translateZ(calc(var(--t) / 2)); }
   .hl-f-fr, .hl-f-bk { top: calc((var(--h) - var(--t)) / 2); height: var(--t); }
   .hl-f-fr { transform: rotateX(-90deg) translateZ(calc(var(--h) / 2)); }
   .hl-f-bk { transform: rotateX(90deg) translateZ(calc(var(--h) / 2)); }
@@ -4928,7 +4951,6 @@ $hl-stacked: '(max-width: 760px), (max-aspect-ratio: 23/20), (max-height: 560px)
   }
 
   $hl-side-back: #55bdf0 0, #2694d4 12%, #1d82bf 43%, #cbbd9b 46% 49%, #f1e9d6 52%, #e4d9c0 84%, #cfc2a4 100%;
-  $hl-side-face: #fffaf0 0, #f1e9d6 12%, #e7ddc6 46%, #cbbd9b 49% 52%, #2c9bd9 55%, #1f86c4 78%, #15689c 100%;
 
   @mixin hl-sides($layers) {
     .hl-f-fr { background: linear-gradient(rgb(10 25 50 / 4%), rgb(10 25 50 / 4%)), linear-gradient(to bottom, $layers); }
@@ -4941,7 +4963,25 @@ $hl-stacked: '(max-width: 760px), (max-aspect-ratio: 23/20), (max-height: 560px)
     @include hl-sides($hl-side-back);
 
     .hl-f-top { @extend %hl-back; }
-    .hl-f-bot { background: radial-gradient(130% 100% at 35% 20%, #fffefb, #f4eddd 70%, #e9dfc9); }
+
+    // the face, turned up when the line is laid open: ivory, its letter (or the triangle) cut in blue
+    .hl-f-bot {
+      @extend %hl-face;
+
+      display: grid;
+      place-items: center;
+
+      b {
+        font-size: u(26);
+        font-weight: 900;
+        line-height: 1;
+        color: #1d82bf;
+        text-shadow: 0 u(-1) 0 rgb(8 60 110 / 35%), 0 u(1) 0 #fff;
+      }
+
+      // the hololive tile's face: a Holojang character's own tile art, printed on the ivory
+      img { position: absolute; inset: u(1.5); width: calc(100% - #{u(3)}); height: calc(100% - #{u(3)}); border-radius: u(2.5); object-fit: cover; mix-blend-mode: multiply; }
+    }
 
     .hl-f-top i {
       width: u(24);
@@ -4955,97 +4995,16 @@ $hl-stacked: '(max-width: 760px), (max-aspect-ratio: 23/20), (max-height: 560px)
     .hl-f-top svg { width: u(22); height: u(22); color: #fff; filter: drop-shadow(0 u(1) 0 rgb(6 60 110 / 35%)); }
   }
 
-  .hl-wt {
-    @include hl-sides($hl-side-face);
-
-    .hl-f-top {
-      @extend %hl-face;
-
-      img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; mix-blend-mode: multiply; }
-
-      &::after {
-        content: '';
-        position: absolute;
-        inset: 0;
-        border-radius: inherit;
-        background: linear-gradient(155deg, rgb(255 255 255 / 45%) 0 14%, rgb(255 255 255 / 0%) 36%);
-        box-shadow: inset 0 u(1.5) 0 rgb(255 255 255 / 80%), inset 0 u(-2) u(2.5) rgb(140 112 64 / 18%);
-        pointer-events: none;
-      }
-    }
-
-    .hl-f-bot {
-      @extend %hl-back;
-
-      font-size: u(24);
-      font-weight: 900;
-      line-height: 1;
-      color: #fff;
-      text-shadow: 0 u(1) 0 rgb(6 60 110 / 35%);
-    }
-  }
-
-  // A riichi stick (the 1000-point stick: white, one red dot), put down after the word once it is up
-  // (15 December 2026, the owner's ask, in place of an arrow's tile). It lies on the table, its foot
-  // on the tiles' (19 thick to its 6), at a slant beside the G, '/', not squared up to the row.
-  .hl-stick {
-    --w: #{u(112)};
-    --h: #{u(13)};
-    --t: #{u(6)};
-
-    position: absolute;
-    top: u(18.5);
-    left: 0;
-    width: var(--w);
-    height: var(--h);
-    visibility: hidden;
-    transform: translate3d(#{u(366)}, 0, #{u(-6.5)}) rotate(-34deg);
-    transform-style: preserve-3d;
-
-    .hl-f-top {
-      display: grid;
-      place-items: center;
-      border-radius: u(6);
-      background: linear-gradient(180deg, #fff, #f2ede2);
-      box-shadow: inset 0 1px 0 #fff, 0 0 0 1px #e4dccb;
-
-      i { width: u(9); height: u(9); border-radius: 50%; background: radial-gradient(circle at 35% 35%, #ff7a7a, #d4202f 70%); box-shadow: 0 0 0 1px rgb(150 20 30 / 35%); }
-    }
-
-    .hl-f-bot { border-radius: u(6); background: #ece5d6; }
-    .hl-f-fr, .hl-f-bk, .hl-f-lf, .hl-f-rt { background: linear-gradient(#f1ebdf, #d8ceb9); }
-  }
-
-  // The stick is thrown in from above the row's end, as a player tosses one out on declaring: in an arc,
-  // spinning, down onto the table short of its place with a bounce, then a skid that turns it to its
-  // slant (15 December 2026, the owner's ask)
-  .hl-jong.is-shown .hl-stick { animation: hl-throw 1.1s 0.6s both; }
-  .hl-jong.is-unwinding .hl-stick { animation: hl-unthrow 0.3s both; }
-
-  @keyframes hl-throw {
-    0% { visibility: hidden; transform: translate3d(#{u(420)}, #{u(-100)}, #{u(60)}) rotate(330deg); animation-timing-function: cubic-bezier(0.2, 0.6, 0.4, 1); }
-    1% { visibility: visible; }
-    30% { transform: translate3d(#{u(385)}, #{u(-40)}, #{u(110)}) rotate(150deg); animation-timing-function: cubic-bezier(0.55, 0, 0.9, 0.5); }
-    50% { transform: translate3d(#{u(408)}, #{u(8)}, #{u(-6.5)}) rotate(-10deg); animation-timing-function: cubic-bezier(0.3, 0.6, 0.5, 1); }
-    58% { transform: translate3d(#{u(398)}, #{u(9)}, #{u(10)}) rotate(-22deg); animation-timing-function: cubic-bezier(0.6, 0, 0.9, 0.6); }
-    66% { transform: translate3d(#{u(386)}, #{u(5)}, #{u(-6.5)}) rotate(-28deg); animation-timing-function: cubic-bezier(0.15, 0.7, 0.3, 1); }
-    100% { visibility: visible; transform: translate3d(#{u(366)}, 0, #{u(-6.5)}) rotate(-34deg); }
-  }
-
-  @keyframes hl-unthrow {
-    0% { visibility: visible; transform: translate3d(#{u(366)}, 0, #{u(-6.5)}) rotate(-34deg); }
-    100% { visibility: hidden; transform: translate3d(#{u(440)}, #{u(40)}, #{u(110)}) rotate(60deg); }
-  }
-
-  // Calendar (top right; Talent's place until 15 December 2026): a tear-off desk pad, today on its top
-  // sheet with the next dates. Under the pointer the whole pad lifts, as the other two do; its sheet
-  // swung back in 3D until then, which the owner found odd.
+  // Calendar (top right): a small daily pad, a page to a date (16 December 2026, the owner's ask, in place
+  // of a wide pad with today and three dates beside it). Its top sheet is the nearest birthday or debut
+  // anniversary (today's, when someone has one); pointed at, the sheet flips up about its rings onto the
+  // page under it, the one after.
   .hl-cal {
-    top: u(52);
-    right: u(30);
-    width: u(470);
-    height: u(262);
-    rotate: 3deg;
+    top: u(58);
+    right: u(44);
+    width: u(250);
+    height: u(300);
+    rotate: 4deg;
     perspective: u(1200);
   }
 
@@ -5090,13 +5049,12 @@ $hl-stacked: '(max-width: 760px), (max-aspect-ratio: 23/20), (max-height: 560px)
       display: flex;
       align-items: center;
       gap: u(12);
-      height: u(66);
-      padding: 0 u(14) 0 u(28);
+      height: u(40);
+      padding: 0 u(18);
       background: #e8509a;
       color: #fff;
     }
 
-    h2 { flex: 1; font-size: u(34); }
 
 
     @include dark { background: #2a2e5a; }
@@ -5104,44 +5062,7 @@ $hl-stacked: '(max-width: 760px), (max-aspect-ratio: 23/20), (max-height: 560px)
 
   // Pointed at, the top sheet flips up toward the reader about its rings, the next date under it
   @media (hover: hover) {
-    .hl-cal:is(:hover, :focus-within) .hl-sheet { transform: rotateX(68deg); box-shadow: 0 u(30) u(30) u(-10) rgb(120 80 0 / 35%); }
-  }
-
-  // the next page: the next date and whose it is
-  .hl-next {
-    position: absolute;
-    inset: 0;
-    display: grid;
-    align-content: end;
-    gap: u(10);
-    padding: 0 u(28) u(26);
-  }
-
-  .hl-next-tag { justify-self: start; padding: u(3) u(12); border-radius: 999px; background: #e8509a; font-size: u(15); font-weight: 900; letter-spacing: 0.06em; text-transform: uppercase; color: #fff; }
-
-  .hl-next-day {
-    display: flex;
-    align-items: baseline;
-    gap: u(12);
-
-    b { font-size: u(64); font-weight: 900; line-height: 1; letter-spacing: -0.04em; color: $ink-print; }
-    span { font-size: u(16); font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: #8a6a2a; }
-
-    @include dark {
-      b { color: #fff; }
-      span { color: #d9c48d; }
-    }
-  }
-
-  .hl-ico {
-    flex: none;
-    width: u(32);
-    height: u(32);
-    fill: none;
-    stroke: currentcolor;
-    stroke-width: 1.5;
-    stroke-linecap: round;
-    stroke-linejoin: round;
+    .hl-cal:is(:hover, :focus-within) .hl-sheet { transform: rotateX(76deg); box-shadow: 0 u(30) u(30) u(-10) rgb(120 80 0 / 35%); }
   }
 
   .hl-rings {
@@ -5152,65 +5073,62 @@ $hl-stacked: '(max-width: 760px), (max-aspect-ratio: 23/20), (max-height: 560px)
     z-index: 5;
     display: flex;
     justify-content: space-around;
-    padding: 0 u(90);
+    padding: 0 u(56);
     pointer-events: none;
 
     i { width: u(14); height: u(30); border-radius: u(7); background: linear-gradient(90deg, #2c2f63, #5a5e9e 50%, #2c2f63); box-shadow: 0 u(2) u(3) rgb(0 0 0 / 35%); }
   }
 
-  .hl-pad { display: grid; grid-template-columns: u(150) 1fr; gap: u(18); padding: u(14) u(24) 0 u(28); }
-
-  .hl-today {
+  // A page: how far off, the date, the month and weekday, and whose it is
+  .hl-pg {
     display: grid;
-    align-content: start;
     justify-items: center;
-    padding-right: u(14);
-    border-right: u(2) dashed #e7dcc0;
-
-    b { font-size: u(96); font-weight: 900; line-height: 1; letter-spacing: -0.04em; color: $ink-print; }
-    span { font-size: u(16); font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: #8a6a2a; }
-
-    @include dark {
-      border-color: #474b80;
-
-      b { color: #fff; }
-      span { color: #d9c48d; }
-    }
+    align-content: start;
+    gap: u(4);
+    padding: u(12) u(16) u(16);
+    text-align: center;
   }
 
-  .hl-who { display: grid; align-content: start; gap: u(8); min-width: 0; }
+  // the page under the sheet: its foot is what shows past the flipped-up sheet
+  .hl-next { position: absolute; inset: 0; align-content: end; padding-bottom: u(14); }
 
-  .hl-ev {
-    display: flex;
-    align-items: center;
-    gap: u(12);
-    min-width: 0;
-
-    img { flex: none; width: u(52); height: u(52); border: u(3) solid #fff; border-radius: 50%; box-shadow: 0 0 0 u(3) var(--c, #e8509a); }
-    b { display: block; overflow: hidden; font-size: u(19); font-weight: 900; text-overflow: ellipsis; white-space: nowrap; color: $ink-print; }
-    span { display: block; font-size: u(15); font-weight: 700; white-space: nowrap; color: #8a6a2a; }
-
-    &.small img { width: u(34); height: u(34); box-shadow: 0 0 0 u(2) var(--c, #7aa6c9); }
-    &.small b { font-size: u(16); }
-    &.small span { font-size: u(13); }
-
-    @include dark {
-      b { color: #fff; }
-      span { color: #d9c48d; }
-    }
-  }
-
-  .hl-ev .hl-when {
-    margin-left: auto;
-    padding: u(2) u(10);
+  .hl-pg-tag {
+    padding: u(3) u(12);
     border-radius: 999px;
     background: #ffe9a3;
-    font-size: u(14);
-    font-weight: 800;
+    font-size: u(15);
+    font-weight: 900;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
     white-space: nowrap;
     color: $ink-print;
 
-    @include dark { color: $ink-print; }
+    &.is-today { background: #e8509a; color: #fff; }
+  }
+
+  .hl-pg-day { margin-top: u(2); font-size: u(92); font-weight: 900; line-height: 0.9; letter-spacing: -0.04em; color: $ink-print; }
+  .hl-pg-mon { font-size: u(16); font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: #8a6a2a; }
+
+  .hl-pg-who {
+    display: flex;
+    align-items: center;
+    gap: u(10);
+    max-width: 100%;
+    margin-top: u(8);
+    padding-top: u(10);
+    border-top: u(2) dashed #e7dcc0;
+    text-align: left;
+
+    img { flex: none; width: u(46); height: u(46); border: u(3) solid #fff; border-radius: 50%; box-shadow: 0 0 0 u(3) var(--c, #e8509a); }
+    > span { min-width: 0; }
+    b { display: block; overflow: hidden; font-size: u(20); font-weight: 900; text-overflow: ellipsis; white-space: nowrap; color: $ink-print; }
+    span span { display: block; font-size: u(15); font-weight: 700; white-space: nowrap; color: #8a6a2a; }
+  }
+
+  @include dark {
+    .hl-pg-day, .hl-pg-who b { color: #fff; }
+    .hl-pg-mon, .hl-pg-who span span { color: #d9c48d; }
+    .hl-pg-who { border-color: #474b80; }
   }
 
   // The button an iPhone needs before it gives the gyroscope's readings (hololive-hub.ts), on the
@@ -5218,27 +5136,23 @@ $hl-stacked: '(max-width: 760px), (max-aspect-ratio: 23/20), (max-height: 560px)
   .hl-tilt {
     position: absolute;
     z-index: 3;
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    min-height: 44px;
-    padding: 0 16px 0 12px;
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    padding: 0;
     border: 3px solid #fff;
-    border-radius: 999px;
+    border-radius: 50%;
     background: $ink-print;
     box-shadow: 0 6px 14px -4px rgb(16 60 110 / 50%);
-    font-family: inherit;
-    font-size: 14px;
-    font-weight: 800;
-    line-height: 1;
     color: #fff;
-    white-space: nowrap;
-    translate: calc(-100% + 10px) -40%;
+    cursor: pointer;
+    translate: calc(-100% + 14px) -40%;
     pointer-events: auto;
     animation: hl-tilt-pulse 2.4s ease-in-out infinite;
 
-    svg { width: 20px; height: 20px; color: $sun; }
-    &:active { scale: 0.96; }
+    svg { width: 24px; height: 24px; color: $sun; }
+    &:active { scale: 0.94; }
     &:focus-visible { outline: 3px solid $sun; outline-offset: 3px; }
   }
 
@@ -5277,10 +5191,9 @@ $hl-stacked: '(max-width: 760px), (max-aspect-ratio: 23/20), (max-height: 560px)
     .hl-deck { height: u(300); margin: 0 u(6); }
     .hl-sec { align-self: center; }
     .hl-talent { margin-top: u(36); }
-    // only the row's height: the loop rises into the room above it, over the gap
+    // only the row's height
     .hl-jong { width: u(450); height: u(96); margin-top: u(40); rotate: 0deg; }
     .hl-row { bottom: u(14); left: u(6); transform: perspective(u(1100)) rotateX(44deg) rotateZ(-14deg) scale(0.84); }
-    .hl-cal { width: u(450); height: u(270); rotate: -1deg; }
     // her name a size down, so the photo starts higher on a phone
     .hl-castle { width: u(340); }
 
@@ -5314,35 +5227,26 @@ $hl-stacked: '(max-width: 760px), (max-aspect-ratio: 23/20), (max-height: 560px)
       }
     }
 
-    // the Calendar: the sheet as tall as what it holds; today a line of its own, then the dates full width,
-    // every word 13px or more (they were 10.6)
-    .hl-cal { height: auto; }
-    .hl-sheet { position: relative; }
-    .hl-pad { grid-template-columns: 1fr; gap: 10px; padding: 12px 18px 18px; }
-
-    .hl-today {
-      grid-auto-flow: column;
-      align-items: baseline;
-      justify-content: start;
-      gap: 12px;
-      padding: 0 0 10px;
-      border-right: 0;
-      border-bottom: 2px dashed #e7dcc0;
-
-      b { font-size: 52px; }
-      span { font-size: 15px; }
-
-      @include dark { border-color: #474b80; }
+    // the Calendar: the pad and the page under it side by side, there being no pointer to flip it, every
+    // word 13px or more
+    .hl-cal {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: u(18);
+      width: u(450);
+      height: auto;
+      rotate: -1deg;
     }
 
-    .hl-who { gap: 12px; }
-    .hl-ev b { font-size: 17px; }
-    .hl-ev span { font-size: 14px; }
-    .hl-ev img { width: 44px; height: 44px; }
-    .hl-ev.small img { width: 40px; height: 40px; }
-    .hl-ev.small b { font-size: 16px; }
-    .hl-ev.small span { font-size: 14px; }
-    .hl-ev .hl-when { padding: 3px 10px; font-size: 13px; }
+    .hl-sheet, .hl-u1 { position: relative; inset: auto; grid-row: 1; }
+    .hl-sheet { grid-column: 1; }
+    .hl-u1 { grid-column: 2; rotate: 2deg; translate: none; }
+    .hl-u2 { display: none; }
+    .hl-next { position: relative; height: 100%; }
+    .hl-rings { right: 50%; padding: 0 u(36); }
+    .hl-cal:is(:hover, :focus-within) .hl-sheet { transform: none; }
+    .hl-pg-tag, .hl-pg-mon, .hl-pg-who span span { font-size: max(13px, #{u(15)}); }
+    .hl-pg-who b { font-size: max(15px, #{u(20)}); }
 
     // a press is felt
     .hl-sec { transition: scale 0.15s ease-out, translate 0.35s cubic-bezier(0.22, 1.3, 0.36, 1); }

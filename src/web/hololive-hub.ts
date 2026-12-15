@@ -12,8 +12,8 @@ type Data = {
   cards: Card[];
   stickers: string[];
   talents: [string, string, [string, number][]][];
-  calendar: [string, string, string, string, string, string][];   // name, short name, birthday, debut, face, colour
   tiles: string[];
+  calendar: [string, string, string, string, string, string][];   // name, short name, birthday, debut, face, colour
 };
 type Box = { x: number; y: number; w: number; h: number };
 
@@ -215,21 +215,24 @@ function tilt(el: HTMLElement, write: () => void): (left: number, top: number, w
   // a tap after a hold does nothing
   el.addEventListener('click', e => { if (swallow) { swallow = false; e.preventDefault(); } });
 
-  // A browser that must be asked (an iPhone) and has not been: a button on the photo's corner that asks,
+  // A browser that must be asked (an iPhone) and gives no readings: a button on the photo's corner that asks,
   // which goes once answered, or once readings come anyway (Chrome has the call and needs no asking).
-  // It waits a moment first, so that where readings do come it never shows.
+  // It waits a moment first, so that where readings do come it never shows. Only a "no" is kept: a "yes"
+  // iOS may forget between visits, and then the readings stop and the button is back (16 December 2026).
   let chip: HTMLButtonElement | null = null, pos = { left: 0, top: 0, w: 0 };
   const drop = (): void => { chip?.remove(); chip = null; };
   const place = (): void => { if (chip) Object.assign(chip.style, { left: `${pos.left + pos.w}px`, top: `${pos.top}px` }); };
-  if (touch && typeof Ctor?.requestPermission === 'function' && !localStorage.getItem(MOTION_KEY)) setTimeout(() => {
+  if (touch && typeof Ctor?.requestPermission === 'function' && localStorage.getItem(MOTION_KEY) !== 'denied') setTimeout(() => {
     if (gyro || !el.isConnected) return;
     chip = document.createElement('button');
     chip.type = 'button';
     chip.className = 'hl-tilt';
-    chip.innerHTML = `${PHONE_TILT}<span>Tilt the photo</span>`;
+    chip.innerHTML = PHONE_TILT;
+    chip.setAttribute('aria-label', 'Tilt the photo');
+    chip.dataset.tip = 'Tilt the photo';
     el.after(chip);
     chip.addEventListener('click', () => {
-      const done = (state: string): void => { localStorage.setItem(MOTION_KEY, state); drop(); if (state === 'granted') listen(); };
+      const done = (state: string): void => { if (state === 'denied') localStorage.setItem(MOTION_KEY, state); else localStorage.removeItem(MOTION_KEY); drop(); if (state === 'granted') listen(); };
       Ctor.requestPermission!().then(done, () => done('denied'));
     });
     place();
@@ -385,7 +388,7 @@ function lineup(stage: HTMLElement, data: Data): () => void {
 }
 
 // ── Calendar ──
-// Today, and the next birthdays and debut anniversaries, by the reader's own clock.
+// The next birthdays and debut anniversaries, by the reader's own clock.
 function calendar(stage: HTMLElement, data: Data): void {
   const now = new Date(), day = new Date(now.getFullYear(), now.getMonth(), now.getDate()), DAY = 864e5;
   const at = (y: number, md: string): Date => {
@@ -399,146 +402,124 @@ function calendar(stage: HTMLElement, data: Data): void {
     const b = next(birthday), a = next(debut.slice(5)), n = a.getFullYear() - Number(debut.slice(0, 4));
     return [{ t, when: b, what: 'Birthday' }, ...(n > 0 ? [{ t, when: a, what: `${ord(n)} anniversary` }] : [])];
   }).map(e => ({ ...e, in: Math.round((e.when.getTime() - day.getTime()) / DAY) })).sort((a, b) => a.in - b.in);
-  const today = evs.filter(e => e.in === 0), soon = evs.filter(e => e.in > 0).slice(0, today.length ? 2 : 3);
-  const fmt = (d: Date): string => d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
-  const face = (e: (typeof evs)[number]): string => `<img src="${e.t.face}" alt="" style="--c: ${e.t.color}" draggable="false">`;
-  stage.querySelector('.hl-today b')!.textContent = String(day.getDate());
-  stage.querySelector('.hl-today span')!.textContent = day.toLocaleDateString('en-GB', { month: 'short', weekday: 'short' }).replace(' ', ' · ');
-  stage.querySelector('.hl-who')!.innerHTML =
-    today.map(e => `<div class="hl-ev">${face(e)}<div><b>${e.t.name}</b><span>${e.what} · today</span></div></div>`).join('') +
-    soon.map(e => `<div class="hl-ev small">${face(e)}<div><b>${e.t.short}</b><span>${e.what}</span></div><span class="hl-when">${e.in === 1 ? 'Tomorrow' : `${fmt(e.when)} · ${e.in}d`}</span></div>`).join('');
-  // the page under the top sheet, which shows as it flips up: the next date and whose it is
-  const page = stage.querySelector('.hl-next'), n = soon[0];
-  if (page && n) page.innerHTML = `<b class="hl-next-tag">Next</b><span class="hl-next-day"><b>${n.when.getDate()}</b><span>${n.when.toLocaleDateString('en-GB', { month: 'short', weekday: 'short' }).replace(' ', ' · ')}</span></span>` +
-    `<span class="hl-ev">${face(n)}<span><b>${n.t.name}</b><span>${n.what} · in ${n.in} day${n.in === 1 ? '' : 's'}</span></span></span>`;
+  // A page of the pad: how far off, the date, and whose it is. The top sheet is the nearest (today's, when
+  // someone has one); the page under it, which the sheet flips up onto, is the one after.
+  const off = (n: number): string => (n === 0 ? 'Today' : n === 1 ? 'Tomorrow' : `In ${n} days`);
+  const pg = (e: (typeof evs)[number] | undefined, lead: string): string => !e ? '' :
+    `<span class="hl-pg-tag${e.in === 0 ? ' is-today' : ''}">${lead}</span><b class="hl-pg-day">${e.when.getDate()}</b>` +
+    `<span class="hl-pg-mon">${e.when.toLocaleDateString('en-GB', { month: 'short', weekday: 'short' }).replace(' ', ' · ')}</span>` +
+    `<span class="hl-pg-who"><img src="${e.t.face}" alt="" style="--c: ${e.t.color}" draggable="false"><span><b>${e.t.short}</b><span>${e.what}</span></span></span>`;
+  const [a, b] = evs;
+  stage.querySelector('.hl-first')!.innerHTML = pg(a, a && a.in === 0 ? 'Today' : `Next · ${off(a?.in ?? 0)}`);
+  stage.querySelector('.hl-next')!.innerHTML = pg(b, `Then · ${off(b?.in ?? 0)}`);
 }
 
 // ── Holojang ──
-// Under the pointer the hololive tile slides back along the line, and eight Holojang characters' tiles
-// (a hand dealt at random each time) slide out of its right side, last first; each runs along the line,
-// once round a loop standing over it (upside down at its top) and on to its place, and the hololive tile
-// comes home. Parked, they turn over to H O L O J A N G and the arrow's tile is put down at the end. The
-// pointer leaving plays it all back, faster. One clock for every tile, sampled into keyframes. On a
-// screen with no pointer it plays once as it comes into view.
+// Under the pointer, eight tiles slide out face down from under the hololive tile, fan out into a hand (a
+// row bent in a gentle curve), and close up into one line with it, touching; then the whole line is turned
+// over at once, as a hand is turned open, to H O L O J A N G on ivory (15 and 16 December 2026, the owner's
+// asks; the tiles ran round a loop, showed characters, and turned over one by one until then, and a riichi
+// stick was thrown after them for a day). The pointer leaving plays it back: the line turns face down, the hand gathers under the hololive tile. One clock for every tile, sampled into keyframes. Only the tiles
+// answer the pointer and the click: the link is the hololive tile's size at rest and the hand's once it is
+// out (.hl-cover, placed here). On a screen with no pointer it plays once as it comes into view.
 function holojang(stage: HTMLElement, data: Data, unit: () => number): () => void {
   const sec = stage.querySelector<HTMLElement>('.hl-jong')!;
+  const cover = sec.querySelector<HTMLElement>('.hl-cover')!;
   const logo = sec.querySelector<HTMLElement>('.hl-logo')!;
   const wts = Array.from(sec.querySelectorAll<HTMLElement>('.hl-wt'));
-  const deal = (): void => {
-    const hand = shuffle(data.tiles);
-    wts.forEach((w, i) => { w.querySelector('img')!.src = `icons/holojong/tile/${hand[i]}.webp`; });
-  };
+  // the hololive tile's face: a Holojang character's tile, a new one each time the line is face down again
+  const face = logo.querySelector<HTMLImageElement>('.hl-f-bot img')!;
+  const deal = (): void => { face.src = `icons/holojong/tile/${data.tiles[Math.floor(Math.random() * data.tiles.length)]}.webp`; };
   deal();
-  // ms; px per ms per unit. Slowed on 15 December 2026, the owner's ask, from 0.62 and 140 ms apart.
-  const DEG = 180 / Math.PI, LEAD = 260, GAP = 180, SPEED = 0.46, BACKOFF = 84, STEPS = 260, BACK = 280, HOME = 560;
-  const REST = -11;   // the hololive tile's tilt at rest, in degrees, on the table (15 December 2026, the owner's ask)
-  // The pointer leaving is the whole run backwards: the riichi stick lifts away, the letters turn back G to H
-  // (the stylesheet's .is-unwinding), and only then do the tiles run the loop back into the hololive tile.
-  const UNWIND = 220 + 7 * 70 + 550;
-  // One path per tile, every 2 px, each point with its heading: from inside the hololive tile, round the loop, to its place.
-  const pathOf = (U: number, slot: number, Tx: number, R: number) => {
-    const pts: { x: number; y: number; h: number; d: number }[] = [];
-    const add = (x: number, y: number, h: number): void => { pts.push({ x, y, h, d: 0 }); };
-    for (let x = -BACKOFF * U; x < Tx; x += 2) add(x, 0, 0);
-    for (let a = 90; a >= -270; a -= 4) add(Tx + R * Math.cos(a / DEG), -R + R * Math.sin(a / DEG), a - 90);
-    for (let x = Tx; x <= slot; x += 2) add(x, 0, -360);
-    add(slot, 0, -360);
-    let len = 0;
-    for (let k = 1; k < pts.length; k++) { len += Math.hypot(pts[k].x - pts[k - 1].x, pts[k].y - pts[k - 1].y); pts[k].d = len; }
-    const at = (d: number) => {
-      const k = pts.findIndex(p => p.d >= d);
-      if (k <= 0) return pts[k < 0 ? pts.length - 1 : 0];
-      const p = pts[k - 1], q = pts[k], s = (d - p.d) / ((q.d - p.d) || 1);
-      return { x: lerp(p.x, q.x, s), y: lerp(p.y, q.y, s), h: lerp(p.h, q.h, s) };
-    };
-    return { len, at };
+  const DEG = 180 / Math.PI, LEAD = 120, STAG = 45, DUR = 640, CLOSE = 280, STEPS = 180;   // ms
+  const CURVE = 10;   // how far the hand's middle sits back from its ends, in units
+  const REST = -11;   // the hololive tile's tilt at rest, in degrees (15 December 2026, the owner's ask)
+  // The line turns face down again (the stylesheet's .is-unwinding) before the hand gathers.
+  const UNWIND = 8 * 12 + 450 + 40;
+  const easeOut = (x: number): number => 1 - (1 - clamp(x)) ** 3;
+  const backOut = (x: number): number => 1 + 2.2 * (x - 1) ** 3 + 1.2 * (x - 1) ** 2;
+  let anims: Animation[] = [], on = false;
+  let rest = { l: 0, t: 0, w: 0, h: 0 }, hand = rest;
+  const place = (r: typeof rest): void => {
+    Object.assign(cover.style, { inset: 'auto', left: `${r.l}px`, top: `${r.t}px`, width: `${r.w}px`, height: `${r.h}px` });
   };
-  let anims: Animation[] = [], on = false, zone = { l: 0, t: 0, r: 0, b: 0 };
   const build = (): void => {
     const was = anims[0]?.playState === 'running' || sec.classList.contains('is-shown') || on;
     anims.forEach(a => a.cancel());
-    const U = unit(), N = wts.length, Tx = 44 * U, R = 66 * U;
+    const U = unit(), N = wts.length;
+    // fanned out a little apart, then closed up against the hololive tile and each other, one line
     const plan = wts.map((el, n) => {
-      const path = pathOf(U, (44 + n * 41) * U, Tx, R);
-      return { el, path, start: LEAD + (N - 1 - n) * GAP, dur: path.len / (SPEED * U) };
+      const s = 2 * n / (N - 1) - 1;
+      return { el, start: LEAD + n * STAG, x: (44 + n * 41) * U, y: CURVE * U * (s * s - 1), h: Math.atan(4 * CURVE * s / ((N - 1) * 41)) * DEG, line: (n + 1) * 38 * U };
     });
-    const TOTAL = Math.max(...plan.map(p => p.start + p.dur)) + 60;
-    anims = plan.map(({ el, path, start, dur }) => {
+    const SHUT = LEAD + (N - 1) * STAG + DUR + 60, TOTAL = SHUT + CLOSE + 40;
+    anims = plan.map(({ el, start, x, y, h, line }) => {
       const frames = Array.from({ length: STEPS + 1 }, (_, i) => {
-        const ms = i / STEPS * TOTAL;
-        let p: { x: number; y: number; h: number; k: number; o: string };
-        // it starts inside the hololive tile, smaller and under its top, so it comes out of its side
-        if (ms < start) p = { x: -BACKOFF * U, y: 0, h: 0, k: 0.86, o: 'hidden' };
-        else {
-          const d = sine((ms - start) / dur) * path.len;
-          p = { ...path.at(d), k: lerp(0.86, 1, smooth(d / (42 * U))), o: 'visible' };
-        }
-        const k = p.k.toFixed(3);
-        return { offset: i / STEPS, visibility: p.o,
-          transform: `translate3d(${p.x.toFixed(2)}px,${p.y.toFixed(2)}px,${(-1.5 * (1 - p.k) / 0.14).toFixed(2)}px) rotate(${p.h.toFixed(2)}deg) scale3d(${k},${k},${k})` };
+        const ms = i / STEPS * TOTAL, f = clamp((ms - start) / DUR), e = backOut(f), g = easeOut((ms - SHUT) / CLOSE);
+        const k = lerp(0.86, 1, smooth(f / 0.3)).toFixed(3);
+        return { offset: i / STEPS, visibility: ms < start ? 'hidden' : 'visible',
+          transform: `translate3d(${lerp(x * e, line, g).toFixed(2)}px,${lerp(y * e, 0, g).toFixed(2)}px,${(-1.5 * (1 - +k) / 0.14).toFixed(2)}px) rotate(${lerp(h * e, 0, g).toFixed(2)}deg) scale3d(${k},${k},${k})` };
       });
       const a = el.animate(frames, { duration: TOTAL, fill: 'both' });
       a.pause();
       return a;
     });
-    // the hololive tile: off along the line to make the run, then home
-    const last = LEAD + (wts.length - 1) * GAP;
+    // the hololive tile: straightens as the hand comes out from under it, with a little kick back
     const lf = Array.from({ length: STEPS + 1 }, (_, i) => {
-      const ms = i / STEPS * TOTAL, back = sine(ms / BACK) * (1 - sine((ms - last - GAP) / HOME));
-      const askew = REST * (1 - sine(ms / BACK));
-      return { offset: i / STEPS, transform: `translate(${(-BACKOFF * back * U).toFixed(2)}px,0) rotate(${(askew - 3 * back).toFixed(2)}deg)` };
+      const ms = i / STEPS * TOTAL, go = sine(ms / 260), kick = sine(ms / 120) * (1 - sine((ms - 120) / 380));
+      return { offset: i / STEPS, transform: `translate(${(-8 * kick * U).toFixed(2)}px,0) rotate(${(REST * (1 - go)).toFixed(2)}deg)` };
     });
     const la = logo.animate(lf, { duration: TOTAL, fill: 'both' });
     la.pause();
-    // parked: every tile turns over to its letter; back in the hololive tile: the next hand is dealt
+    // in one line: it is turned over; back under the hololive tile: at rest again
     la.onfinish = () => { if (la.playbackRate > 0) sec.classList.add('is-shown'); else { sec.classList.remove('is-unwinding', 'is-live'); deal(); } };
     anims.push(la);
-    // the ground the whole run sweeps, sampled along it, kept as offsets from the section's box
-    const box = sec.getBoundingClientRect();
-    let l = Infinity, t = Infinity, r = -Infinity, b = -Infinity;
-    for (let i = 0; i <= 16; i++) {
-      anims.forEach(a => { a.currentTime = i / 16 * TOTAL; });
-      for (const el of [logo, ...wts]) {
+    // the link's two sizes, measured in the section's own frame (its tilt taken off a moment)
+    const tilt = sec.style.rotate;
+    sec.style.rotate = '0deg';
+    const box = sec.getBoundingClientRect(), PAD = 10;
+    const around = (els: HTMLElement[]): typeof rest => {
+      let l = Infinity, t = Infinity, r = -Infinity, b = -Infinity;
+      for (const el of els) {
         const q = el.getBoundingClientRect();
         l = Math.min(l, q.left); t = Math.min(t, q.top); r = Math.max(r, q.right); b = Math.max(b, q.bottom);
       }
-    }
+      return { l: l - box.left - PAD, t: t - box.top - PAD, w: r - l + 2 * PAD, h: b - t + 2 * PAD };
+    };
     anims.forEach(a => { a.currentTime = 0; });
-    zone = { l: l - box.left, t: t - box.top, r: r - box.left, b: b - box.top };
+    rest = around([logo]);
+    anims.forEach(a => { a.currentTime = TOTAL; });
+    hand = around([logo, ...wts]);
+    anims.forEach(a => { a.currentTime = 0; });
+    sec.style.rotate = tilt;
+    place(on || was ? hand : rest);
     if (was) anims.forEach(a => a.finish());
   };
-  // .is-live stops the hololive tile's idle wiggle while it is anywhere but at rest
-  const play = (): void => { sec.classList.add('is-live'); anims.forEach(a => { a.playbackRate = 1; a.play(); }); };
+  // .is-live stops the hololive tile's idle hop while the hand is out
+  const play = (): void => { sec.classList.add('is-live'); place(hand); anims.forEach(a => { a.playbackRate = 1; a.play(); }); };
   build();
-  // It starts only with the pointer on the hololive tile (15 December 2026, the owner's ask: anywhere over the
-  // section's corner started it), and plays back once the pointer is off the tiles' whole spread, loop and all.
   let unwind = 0;
-  const inside = (e: PointerEvent, q: { left: number; top: number; right: number; bottom: number }, pad: number): boolean =>
-    e.clientX >= q.left - pad && e.clientX <= q.right + pad && e.clientY >= q.top - pad && e.clientY <= q.bottom + pad;
-  stage.addEventListener('pointermove', e => {
+  cover.addEventListener('pointerenter', e => {
     if (e.pointerType === 'touch') return;
-    if (!on) { if (inside(e, logo.getBoundingClientRect(), 8)) enter(); return; }
-    const s = sec.getBoundingClientRect();
-    if (!inside(e, { left: s.left + zone.l, top: s.top + zone.t, right: s.left + zone.r, bottom: s.top + zone.b }, 32)) leave();
-  });
-  stage.addEventListener('pointerleave', e => { if (e.pointerType !== 'touch' && on) leave(); });
-  const enter = (): void => {
     on = true;
     if (unwind) {   // back before the letters had turned: turn them up again where they lie
       clearTimeout(unwind); unwind = 0;
       sec.classList.remove('is-unwinding'); sec.classList.add('is-shown');
+      place(hand);
       return;
     }
     sec.classList.remove('is-unwinding');
     play();
-  };
-  const leave = (): void => {
+  });
+  cover.addEventListener('pointerleave', e => {
+    if (e.pointerType === 'touch') return;
     on = false;
+    place(rest);
     const reverse = (): void => { unwind = 0; anims.forEach(a => { a.playbackRate = -1; a.play(); }); };
     if (!sec.classList.contains('is-shown')) { reverse(); return; }
     sec.classList.remove('is-shown'); sec.classList.add('is-unwinding');
     unwind = window.setTimeout(reverse, UNWIND);
-  };
+  });
   if (matchMedia('(hover: none)').matches) {
     const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { io.disconnect(); play(); } }, { threshold: 0.8 });
     io.observe(sec);
