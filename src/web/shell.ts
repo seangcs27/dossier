@@ -17,11 +17,11 @@ import { bindImageMirror } from '../shared/api/hella-api';
 // section link that leads there is called. A game's tile in the sidebar is #nav-<its name
 // here>.
 const GAMES = {
-  arknights: { roster: '#/', cast: 'Operators' },
-  endfield: { roster: '#/endfield', cast: 'Operators' },
-  ptn: { roster: '#/ptn', cast: 'Sinners' },
-  holodori: { roster: '#/hololive/talent', cast: 'Talent' },
-  fgo: { roster: '#/fgo', cast: 'Servants' },
+  arknights: { home: '#/', roster: '#/', cast: 'Operators' },
+  endfield: { home: '#/endfield', roster: '#/endfield', cast: 'Operators' },
+  ptn: { home: '#/ptn', roster: '#/ptn', cast: 'Sinners' },
+  holodori: { home: '#/hololive', roster: '#/hololive/talent', cast: 'Talent' },
+  fgo: { home: '#/fgo', roster: '#/fgo', cast: 'Servants' },
 };
 type Game = keyof typeof GAMES;
 
@@ -96,6 +96,10 @@ export function showShell(page: Route['view']): void {
   for (const name of Object.keys(GAMES)) {
     document.getElementById(`nav-${name}`)!.classList.toggle('active', name === game);
   }
+  // The wordmark leads to the front of the game showing, as its sidebar tile does (16 December
+  // 2026, the owner's report: it led to Arknights' grid from every game). On the Astro site the
+  // '#/…' is given its page's path at once (site/src/lib/page.ts).
+  (document.getElementById('home') as HTMLAnchorElement).href = GAMES[game].home;
   // The first section link is the roster of the game being shown, under that game's word
   // for its cast, and stays lit on a dossier, which is one of them. The schedule is
   // Arknights'; the other games have none to link to.

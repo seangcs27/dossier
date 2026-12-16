@@ -72,7 +72,7 @@ function dispatch(): void {
   }
 }
 
-// Every link to '#/' (the wordmark, the Arknights tile, Operators, a breadcrumb) is an
+// Every link to '#/' (the wordmark on Arknights' pages, the Arknights tile, Operators, a breadcrumb) is an
 // ordinary link so middle-click and "open in new tab" still work; a plain click is taken
 // over here to land on the bare URL instead of on '#/'.
 document.addEventListener('click', (e) => {
