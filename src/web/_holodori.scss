@@ -4616,12 +4616,17 @@ $hl-stacked: '(max-width: 760px), (max-aspect-ratio: 23/20), (max-height: 560px)
   }
 
   // ── Her name, and the way into hololive Dreams ──
+  // At the top right (17 December 2026, the owner's ask: it and Talent, then it and the Calendar,
+  // swapped places), the way in under the logo, both to the right
   .hl-name {
     position: absolute;
-    top: u(56);
-    left: u(56);
+    top: u(50);
+    right: u(52);
     z-index: 3;
-    transform: rotate(-3deg);
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    transform: rotate(3deg);
 
     &:focus-visible { outline: none; }
     &:focus-visible .hl-open { outline: u(4) solid $ink-print; outline-offset: u(4); }
@@ -4672,7 +4677,7 @@ $hl-stacked: '(max-width: 760px), (max-aspect-ratio: 23/20), (max-height: 560px)
     align-items: center;
     gap: u(12);
     margin-top: u(14);
-    margin-left: u(24);
+    margin-right: u(24);
     padding: u(7) u(7) u(7) u(22);
     border: u(4) solid #fff;
     border-radius: 999px;
@@ -4721,10 +4726,10 @@ $hl-stacked: '(max-width: 760px), (max-aspect-ratio: 23/20), (max-height: 560px)
 
   .hl-sec:hover .hl-go svg { translate: u(8) 0; }
 
-  // Talent (bottom left; the Calendar's place until 15 December 2026): one talent standing on the
-  // card's floor, her head above its top
+  // Talent (top left since 17 December 2026, hololive Dreams' logo's place; bottom left from 15
+  // December, top right before): one talent standing on the card's floor, her head above its top
   .hl-talent {
-    bottom: u(40);
+    top: u(92);
     left: u(40);
     width: u(450);
     height: u(258);
@@ -4995,16 +5000,16 @@ $hl-stacked: '(max-width: 760px), (max-aspect-ratio: 23/20), (max-height: 560px)
     .hl-f-top svg { width: u(22); height: u(22); color: #fff; filter: drop-shadow(0 u(1) 0 rgb(6 60 110 / 35%)); }
   }
 
-  // Calendar (top right): a small daily pad, a page to a date (16 December 2026, the owner's ask, in place
-  // of a wide pad with today and three dates beside it). Its top sheet is the nearest birthday or debut
+  // Calendar (bottom left since 17 December 2026; top right before): a small daily pad, a page to a date
+  // (16 December 2026, the owner's ask, in place of a wide pad with today and three dates beside it). Its top sheet is the nearest birthday or debut
   // anniversary (today's, when someone has one); pointed at, the sheet flips up about its rings onto the
   // page under it, the one after.
   .hl-cal {
-    top: u(58);
-    right: u(44);
+    bottom: u(48);
+    left: u(64);
     width: u(250);
     height: u(300);
-    rotate: 4deg;
+    rotate: -4deg;
     perspective: u(1200);
   }
 
@@ -5167,10 +5172,15 @@ $hl-stacked: '(max-width: 760px), (max-aspect-ratio: 23/20), (max-height: 560px)
     .hl-talent:hover .hl-fig img { animation: none; }
   }
 
-  // ── Stacked: one column, her name, the print, and the three ways in under it ──
+  // ── Stacked: the print, Talent across under it, and the Calendar and Holojang side by side ──
   // On a phone, and on any window the drawing would shrink in: a portrait one (a tablet held upright,
   // a half-screen window) or a short one (a phone on its side). The column's unit is a 480px column's,
   // capped at 600px wide so a tablet does not blow it up. hololive-hub.ts asks the same question ($hl-stacked).
+  // Reworked 17 December 2026 with the owner: the logo hangs off the print's corner, smaller and tilted;
+  // Talent runs the column's width under the print; the Calendar stands at the left of the row under it and
+  // Holojang's tiles lie big at its right, bare on the sky and running over the pad. It was one column (the
+  // logo, the print, the calendar's two pages, the Holojang row, the Talent card), then for an hour four
+  // doors two by two, which the owner found boxed in and Talent too small.
   @media #{$hl-stacked} {
     .hl-page { container-type: inline-size; height: auto; }
 
@@ -5178,35 +5188,41 @@ $hl-stacked: '(max-width: 760px), (max-aspect-ratio: 23/20), (max-height: 560px)
       --u: calc(min(100cqw, 600px) / 480);
 
       position: relative;
-      display: flex;
-      flex-direction: column;
-      gap: u(30);
+      display: grid;
+      // the last row: the small pad, then Holojang's tiles in all the room it leaves
+      grid-template-columns: auto 1fr;
+      grid-template-areas: 'name name' 'print print' 'talent talent' 'cal jong';
+      gap: u(30) u(18);
       max-width: 600px;
       margin: 0 auto;
-      padding: u(24) u(15) u(40);
+      padding: u(14) u(16) u(48);
     }
 
     .hl-name, .hl-deck, .hl-sec { position: relative; inset: auto; }
-    .hl-name { order: -1; align-self: start; }
-    .hl-deck { height: u(300); margin: 0 u(6); }
-    .hl-sec { align-self: center; }
-    .hl-talent { margin-top: u(36); }
-    // only the row's height
-    .hl-jong { width: u(450); height: u(96); margin-top: u(40); rotate: 0deg; }
-    .hl-row { bottom: u(14); left: u(6); transform: perspective(u(1100)) rotateX(44deg) rotateZ(-14deg) scale(0.84); }
-    // her name a size down, so the photo starts higher on a phone
-    .hl-castle { width: u(340); }
 
-    // Talent: the line-up stands higher, its names along the card's foot
-    .hl-talent { height: u(300); }
-    .hl-lineup { bottom: u(44); height: u(300); }
-    .hl-words { bottom: u(56); }
+    // the logo: a sticker hanging off the print's top left corner, the print under it
+    .hl-name { z-index: 3; grid-area: name; justify-self: start; align-items: flex-start; margin: 0 0 u(-64) u(4); transform: rotate(-8deg); }
+    .hl-castle { width: u(200); }
+    .hl-open { display: none; }
+    .hl-deck { grid-area: print; height: u(300); margin: 0 u(2); }
+
+    // Talent: the card across the column, one talent standing at its right, her head over its top,
+    // her name along its foot
+    .hl-talent { grid-area: talent; width: auto; height: u(250); margin-top: u(44); rotate: 1deg; }
+    // the words in the flow, so that the arrow's link, stretched over its nearest placed box, covers the
+    // whole card and not the words alone; under the figure, which opens her own page
+    .hl-words { position: static; display: block; padding: u(26) 0 0 u(30); }
+    .hl-stat { margin-top: u(10); }
+    .hl-talent .hl-go::after { z-index: 1; border-radius: u(18); }
+    // the card's own fill behind the words now that they are not placed (the card is its own stacking context)
+    .hl-talent .hl-card { z-index: -1; }
+    .hl-lineup { right: u(26); bottom: u(36); justify-content: flex-end; width: u(210); height: u(300); }
 
     .hl-cast {
       position: absolute;
       right: u(24);
-      bottom: u(12);
-      left: u(24);
+      bottom: u(10);
+      left: u(30);
       z-index: 3;
       display: block;
       overflow: hidden;
@@ -5227,26 +5243,55 @@ $hl-stacked: '(max-width: 760px), (max-aspect-ratio: 23/20), (max-height: 560px)
       }
     }
 
-    // the Calendar: the pad and the page under it side by side, there being no pointer to flip it, every
-    // word 13px or more
-    .hl-cal {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: u(18);
-      width: u(450);
-      height: auto;
-      rotate: -1deg;
+    // the Calendar: a short, wide pad (17 December 2026, the owner's ask: a tall one, then one at half the
+    // size, read as a strip of words): the date at the left, whose it is at the right; its top sheet the
+    // nearest date, no pointer to flip it and no page under it. No word under 11px; the tag without its lead
+    // word.
+    .hl-cal { grid-area: cal; align-self: end; width: u(244); height: u(172); rotate: -3deg; }
+    .hl-cal:is(:hover, :focus-within) .hl-sheet { transform: none; }
+    .hl-next { display: none; }
+    .hl-sheet header { height: u(26); }
+    .hl-rings { top: u(-10); padding: 0 u(60); }
+    .hl-rings i { width: u(11); height: u(24); }
+    .hl-lead { display: none; }
+
+    .hl-first {
+      grid-template-columns: auto minmax(0, 1fr);
+      grid-template-areas: 'tag who' 'day who' 'mon who';
+      column-gap: u(12);
+      row-gap: u(2);
+      align-content: center;
+      height: calc(100% - #{u(26)});
+      padding: u(8) u(12) u(10) u(14);
     }
 
-    .hl-sheet, .hl-u1 { position: relative; inset: auto; grid-row: 1; }
-    .hl-sheet { grid-column: 1; }
-    .hl-u1 { grid-column: 2; rotate: 2deg; translate: none; }
-    .hl-u2 { display: none; }
-    .hl-next { position: relative; height: 100%; }
-    .hl-rings { right: 50%; padding: 0 u(36); }
-    .hl-cal:is(:hover, :focus-within) .hl-sheet { transform: none; }
-    .hl-pg-tag, .hl-pg-mon, .hl-pg-who span span { font-size: max(13px, #{u(15)}); }
-    .hl-pg-who b { font-size: max(15px, #{u(20)}); }
+    .hl-pg-tag { grid-area: tag; padding: 1px 8px; font-size: 11px; }
+    .hl-pg-day { grid-area: day; margin: 0; font-size: u(66); }
+    .hl-pg-mon { grid-area: mon; font-size: 11px; }
+
+    .hl-pg-who {
+      flex-direction: column;
+      grid-area: who;
+      align-self: stretch;
+      justify-content: center;
+      gap: u(4);
+      margin: 0;
+      padding: 0 0 0 u(12);
+      border-top: 0;
+      border-left: u(2) dashed #e7dcc0;
+      text-align: center;
+
+      img { width: u(46); height: u(46); }
+      b { font-size: 14px; }
+      span span { font-size: 11px; line-height: 1.25; white-space: normal; }
+
+      @include dark { border-color: #474b80; }
+    }
+
+    // Holojang: the tiles alone, big, on the sky, the hand climbing from the pad's bottom right corner (over
+    // its edge, clear of its words) to the column's edge; the link is the tiles (hololive-hub.ts measures it), over the pad where they lie on it
+    .hl-jong { grid-area: jong; z-index: 5; width: auto; height: u(210); rotate: 0deg; }
+    .hl-row { bottom: u(-2); left: u(-12); transform: perspective(u(1000)) rotateX(40deg) rotateZ(-46deg) scale(0.72); transform-origin: 0 50%; }
 
     // a press is felt
     .hl-sec { transition: scale 0.15s ease-out, translate 0.35s cubic-bezier(0.22, 1.3, 0.36, 1); }

@@ -410,8 +410,8 @@ function calendar(stage: HTMLElement, data: Data): void {
     `<span class="hl-pg-mon">${e.when.toLocaleDateString('en-GB', { month: 'short', weekday: 'short' }).replace(' ', ' · ')}</span>` +
     `<span class="hl-pg-who"><img src="${e.t.face}" alt="" style="--c: ${e.t.color}" draggable="false"><span><b>${e.t.short}</b><span>${e.what}</span></span></span>`;
   const [a, b] = evs;
-  stage.querySelector('.hl-first')!.innerHTML = pg(a, a && a.in === 0 ? 'Today' : `Next · ${off(a?.in ?? 0)}`);
-  stage.querySelector('.hl-next')!.innerHTML = pg(b, `Then · ${off(b?.in ?? 0)}`);
+  stage.querySelector('.hl-first')!.innerHTML = pg(a, a && a.in === 0 ? 'Today' : `<span class="hl-lead">Next · </span>${off(a?.in ?? 0)}`);
+  stage.querySelector('.hl-next')!.innerHTML = pg(b, `<span class="hl-lead">Then · </span>${off(b?.in ?? 0)}`);
 }
 
 // ── Holojang ──

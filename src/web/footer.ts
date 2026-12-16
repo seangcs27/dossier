@@ -44,7 +44,7 @@ const CREDITS: Record<Exclude<FooterGame, 'hololive'>, GameCredits> = {
     ],
   },
   holodori: {
-    owners: 'COVER Corp., QualiArts and Aiming',
+    owners: 'COVER Corp. and QualiArts',
     credits: [
       { what: 'Data, and art, video and voices from its CDN', from: [['HolodoriDB', 'https://github.com/HolodoriDB']] },
       { what: 'Key art and jackets', from: [['hololive Dreams official site', 'https://www.hololive-dreams.com/en/']] },
@@ -95,8 +95,10 @@ const links = (from: Link[]): string =>
 
 /** The footer's credit list and its disclaimer for a game, as markup for #foot-credits and #foot-note. */
 export function footerHtml(game: FooterGame): { credits: string; note: string } {
+  // The Hololive page shows all three: hololive Dreams' (QualiArts), Holojang's (Aiming) and the
+  // Talent section's outfit art.
   const { owners, credits } = game === 'hololive'
-    ? { owners: CREDITS.holodori.owners, credits: [...CREDITS.holodori.credits, ...CREDITS.holojong.credits] }
+    ? { owners: 'COVER Corp., QualiArts and Aiming', credits: [...CREDITS.holodori.credits, ...CREDITS.holojong.credits, CREDITS.talent.credits[0]] }
     : CREDITS[game];
   return {
     credits: credits.map(c => `<li><span class="foot-what">${c.what}</span>${links(c.from)}</li>`).join(''),

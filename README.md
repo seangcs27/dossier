@@ -1,8 +1,8 @@
 # Dossier
 
-A fan reference for five games, built from one shared codebase and published as two things:
+A fan reference for six games (Hololive's sidebar tile holds two), built from one shared codebase and published as two things:
 
-- **The site** — live at **[seangcs27.github.io/dossier](https://seangcs27.github.io/dossier/)**, a sidebar tile for each game: Arknights (the original: a searchable operator grid and a rich per-operator dossier), Arknights: Endfield, Path to Nowhere, hololive Dreams and Fate/Grand Order. Built with [Astro](https://astro.build), one static page per route
+- **The site** — live at **[seangcs27.github.io/dossier](https://seangcs27.github.io/dossier/)**, a sidebar tile for each game: Arknights (the original: a searchable operator grid and a rich per-operator dossier), Arknights: Endfield, Path to Nowhere, Hololive (its talent, hololive Dreams and Holojang) and Fate/Grand Order. Built with [Astro](https://astro.build), one static page per route
 - **A browser extension** (Firefox/Chrome, Manifest V3) — the Arknights lookup in a toolbar popup
 
 Everything is resolved at **build time** into static files (about 460 operators, a payload
@@ -43,10 +43,19 @@ trip, and there is no server behind the site. See [Data pipeline](#data-pipeline
   (mugshots or original illustrations; ordered by newest, rank or birthday), search and the
   game's own filters, English and Chinese, a notice for the next birthday, and a dossier per
   Sinner: profile, skills, phase-ups, crimebrand, shackles and file
-- **hololive Dreams** at `/holodori/` — a front page; a sheet of every holomem's sticker
-  with a birthday calendar; songs (a jacket turns over, a chorus plays from the music
-  video); cards with stats, skills, voice lines and a 5-star reveal; the gacha record; and a
-  page per holomem with her voice lines
+- **Hololive** at `/hololive/` — a page into everything under its tile: one of Shiori
+  Novella's cards as a tilting holo print, a small daily calendar of the next birthday and
+  debut anniversary, a featured talent, and a hand of mahjong tiles that lays itself out
+  as HOLOJANG
+  - **Talent** at `/hololive/talent/` — every active hololive talent standing in her debut
+    outfit, a block to a generation, a wardrobe page per talent, and a month calendar of
+    their birthdays and debut anniversaries at `/hololive/calendar/`
+  - **hololive Dreams** at `/holodori/` — a front page; songs (a jacket turns over, a
+    chorus plays from the music video); cards with stats, skills, voice lines and a 5-star
+    reveal; the gacha record; and a page per holomem with her voice lines
+  - **Holojang** (hololive Mahjong -Holojang-) at `/holojong/` — its characters as mahjong
+    tiles with their favourite gifts and unlocks, a page per character (art, profile, voice
+    sample), and a beginner's guide at `/holodori/mahjong/`
 - **Fate/Grand Order** at `/fgo/` — a summoning circle of the classes over the Servants'
   frames, with search and filters (no dossier yet)
 - **Dark theme** — follows the system, with a switch in the topbar to override it. Arknights
@@ -122,6 +131,16 @@ operators, Sinners, cards and gachas release.
 | [Steam news](https://store.steampowered.com/news/app/4282500) | The game's own announcements on Steam |
 | [YouTube](https://www.youtube.com) | Each song's chorus, played from its official music video in YouTube's embedded player; where it plays recorded by hand in `scripts/lib/holodori-clips.mjs` |
 | [Wikimedia Commons](https://commons.wikimedia.org) | hololive's triangle, for the sidebar tile |
+
+**Hololive's talent and Holojang**
+
+| Source | Used for |
+|---|---|
+| [hololive official site](https://hololive.hololivepro.com/en/talents/) | The Talent section's talent, quotes and outfit art |
+| [hololive Fan Wiki](https://hololive.wiki) | Outfit names, outfits the official site no longer shows, and the birthdays and debuts of talent hololive Dreams lacks |
+| [YouTube](https://www.youtube.com) | Each talent's channel avatar, baked into `icons/holodori/avatars/` |
+| [Holojang official site](https://www.holo-jong.com/) | Holojang's characters, their art, tile art, name lettering and voice samples (baked by hand), and the guide's facts |
+| [Gamerch](https://gamerch.com/holo-jong/) | Holojang's character profiles, gifts and unlocks, and the characters' illustrations |
 
 **Fate/Grand Order**
 
@@ -295,7 +314,8 @@ dossier/
 
 All Arknights game data and artwork is the property of **Hypergryph / Yostar**, and
 Arknights: Endfield's of **Hypergryph / Gryphline**. Path to Nowhere's is the property of
-**AISNO Games**; hololive Dreams' of **COVER Corporation** and **QualiArts**; Fate/Grand
+**AISNO Games**; hololive Dreams' of **COVER Corporation** and **QualiArts**; hololive Mahjong
+-Holojang-'s of **COVER Corporation** and **Aiming**; the hololive talent's of **COVER Corporation**; Fate/Grand
 Order's of **TYPE-MOON / FGO PROJECT**. This is a
 non-commercial fan reference built on community-maintained data mirrors (credited above),
 and carries no affiliation or endorsement. Assets will be removed on request.
