@@ -30,7 +30,9 @@ const portrait = (id: string, alt = ''): string =>
 // - Holojang, a hololive mahjong tile: under the pointer eight more come out from under it face down,
 //   fan out, close up into one line with it, and the line is turned over: a Holojang character's tile, then
 //   H O L O J A N G;
-// - the Calendar (top right), a small daily pad: the nearest birthday or anniversary, the next under it.
+// - the Calendar (bottom left), a small daily pad: the nearest birthday or anniversary, the next under it.
+// On a phone the logo hangs off the print's corner, Talent runs the column's width under it, and the
+// Calendar and the Holojang tiles share the row under that.
 // The page is drawn the same at every build; what is picked per visit (her card, the stickers, the
 // line-up) and what the reader's clock decides (the calendar) is hololive-hub.ts's,
 // from the data carried in #hl-data.
