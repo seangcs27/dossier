@@ -74,7 +74,8 @@ const CREDITS: Record<Exclude<FooterGame, 'hololive'>, GameCredits> = {
     owners: 'COVER Corp.',
     credits: [
       { what: 'Talent, quotes and outfit art', from: [['hololive official site', 'https://hololive.hololivepro.com/en/talents/']] },
-      { what: 'Outfit names, outfits the official site no longer shows, and birthdays and debuts the game lacks', from: [['hololive Fan Wiki', 'https://hololive.wiki']] },
+      { what: 'Outfit names, outfits the official site no longer shows, birthdays and debuts the game lacks, and graduation dates', from: [['hololive Fan Wiki', 'https://hololive.wiki']] },
+      { what: 'mekPark’s trainees and their art', from: [['mekPark official site', 'https://mekpark.com/pre-debut1/en/']] },
       { what: 'Birthdays, debuts and colours', from: [['HolodoriDB', 'https://github.com/HolodoriDB']] },
       { what: 'Channel avatars', from: [['YouTube', 'https://www.youtube.com']] },
     ],
@@ -102,6 +103,6 @@ export function footerHtml(game: FooterGame): { credits: string; note: string } 
     : CREDITS[game];
   return {
     credits: credits.map(c => `<li><span class="foot-what">${c.what}</span>${links(c.from)}</li>`).join(''),
-    note: `Dossier is a fan-made, unofficial site and is not affiliated with ${owners}. All game art, names and trademarks belong to their owners.`,
+    note: `Dossier is a fan-made, unofficial site and is not affiliated with ${owners.replace(/\.$/, '')}. All game art, names and trademarks belong to their owners.`,
   };
 }
