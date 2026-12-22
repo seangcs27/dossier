@@ -2,13 +2,15 @@ import { mountRoster, newRosterState, type RosterFilter } from '../card';
 import { freshen } from '../fresh';
 import { talentLineupHtml, talentPageHtml } from '../render/talent-html';
 import { hideSearch } from '../shell';
-import { getTalents, memberOf, type Talent } from '../talent-index';
+import { getAllTalents, memberOf, type Talent } from '../talent-index';
 import { wireWardrobe } from '../talent-wardrobe';
 
 // The Talent section's two pages (render/talent-html.ts draws them): the line-up, with the
 // topbar's search and filters, and a talent's wardrobe (talent-wardrobe.ts steps it).
 
-const talents = getTalents();
+const talents = getAllTalents();
+// where each stands, as the Status filter names it
+const STATUS = { active: 'Active', trainee: 'Trainee', affiliate: 'Affiliate', graduated: 'Graduated' } as const;
 const state = newRosterState();
 
 const branches = [...new Set(talents.map(t => t.branch))];
@@ -17,6 +19,7 @@ const branchOf = new Map(talents.map(t => [t.group, t.branch]));
 
 export function mountTalent(container: HTMLElement): void {
   const filters: RosterFilter<Talent>[] = [
+    { key: 'status', label: 'Status', values: Object.values(STATUS), look: 'chips', of: t => STATUS[t.status] },
     { key: 'branch', label: 'Branch', values: branches, look: 'chips', of: t => t.branch },
     {
       key: 'gen', label: 'Generation', values: groups, look: 'chips', of: t => t.group,

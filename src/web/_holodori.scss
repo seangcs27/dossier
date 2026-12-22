@@ -5734,10 +5734,14 @@ $jong-world: "body:is([data-view='holojong'], [data-view='holojong-character'], 
   }
 
   .tl-stage {
+    // a figure's height, the stage's less her name's room under her (.tl-fig img)
+    --fig-h: 286px;
+
     display: flex;
     align-items: flex-end;
+    gap: var(--sp-16);
     height: 330px;
-    padding: 0 var(--sp-16) 0 var(--sp-24);
+    padding: 0 var(--sp-24);
     // A generation wider than a phone scrolls sideways.
     overflow: auto hidden;
     scrollbar-width: none;
@@ -5753,17 +5757,18 @@ $jong-world: "body:is([data-view='holojong'], [data-view='holojong-character'], 
         linear-gradient(#17306a, #0c1636);
     }
 
-    @media (max-width: 640px) { height: 260px; }
+    @media (max-width: 640px) { --fig-h: 216px; height: 260px; gap: var(--sp-10); }
   }
 
-  // A talent: her figure as tall as the stage allows, overlapping the next a little, her name
-  // on a sticker at her feet in her colour. Her slot is narrower than most figures are wide.
+  // A talent: her figure as tall as the stage allows, her name on a sticker at her feet in her
+  // colour. Her slot is as wide as her figure (`--r`, its width over its height, from the page), and
+  // never narrower than her name, with the stage's gap between two (21 December 2026, the owner's ask:
+  // the slots were a fixed 128px, narrower than most figures, which ran into each other).
   .tl-fig {
     position: relative;
     flex: 0 0 auto;
-    width: 128px;
+    width: max(104px, calc(var(--fig-h) * var(--r, 0.4)));
     height: 100%;
-    margin-right: -12px;
     color: $ink-print;
     text-decoration: none;
 
@@ -5786,7 +5791,7 @@ $jong-world: "body:is([data-view='holojong'], [data-view='holojong-character'], 
     &:focus-visible { outline: none; }
     &:focus-visible .tl-name { outline: 3px solid $ink-print; }
 
-    @media (max-width: 640px) { width: 100px; }
+    @media (max-width: 640px) { width: max(88px, calc(var(--fig-h) * var(--r, 0.4))); }
   }
 
   .tl-name {
@@ -5825,6 +5830,105 @@ $jong-world: "body:is([data-view='holojong'], [data-view='holojong-character'], 
     color: $ink-print;
 
     &.today { background: #ff8fc0; }
+  }
+
+  // ── Under the active talent: holoAN, mekPark, the affiliates and those who left ──
+  // (21 December 2026, the owner's ask.) A part to each, its title and a line on who they are, its
+  // stages on a floor of their own: holoAN's a broadcast studio, mekPark's a practice room with a
+  // wood floor and mirror panels, and the affiliates' and those who left at dusk.
+  .tl-part { margin-top: 44px; }  // off the scale, which stops at 24: a part is a step further apart than two stages
+
+  .tl-part-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--sp-4) var(--sp-12);
+    margin: 0 0 var(--sp-12);
+
+    h3 { margin: 0; color: $ink; font-size: clamp(24px, 2.6vw, 32px); font-weight: 900; }
+    p { margin: 0; color: $ink; font-size: var(--fs-md); font-weight: 700; opacity: 0.8; }
+  }
+
+  // a unit's standing beside its name on the tab, 'Pre-Debut'
+  .tl-gen-name em {
+    margin-left: var(--sp-6);
+    padding: 1px 8px;
+    border-radius: 999px;
+    background: #fff;
+    color: $ink-print;
+    font-size: var(--fs-xs);
+    font-style: normal;
+    font-weight: 800;
+    vertical-align: 2px;
+  }
+
+  .tl-part-holoan {
+    .tl-gen-name { background: #24357a; }
+
+    .tl-stage {
+      background:
+        linear-gradient(transparent 84%, #24357a 84%, #182456),
+        radial-gradient(60% 70% at 50% 0%, #fff 0%, transparent 70%),
+        linear-gradient(#d9e5ff, #f4f7ff);
+
+      @include dark {
+        background:
+          linear-gradient(transparent 84%, #0f1838 84%, #0a1129),
+          radial-gradient(60% 70% at 50% 0%, rgb(140 170 255 / 25%) 0%, transparent 70%),
+          linear-gradient(#1b2a5c, #10193d);
+      }
+    }
+  }
+
+  .tl-part-mekpark {
+    .tl-gen-name { background: #6b4fd6; }
+
+    .tl-stage {
+      background:
+        linear-gradient(transparent 84%, #dcae6e 84%, #b9874c),
+        repeating-linear-gradient(90deg, rgb(255 255 255 / 0%) 0 118px, rgb(120 100 200 / 18%) 118px 121px),
+        linear-gradient(#f4f0ff, #e6ddff);
+
+      @include dark {
+        background:
+          linear-gradient(transparent 84%, #6e4c28 84%, #50361b),
+          repeating-linear-gradient(90deg, rgb(255 255 255 / 0%) 0 118px, rgb(255 255 255 / 8%) 118px 121px),
+          linear-gradient(#2a2160, #1a1540);
+      }
+    }
+  }
+
+  :is(.tl-part-affiliate, .tl-part-left) {
+    .tl-gen-name { background: #8a73cc; }
+
+    .tl-stage {
+      background:
+        linear-gradient(transparent 84%, #c6b4ef 84%, #a58fdc),
+        linear-gradient(#efe6ff, #ffe6d6);
+
+      @include dark {
+        background:
+          linear-gradient(transparent 84%, #4a3d7a 84%, #372b60),
+          linear-gradient(#211a4a, #3a2442);
+      }
+    }
+  }
+
+  // when she left, where a birthday's tag would be
+  .tl-left {
+    position: absolute;
+    top: var(--sp-8);
+    left: 50%;
+    z-index: 2;
+    padding: 1px 8px;
+    border-radius: 999px;
+    background: #fff;
+    box-shadow: 0 2px 0 $lift;
+    color: $ink-print;
+    font-size: var(--fs-xs);
+    font-weight: 800;
+    white-space: nowrap;
+    transform: translateX(-50%);
   }
 
   // ── A talent's wardrobe ──

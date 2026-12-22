@@ -1,19 +1,30 @@
 import { crumbsHtml, escHtml } from '../format';
-import { getTalents, memberOf, profileUrl, type Talent, type TalentOutfit } from '../talent-index';
-import { birthdayText, daysAway, daysToBirthday, debutText, debutYears, today } from './holodori-dates';
+import { getAllTalents, memberOf, profileUrl, type Talent, type TalentOutfit } from '../talent-index';
+import { MONTHS, birthdayText, daysAway, daysToBirthday, debutText, debutYears, today } from './holodori-dates';
 import { faceOf } from './holodori-format';
 
 // The Talent section's two pages, in hololive Dreams' world (8 December 2026, the owner's
 // picks): the line-up, every active talent standing whole in her debut outfit on a stage to a
 // generation, and a talent's wardrobe, every outfit side by side with the one picked in front.
-// No DOM and no window: the Astro pages draw the wardrobe at build time.
+// Under the active talent (21 December 2026, the owner's ask) the line-up shows holoAN and
+// mekPark's two units each on a stage of its own, then the affiliates and those who left, a
+// stage to the year they left. No DOM and no window: the Astro pages draw the wardrobe at build time.
 
 // A talent stands with a sun tag over her when her birthday is this many days off or nearer.
 const SOON_DAYS = 30;
 
-const talents = getTalents();
+const talents = getAllTalents();
 
-const colorOf = (t: Talent): string => memberOf(t)?.colors[0] ?? '#18c9f0';
+// her colour: the roster's, mekPark's, or for one who left (and has neither) a soft lilac
+const colorOf = (t: Talent): string => memberOf(t)?.colors[0] ?? t.color ?? (t.status === 'active' || t.status === 'trainee' ? '#18c9f0' : '#b9a7f0');
+// what her birthday is read from: the roster's row, or the record's day
+const bornOf = (t: Talent): { birthday: string } | undefined => memberOf(t) ?? (t.birthday ? { birthday: t.birthday } : undefined);
+const monthYear = (date: string): string => { const [y, m] = date.split('-').map(Number); return `${MONTHS[m - 1].slice(0, 3)} ${y}`; };
+// what a graduate's or an affiliate's tag says: the day she left (her stage's tab is the year), 'Left'
+// before it for one let go; an affiliate's since when
+const dayMonth = (date: string): string => { const [, m, d] = date.split('-').map(Number); return `${d} ${MONTHS[m - 1].slice(0, 3)}`; };
+const leftText = (t: Talent): string => (t.status === 'affiliate' ? `since ${monthYear(t.left!)}`
+  : `${t.how === 'terminated' ? 'Left ' : ''}${dayMonth(t.left!)}`);
 const shortOf = (t: Talent): string => memberOf(t)?.shortName ?? t.name;
 // An outfit the wiki names no name for is called by its place in the wardrobe, not its file's number.
 const outfitName = (o: TalentOutfit, i: number): string => o.name ?? `Outfit ${i + 1}`;
@@ -21,35 +32,69 @@ const outfitName = (o: TalentOutfit, i: number): string => o.name ?? `Outfit ${i
 // ── The line-up ──
 
 function figureHtml(t: Talent, day: Date): string {
-  const m = memberOf(t);
-  const days = m ? daysToBirthday(m, day) : Infinity;
+  const born = t.status === 'active' || t.status === 'trainee' ? bornOf(t) : undefined;
+  const days = born ? daysToBirthday(born, day) : Infinity;
   const main = t.outfits[0];
   return `
-    <a class="tl-fig" href="#/hololive/talent/${encodeURIComponent(t.slug)}" style="--c: ${escHtml(colorOf(t))}">
+    <a class="tl-fig" href="#/hololive/talent/${encodeURIComponent(t.slug)}" style="--c: ${escHtml(colorOf(t))}; --r: ${main?.ratio ?? 0.4}">
       ${main ? `<img src="${escHtml(main.art)}" alt="" loading="lazy" style="aspect-ratio: ${main.ratio}">` : ''}
       <span class="tl-name">${escHtml(shortOf(t))}</span>
-      ${m && days <= SOON_DAYS ? `<span class="tl-bday${days === 0 ? ' today' : ''}">${birthdayText(m)} · <span data-bday="${m.birthday}">${daysAway(days)}</span></span>` : ''}
+      ${t.left ? `<span class="tl-left">${leftText(t)}</span>`
+        : born && days <= SOON_DAYS ? `<span class="tl-bday${days === 0 ? ' today' : ''}">${birthdayText(born)} · <span data-bday="${born.birthday}">${daysAway(days)}</span></span>` : ''}
     </a>`;
 }
 
-/** The line-up of the talent given, a stage to each group in the order they first come, as of `now` (ms). */
+// A stage to each group of those given, in the order they first come, its name on a tab at the level given.
+function stagesHtml(list: Talent[], day: Date, level: 3 | 4, label = (group: string): string => escHtml(group)): string {
+  const groups = new Map<string, Talent[]>();
+  for (const t of list) groups.set(t.group, [...groups.get(t.group) ?? [], t]);
+  return `
+    <div class="tl-sheet">
+      ${[...groups].map(([group, people]) => `
+        <section class="tl-gen" aria-label="${escHtml(group)}">
+          <h${level} class="tl-gen-name">${label(group)}</h${level}>
+          <div class="tl-stage">${people.map(t => figureHtml(t, day)).join('')}</div>
+        </section>`).join('')}
+    </div>`;
+}
+
+// A part of the line-up under the active talent: its title, a line on who they are, and its stages.
+function partHtml(key: string, title: string, note: string, stages: string): string {
+  return `
+    <section class="tl-part tl-part-${key}" aria-labelledby="tl-part-${key}">
+      <header class="tl-part-head"><h3 id="tl-part-${key}">${title}</h3><p>${note}</p></header>
+      ${stages}
+    </section>`;
+}
+
+/**
+ * The line-up of the talent given, as of `now` (ms): the active talent a stage to each group in the
+ * order they first come, then holoAN, mekPark's units, the affiliates and those who left, each part
+ * only where the search and the filters leave someone in it.
+ */
 export function talentLineupHtml(items: Talent[], now: number): string {
   const day = today(new Date(now));
-  const groups = new Map<string, Talent[]>();
-  for (const t of items) groups.set(t.group, [...groups.get(t.group) ?? [], t]);
-  const outside = talents.filter(t => !memberOf(t) || memberOf(t)!.outside).length;
+  const active = items.filter(t => t.status === 'active' && t.group !== 'holoAN');
+  const holoan = items.filter(t => t.status === 'active' && t.group === 'holoAN');
+  const mek = items.filter(t => t.status === 'trainee');
+  const affiliates = items.filter(t => t.status === 'affiliate');
+  // those who left, newest first, a stage to the year they left
+  const left = items.filter(t => t.status === 'graduated').sort((a, b) => b.left!.localeCompare(a.left!))
+    .map(t => ({ ...t, group: t.left!.slice(0, 4) }));
+  const unitNote = (group: string): string => {
+    const note = mek.find(t => t.group === group)?.note;
+    return `${escHtml(group)}${note ? ` <em>${escHtml(note)}</em>` : ''}`;
+  };
   return `
     <header class="hd-head">
       <h2 class="hd-title">Talent</h2>
-      <p class="hd-sub">Every active hololive talent in her debut outfit · ${talents.length} talent, ${outside} not in hololive Dreams · a sun tag: a birthday in the next ${SOON_DAYS} days</p>
+      <p class="hd-sub">Every hololive talent in her debut outfit, then holoAN, mekPark and those who have left · a sun tag: a birthday in the next ${SOON_DAYS} days</p>
     </header>
-    <div class="tl-sheet">
-      ${[...groups].map(([group, list]) => `
-        <section class="tl-gen" aria-label="${escHtml(group)}">
-          <h3 class="tl-gen-name">${escHtml(group)}<small><span class="visually-hidden">, </span>${list.length}<span class="visually-hidden"> talent</span></small></h3>
-          <div class="tl-stage">${list.map(t => figureHtml(t, day)).join('')}</div>
-        </section>`).join('')}
-    </div>`;
+    ${active.length ? stagesHtml(active, day, 3) : ''}
+    ${holoan.length ? partHtml('holoan', 'holoAN', 'hololive’s announcers', stagesHtml(holoan, day, 4, () => 'Announcers')) : ''}
+    ${mek.length ? partHtml('mekpark', 'mekPark', 'COVER’s trainee project: two units working toward their debut', stagesHtml(mek, day, 4, unitNote)) : ''}
+    ${affiliates.length ? partHtml('affiliate', 'Affiliates', 'Graduated, and still with hololive as affiliates', stagesHtml(affiliates, day, 4)) : ''}
+    ${left.length ? partHtml('left', 'Graduated', 'Those who have left hololive, by the year they left', stagesHtml(left, day, 4)) : ''}`;
 }
 
 // ── The wardrobe ──
@@ -79,9 +124,13 @@ export function talentPageHtml(slug: string, now: number): string {
   const m = memberOf(t);
   const day = today(new Date(now));
   const face = m ? faceOf(m).src : undefined;
+  const born = bornOf(t);
+  const debut = m?.debut ?? t.debut;
   const chips = [
-    m ? chipHtml('Birthday', `${birthdayText(m, true)} · <span data-bday="${m.birthday}">${daysAway(daysToBirthday(m, day))}</span>`) : '',
-    m ? chipHtml('Debut', `${escHtml(debutText(m))} · <span data-debut="${m.debut}">${debutYears(m.debut, day)}</span>`) : '',
+    t.left ? chipHtml(t.status === 'affiliate' ? 'Affiliate since' : t.how === 'terminated' ? 'Left' : 'Graduated', escHtml(debutText({ debut: t.left }))) : '',
+    t.status === 'trainee' ? chipHtml('Unit', `${escHtml(t.group)}${t.note ? ` · ${escHtml(t.note)}` : ''}`) : '',
+    born ? chipHtml('Birthday', `${birthdayText(born, true)}${t.left ? '' : ` · <span data-bday="${born.birthday}">${daysAway(daysToBirthday(born, day))}</span>`}`) : '',
+    debut ? chipHtml(t.status === 'trainee' ? 'First stream' : 'Debut', `${escHtml(debutText({ debut }))}${t.left ? '' : ` · <span data-debut="${debut}">${debutYears(debut, day)}</span>`}`) : '',
     m?.fanName ? chipHtml('Fans', escHtml(m.fanName)) : '',
   ].join('');
   const sum = t.outfits.reduce((n, o) => n + o.ratio, 0);
@@ -91,8 +140,12 @@ export function talentPageHtml(slug: string, now: number): string {
     <a class="hm-step ${dir}" href="#/hololive/talent/${encodeURIComponent(other.slug)}" rel="${dir}" aria-label="${dir === 'prev' ? 'Previous' : 'Next'}: ${escHtml(other.name)}">
       <svg viewBox="0 0 16 16" aria-hidden="true">${dir === 'prev' ? '<path d="M10 3.5L5.5 8l4.5 4.5"></path>' : '<path d="M6 3.5L10.5 8 6 12.5"></path>'}</svg>
       <span><small>${escHtml(other.group)}</small>${escHtml(shortOf(other))}</span></a>`;
+  const profileLabel = t.status === 'trainee' ? 'mekPark ↗' : t.profile ? 'hololive Fan Wiki ↗' : 'Official profile ↗';
+  const credit = t.status === 'trainee' ? 'Art: mekPark official site'
+    : t.profile ? 'Art and dates: hololive Fan Wiki'
+      : `Art: hololive official site${t.outfits.some(o => o.wiki) ? ' and hololive Fan Wiki' : ''} · outfit names${t.left ? ' and dates' : ''}: hololive Fan Wiki`;
   const links = [
-    `<a href="${escHtml(profileUrl(t))}" target="_blank" rel="noopener">Official profile ↗</a>`,
+    `<a href="${escHtml(profileUrl(t))}" target="_blank" rel="noopener">${profileLabel}</a>`,
     t.youtube ? `<a href="${escHtml(t.youtube)}" target="_blank" rel="noopener">YouTube ↗</a>` : '',
     t.x ? `<a href="${escHtml(t.x)}" target="_blank" rel="noopener">X ↗</a>` : '',
     m && !m.outside ? `<a href="#/holodori/holomem/${encodeURIComponent(m.id)}">In hololive Dreams ›</a>` : '',
@@ -126,7 +179,7 @@ export function talentPageHtml(slug: string, now: number): string {
         </div>
         <footer class="tw-foot">
           ${links}
-          <span class="tw-credit">Art: hololive official site${t.outfits.some(o => o.wiki) ? ' and hololive Fan Wiki' : ''} · outfit names: hololive Fan Wiki</span>
+          <span class="tw-credit">${credit}</span>
         </footer>
       </section>
     </div>`;

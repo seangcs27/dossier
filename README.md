@@ -48,8 +48,9 @@ trip, and there is no server behind the site. See [Data pipeline](#data-pipeline
   debut anniversary, a featured talent, and a hand of mahjong tiles that lays itself out
   as HOLOJANG
   - **Talent** at `/hololive/talent/` — every active hololive talent standing in her debut
-    outfit, a block to a generation, a wardrobe page per talent, and a month calendar of
-    their birthdays and debut anniversaries at `/hololive/calendar/`
+    outfit, a block to a generation, then holoAN, mekPark's trainees (UNIT B and ACHRORA), the
+    affiliates and those who graduated; a wardrobe page per talent, and a month calendar of
+    the active talent's birthdays and debut anniversaries at `/hololive/calendar/`
   - **hololive Dreams** at `/holodori/` — a front page; songs (a jacket turns over, a
     chorus plays from the music video); cards with stats, skills, voice lines and a 5-star
     reveal; the gacha record; and a page per holomem with her voice lines
@@ -137,7 +138,8 @@ operators, Sinners, cards and gachas release.
 | Source | Used for |
 |---|---|
 | [hololive official site](https://hololive.hololivepro.com/en/talents/) | The Talent section's talent, quotes and outfit art |
-| [hololive Fan Wiki](https://hololive.wiki) | Outfit names, outfits the official site no longer shows, and the birthdays and debuts of talent hololive Dreams lacks |
+| [hololive Fan Wiki](https://hololive.wiki) | Outfit names, outfits the official site no longer shows, the birthdays and debuts of talent hololive Dreams lacks, graduation dates, and the art of three graduates the official site no longer lists |
+| [mekPark official site](https://mekpark.com/pre-debut1/en/) | mekPark's trainees: names, birthdays, colours and a picture each |
 | [YouTube](https://www.youtube.com) | Each talent's channel avatar, baked into `icons/holodori/avatars/` |
 | [Holojang official site](https://www.holo-jong.com/) | Holojang's characters, their art, tile art, name lettering and voice samples (baked by hand), and the guide's facts |
 | [Gamerch](https://gamerch.com/holo-jong/) | Holojang's character profiles, gifts and unlocks, and the characters' illustrations |
