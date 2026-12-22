@@ -1,11 +1,11 @@
 ---
 import Shell from '../../../layouts/Shell.astro';
-import { getTalents } from '@web/talent-index';
+import { getAllTalents } from '@web/talent-index';
 import { talentPageHtml } from '@web/render/talent-html';
 import { buildNow } from '../../../lib/now';
 
 export function getStaticPaths() {
-  return getTalents().map(t => ({ params: { slug: t.slug }, props: { name: t.name, group: t.group } }));
+  return getAllTalents().map(t => ({ params: { slug: t.slug }, props: { name: t.name, group: t.group } }));
 }
 
 const { slug } = Astro.params;
@@ -14,7 +14,7 @@ const { name, group } = Astro.props;
 <Shell
   view="talent-page"
   title={`${name} — Talent — Dossier`}
-  description={`${name} (${group}): every outfit on the hololive official site, her birthday, debut and links.`}
+  description={`${name} (${group}): her outfits, her birthday, debut and links.`}
 >
   <Fragment set:html={talentPageHtml(slug!, buildNow())} />
 </Shell>
