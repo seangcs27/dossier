@@ -2605,7 +2605,8 @@ to Nowhere has its own, from a record kept by hand). Not built for hololive Drea
 Built 8 December 2026, the owner's picks of `PLAN-talent-section.md` (research, mocks and the
 decisions). Under the Hololive tile, beside hololive Dreams and Holojang: every **active**
 hololive talent (70: the game's 54, the 13 of `holodori-outside.mjs`, and holoAN's 3 announcers)
-and the calendar of their days. Its section links are the calendar icon (`#nav-calendar`, which
+and the calendar of their days; since 21 December 2026 also mekPark's 6 trainees, the 2 affiliates
+and the 12 who left. Its section links are the calendar icon (`#nav-calendar`, which
 was hololive Dreams') and Talent; the sister pill is hidden on its pages. hololive Dreams kept
 its own 54 as **Member** (`#/holodori/holomems`) until 13 December 2026, when the owner had it
 retired for this section: the address lands on the line-up (the router, and Astro's `redirects`),
@@ -2618,9 +2619,20 @@ its styles were deleted; git has them.
   official site's order, flowing on beside the last where there is room; every talent standing
   whole in her debut outfit on a sun-yellow floor, her short name on a sticker in her colour
   (two lines where it is wider than her slot), and a sun tag when her birthday is within 30
-  days. No outfit counts, on either page (9 December 2026, the owner's ask). Search (name, Japanese
-  name, short name) and Branch and Generation filters, `card.ts`'s `draw`. A stage wider than
-  a phone scrolls sideways.
+  days. No outfit counts, on either page (9 December 2026, the owner's ask), and no total under the
+  title or count on a group's tab (21 December 2026, the owner's ask). Each talent's slot is as wide as
+  her figure (`--r`, its width over its height; never narrower than her name), with a gap between two:
+  it was a fixed 128px, narrower than most figures, so neighbours ran into each other. Search (name, Japanese name, short name) and Status,
+  Branch and Generation filters, `card.ts`'s `draw`. A stage wider than a phone scrolls sideways.
+  **Under the active talent, four parts** (21 December 2026, the owner's "get the past graduated
+  members too, then showcase holoAN and UNIT B"), each a title, a line on who they are and its
+  stages on a floor of its own: **holoAN** (the announcers; a broadcast studio, its tab
+  "Announcers"), **mekPark** (COVER's trainee project, UNIT B with "Pre-Debut" on its tab and
+  ACHRORA; a practice room, wood floor and mirror panels), **Affiliates** (Amelia and Chloe, who
+  graduated and stay on as affiliates, a tag "since Sep 2024") and **Graduated** (a stage to the
+  year she left, newest first, a tag with the day, "Left" before it for the two let go), the last
+  two at dusk. `getTalents()` is still the active 70, which the Hololive page and hololive Dreams
+  count; `getAllTalents()` is everyone, which the line-up and the wardrobe pages read.
 - **The wardrobe** (`#/hololive/talent/<slug>`, `talentPageHtml`, drawn at build time):
   her face, group and branch, name and Japanese name, birthday, debut and fans,
   her official catchphrase, then every outfit side by side at one height with the picked one
@@ -2635,15 +2647,28 @@ its styles were deleted; git has them.
   and her first outfit stands in for a face.
 
 `scripts/build-talent-index.mjs` reads the official site
-(`hololive.hololivepro.com/en/talents/`): the list page for who is active (a name with a
-bracket, "[Alum]", "[Retirement]", "[Affiliate]", is not), then each talent's page, four at a
+(`hololive.hololivepro.com/en/talents/`): the list page for everyone it names (a name with a
+bracket is not active: "[Alum]" is kept as graduated and "[Affiliate]" as an affiliate, with the
+dates `scripts/lib/talent-past.mjs` records by hand from hololive.wiki's infoboxes; "[Retirement]",
+two of the staff, is left out), then each talent's page, four at a
 time, for her outfits (`<Name>_pr-img_NN.webp`, 2000x2000 on transparency, in the switcher's
 order, not the numbers' order), catchphrase, YouTube and X. The address of each file is read
 from the page every build, since a replaced file moves to a new upload month. Each outfit is
 baked once with `bakeImages`, trimmed to the figure and 1024px tall, WebP q82 (471 files, 39 MB;
 the owner approved the download, ~98 MB). A talent is joined to `characters.json` and
 `holodori-outside.mjs` by her name, folded to letters and digits, which gives her birthday,
-debut, group, colours and face; holoAN take their group from the page's breadcrumb (`GROUPS`).
+debut, group, colours and face; holoAN and everyone who left take their group from the page's
+breadcrumb (`GROUPS`, the site's group slugs as the game writes them; Council and Project: HOPE are
+Promise). That breadcrumb's link has its `class` before its `href` since about December 2026, which
+the first pattern did not allow for, and holoAN came out with no group, an unnamed stage at the
+line-up's foot, until 21 December 2026. **`talent-past.mjs` also adds who the official site does not
+list**: Mano Aloe, Uruha Rushia and Yozora Mel (the last two let go, `how: 'terminated'`), each with
+her debut outfit from the wiki's "Full Illustration 01" (its "Portrait 01" is a bust); Mel's every
+file is on a white ground, which the build cuts away from the edges and from seed points between her
+legs (`keyWhite`); and **mekPark's six trainees**, UNIT B and ACHRORA, with mekpark.com's picture of
+each (`talent_img_unit_<a|b>_<n>.webp`, n in the order the page names them; checked against the
+Japanese fan wiki's table of them), their birthdays and colours. The owner approved both downloads
+on 21 December 2026. A new graduate is a line in `LEFT` (the build warns of one it lacks).
 **The official site names no outfit**: the names are hololive.wiki's "Full Illustration" captions,
 matched to the official files by eye on a contact sheet (its numbers are not the official
 ones) and recorded in `scripts/lib/talent-outfit-names.mjs`; 01 is "Main", and an outfit with no
@@ -2664,7 +2689,8 @@ Astro page of the same view (`site/src/pages/holodori/calendar.astro`), so links
 The Hololive page's Talent card stands talents picked at random, each in one of her outfits (`hololive-hub.ts`).
 
 Not built: the official background art (`bg_`), the swatch thumbnails, the wiki's outfits on a
-white ground, and the holoAN's birthdays (none is published).
+white ground (but Mel's one), the holoAN's birthdays (none is published), the graduates' colours,
+and the two staff the official site lists as "[Retirement]" (Harusaki Nodoka, Friend A).
 
 ## The Astro site (`site/`)
 
