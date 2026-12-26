@@ -4,13 +4,23 @@
 //
 // It hangs off <body> with fixed positioning rather than sitting beside its anchor, because
 // the detail panel clips its overflow and a definition is often wider than the room left
-// beside the keyword. An anchor may also carry `data-term`, shown as the tooltip's heading.
+// beside the keyword. An anchor may also carry `data-term`, shown as the tooltip's heading, and
+// one with `data-cut` shows its tooltip only while its own text is cut short.
 const GAP = 8;
 
 // A mouse has to rest this long before the tooltip shows. Every card in the grid carries
 // tooltips, and without a pause one would flash up under the pointer on every card it
 // crossed.
 const HOVER_DELAY_MS = 300;
+
+// The width is read off the text itself: scrollWidth is whole pixels, and a name a fraction of
+// one too long already loses its last letters to the ellipsis. The height is over by a few
+// pixels under a tight line-height with nothing hidden, so it counts from most of a line.
+function isCut(el: HTMLElement): boolean {
+  const text = document.createRange();
+  text.selectNodeContents(el);
+  return text.getBoundingClientRect().width > el.getBoundingClientRect().width + 0.05 || el.scrollHeight > el.clientHeight + 9;
+}
 
 export function mountTooltips(): void {
   const tip = document.createElement('div');
@@ -34,6 +44,7 @@ export function mountTooltips(): void {
   const show = (el: HTMLElement): void => {
     clearTimeout(pending);
     if (el === anchor || !el.isConnected) return;
+    if ('cut' in el.dataset && !isCut(el)) return;
     hide();
     anchor = el;
     tip.replaceChildren();
