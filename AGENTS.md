@@ -1474,8 +1474,8 @@ Global**: S1N's Banners page (Archive tab) says who a banner added. **A CN-only 
 their English name as that wiki gives it, slugged**, and it can give a variant the name of the
 Sinner she is one of: 星渊·夏音 is "Summer" there, as 夏音 is (found 28 November 2026, when the
 two wrote one `summer.json` at once and it came out as invalid JSON). Such a one is named in
-`CN_ONLY_NAMES` in `build-ptn-index.mjs` (星渊·夏音 is `Xingyuan·Summer`, `xingyuan-summer`,
-her title romanised until an English one is out), and a build where two Sinners share an id
+`CN_ONLY_NAMES` in `build-ptn-index.mjs` (星渊·夏音 is `Bythastra·Summer`, `bythastra-summer`,
+the name that wiki and S1N give her since December 2026; she was `Xingyuan·Summer` until then, whose address redirects), and a build where two Sinners share an id
 throws before it writes anything, so the last build's files are kept. **A new CN-only Sinner
 the snapshot has with no English name is named there too**: 叶文洁 is `Ye Wenjie` (6 December
 2026), whose snapshot row, from the day before the wiki gave her name, made a build that fell
@@ -1553,7 +1553,14 @@ that way, 24 November 2026):
 wiki's roster rows, the text of each of its 160 pages (notes to editors dropped), every
 exclusive crimebrand's page (`brands`) and the terms they and the pages name (`terms`), the voice pages (`voices`), and the addresses of the pictures asked of it (`files`, `images`), as the last build that read it whole left them. Any
 such build writes it again, so **a local build refreshes it and its diff is committed with
-the rest**; a build that fell back to it never writes it. With no snapshot a later build
+the rest**; a build that fell back to it never writes it. **The same copy is written beside the
+roster** (`src/shared/generated/ptn/bili-snapshot.json`; 26 December 2026), which the deploy's
+cache carries from one run to the next, and the later of the two by `readAt` is the one used:
+until then a deploy's good read went with its runner, 20 of 30 deploys were refused, and each of
+those put the site back to the last committed copy. **The wiki is read once a day**, not on every
+6-hourly run (`READ_EVERY_MS`): a run within 23 hours of a good read asks it nothing, and one
+after a refusal tries again. To have it read sooner, delete that file and its `readAt` in the
+tracked one. With no snapshot a later build
 keeps the last build's files whole (`fromChinese` in `build-ptn-index.mjs`) with a warning,
 and a first build with nothing to keep ships the English half.
 
@@ -1690,7 +1697,7 @@ Three things about it that are not what they seem:
   outline and its line of text): ink, blacked-out lines, "No photograph on file" in bone
   between two red rules, and the height on file. It is 0.3 as wide as tall and no wider than 6rem
   (4.5rem on a phone), with 2rem of floor either side, so that two cards and their placards
-  keep apart as two figures do (Xingyuan·Summer and Ye Wenjie, both CN-only, today).
+  keep apart as two figures do (Bythastra·Summer and Ye Wenjie, both CN-only, today).
   A Sinner's own page stands the same card on its wall (the `file-card` mixin in `_ptn.scss`). A Sinner missing one of the two stands as the other under either
   look, which nobody needs now but a build that could not reach that wiki.
 - **The numerals are a picture the wall's edge is masked by**, so that they take the

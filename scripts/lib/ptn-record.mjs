@@ -91,6 +91,7 @@ export const RELEASES = [
   // exclusive banners; the game's official X account, @PathtoNowhereEN, pins The Dying Echo
   // as beginning on 3 November). Requiem has a page, and is here for the day alone.
   ['2026-11-03', ['Famorene·Eirene', 'Helix', 'Requiem']],
+  ['2026-12-08', ['Daffodil']],
 ];
 
 // Sinners the game has released whom the wiki has pictures of (or, for Pixel, an icon) and

@@ -51,9 +51,8 @@ site, approved 15 October 2026). Not built yet:
   off S1N on 12 October 2026; AGENTS.md has how and why). Each release wants a line added:
   the day of the Sinner's first Global banner, from the Archive tab of `s1n.gg/banners`,
   and their names as the wiki titles their pages. The build says so when the roster has a
-  Sinner the record lacks. Its last line is 8 October 2026 (Phanuel, Evie); S1N lists five
-  more as unreleased (Famorene Eirene, Requiem, Helix, Daffodil, Arancia), which the roster
-  has as CN-only from the Chinese wiki. When one comes to Global it wants its line here,
+  Sinner the record lacks. Its last line is 8 December 2026 (Daffodil); S1N has Arancia
+  confirmed for 29 December 2026, which the roster has as CN-only from the Chinese wiki. When one comes to Global it wants its line here,
   under the name the English wiki titles its page (the Chinese wiki's English name for it
   may differ, and then the roster would show the Sinner twice until the join is taught it).
 - **Five Sinners are on the roster with no file**, since the wiki has no page for them:
@@ -97,10 +96,10 @@ site, approved 15 October 2026). Not built yet:
   machine after a day of probing it (for about 10 minutes at first, hours in all), and to
   GitHub's runner for a whole deploy. The build waits and asks again, and then reads
   `scripts/lib/ptn-bili-snapshot.json`, a tracked copy of what that wiki last gave whole
-  (AGENTS.md has it). **Its upkeep is yours**: a new Sinner or an edited page reaches the
-  site only once a build that read the wiki live has rewritten the snapshot and it is
-  committed, so after the game's patch days run `npm run build:index:ptn` locally and commit
-  the file. The deploy log says `from the snapshot of the Chinese wiki` when it was used.
+  (AGENTS.md has it). Since 26 December 2026 the deploy keeps its own last good read in its
+  cache and reads the wiki once a day, so a new Sinner or an edited page reaches the site with
+  the next read that is not refused, and the tracked file is only for a run with no cache. The
+  deploy log says `from the snapshot of the Chinese wiki` when a copy was used.
   It is 2.0 MB and a one-line JSON, so its diff is the whole file; each commit adds about
   that many compressed bytes to the history that changed (a few a month, at most).
 - **GitHub's runners reach `wiki.biligame.com`**: the first deploy with it (13 October
