@@ -76,18 +76,33 @@ const haveLast = await readFile(SINNERS_FILE, 'utf8').then(text => text.length >
 // runners among them for a run at a time, and without it a build would lose the CN-only
 // Sinners and the Chinese text, or (keeping the last build) freeze the roster behind it.
 // Written again by any build that reads it whole, so a local build keeps it fresh and its
-// diff is committed with the rest.
+// diff is committed with the rest. The same is written beside the roster, which the deploy
+// carries from one run to the next, so that a run the wiki refuses has what the last good
+// run read and not what was last committed. The later of the two is the one used.
 const SNAPSHOT_FILE = path.join(path.dirname(fileURLToPath(import.meta.url)), 'lib', 'ptn-bili-snapshot.json');
-const snapshot = await readFile(SNAPSHOT_FILE, 'utf8').then(JSON.parse, () => ({ rows: [], pages: {}, files: {} }));
+const LATEST_FILE = path.join(outDir, 'bili-snapshot.json');
+const readSnapshot = file => readFile(file, 'utf8').then(JSON.parse, () => ({ rows: [], pages: {}, files: {} }));
+const snapshot = await Promise.all([readSnapshot(SNAPSHOT_FILE), readSnapshot(LATEST_FILE)])
+  .then(([committed, latest]) => ((latest.readAt ?? '') > (committed.readAt ?? '') ? latest : committed));
+// The wiki is read once a day, though the deploy runs every 6 hours: it refuses a client that
+// asks for much, and changes little in a day. An hour short of one, since a scheduled run can
+// start some minutes early or late. A read that failed leaves `readAt` as it was, so the next
+// run tries again.
+const READ_EVERY_MS = 23 * 60 * 60 * 1000;
+const readToday = Date.now() - Date.parse(snapshot.readAt) < READ_EVERY_MS;
+if (readToday) console.log(`ptn: the Chinese wiki was read at ${snapshot.readAt}, so it is not asked again today`);
 const fresh = { rows: [], pages: {}, files: {}, brands: {}, terms: {}, voices: {}, images: {}, attires: {} };
 // What a run had of the snapshot, so that it is not written back from a run that was not whole.
 let fellBack = false;
 
-// What the Chinese wiki gives: live, or failing that the snapshot, or failing that (a first
-// build, with nothing to keep) nothing, which ships the English half. Where there is an
+// What the Chinese wiki gives: the snapshot if it is today's, or live, or failing that the
+// snapshot whatever its day, or failing that (a first build, with nothing to keep) nothing,
+// which ships the English half. Where there is an
 // earlier build and no snapshot of it, an error, so that the last build's files are kept
 // whole (the catch at the foot) until the wiki answers.
 async function fromChinese(what, ask, fromSnapshot, empty) {
+  const today = readToday && fromSnapshot();
+  if (today) return today;
   try {
     return await ask();
   } catch (err) {
@@ -163,8 +178,8 @@ const RELEASED = new Map([
 
 // A CN-only Sinner whose English name the Chinese wiki also gives another Sinner, by their
 // Chinese name: the name they go by here, which their id is made from. 星渊·夏音 is a second
-// Summer (both rows 'Summer', number 011); no English name is out for her yet, so her title
-// is romanised, after Famorene·Eirene's. And one the wiki has filed with no English name yet:
+// Summer (both rows 'Summer', number 011, until that wiki named her in December 2026; S1N has
+// the same name). And one the wiki has filed with no English name yet:
 // 叶文洁 (Ye Wenjie, a collab's, December 2026), whose row in the snapshot of 5 December
 // has none, so that a build that fell back to it gave her an empty id and left her out.
 const CN_ONLY_NAMES = new Map([['星渊·夏音', 'Bythastra·Summer'], ['叶文洁', 'Ye Wenjie']]);
@@ -775,15 +790,16 @@ async function buildRoster() {
 
   // The snapshot, from a run that read the Chinese wiki whole. A page's own notes to its
   // editors are left out of it, and so is a page of a Sinner the wiki no longer lists.
-  if (!fellBack && fresh.rows.length) {
+  if (!readToday && !fellBack && fresh.rows.length) {
     const listed = new Set(fresh.rows.map(row => row.nameCn));
     const pages = Object.fromEntries(Object.entries({ ...snapshot.pages, ...fresh.pages })
       .filter(([name]) => listed.has(name))
       .map(([name, text]) => [name, text.replace(/<!--[\s\S]*?-->/g, '')]));
     const files = Object.fromEntries([...new Set([...Object.keys(snapshot.files), ...Object.keys(fresh.files)])]
       .map(suffix => [suffix, { ...snapshot.files[suffix], ...fresh.files[suffix] }]));
-    await writeFile(SNAPSHOT_FILE, JSON.stringify({ rows: fresh.rows, pages, files, brands: fresh.brands, terms: fresh.terms, voices: fresh.voices, images: fresh.images,
-      attires: Object.fromEntries(Object.entries(fresh.attires).map(([title, text]) => [title, text.replace(/<!--[\s\S]*?-->/g, '')])) }));
+    const whole = JSON.stringify({ readAt: new Date().toISOString(), rows: fresh.rows, pages, files, brands: fresh.brands, terms: fresh.terms, voices: fresh.voices, images: fresh.images,
+      attires: Object.fromEntries(Object.entries(fresh.attires).map(([title, text]) => [title, text.replace(/<!--[\s\S]*?-->/g, '')])) });
+    await Promise.all([SNAPSHOT_FILE, LATEST_FILE].map(file => writeFile(file, whole)));
   }
   return { sinners, details, unfinished, strays };
 }

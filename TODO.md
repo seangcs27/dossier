@@ -96,10 +96,10 @@ site, approved 15 October 2026). Not built yet:
   machine after a day of probing it (for about 10 minutes at first, hours in all), and to
   GitHub's runner for a whole deploy. The build waits and asks again, and then reads
   `scripts/lib/ptn-bili-snapshot.json`, a tracked copy of what that wiki last gave whole
-  (AGENTS.md has it). **Its upkeep is yours**: a new Sinner or an edited page reaches the
-  site only once a build that read the wiki live has rewritten the snapshot and it is
-  committed, so after the game's patch days run `npm run build:index:ptn` locally and commit
-  the file. The deploy log says `from the snapshot of the Chinese wiki` when it was used.
+  (AGENTS.md has it). Since 26 December 2026 the deploy keeps its own last good read in its
+  cache and reads the wiki once a day, so a new Sinner or an edited page reaches the site with
+  the next read that is not refused, and the tracked file is only for a run with no cache. The
+  deploy log says `from the snapshot of the Chinese wiki` when a copy was used.
   It is 2.0 MB and a one-line JSON, so its diff is the whole file; each commit adds about
   that many compressed bytes to the history that changed (a few a month, at most).
 - **GitHub's runners reach `wiki.biligame.com`**: the first deploy with it (13 October

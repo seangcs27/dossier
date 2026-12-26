@@ -1553,7 +1553,14 @@ that way, 24 November 2026):
 wiki's roster rows, the text of each of its 160 pages (notes to editors dropped), every
 exclusive crimebrand's page (`brands`) and the terms they and the pages name (`terms`), the voice pages (`voices`), and the addresses of the pictures asked of it (`files`, `images`), as the last build that read it whole left them. Any
 such build writes it again, so **a local build refreshes it and its diff is committed with
-the rest**; a build that fell back to it never writes it. With no snapshot a later build
+the rest**; a build that fell back to it never writes it. **The same copy is written beside the
+roster** (`src/shared/generated/ptn/bili-snapshot.json`; 26 December 2026), which the deploy's
+cache carries from one run to the next, and the later of the two by `readAt` is the one used:
+until then a deploy's good read went with its runner, 20 of 30 deploys were refused, and each of
+those put the site back to the last committed copy. **The wiki is read once a day**, not on every
+6-hourly run (`READ_EVERY_MS`): a run within 23 hours of a good read asks it nothing, and one
+after a refusal tries again. To have it read sooner, delete that file and its `readAt` in the
+tracked one. With no snapshot a later build
 keeps the last build's files whole (`fromChinese` in `build-ptn-index.mjs`) with a warning,
 and a first build with nothing to keep ships the English half.
 
