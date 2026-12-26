@@ -11,13 +11,14 @@ import { mountHolodoriCard } from './views/holodori-card';
 import { mountHolodoriCards } from './views/holodori-cards';
 import { mountHolodoriGachas } from './views/holodori-gachas';
 import { mountHolodoriHome } from './views/holodori-home';
-import { mountHolodoriHolomem } from './views/holodori-holomem';
 import { mountHolodoriMahjong } from './views/holodori-mahjong';
 import { mountHolodoriSongs } from './views/holodori-songs';
 import { mountHololive, mountHolojong, mountHolojongCharacter } from './views/hololive';
 import { mountPtn } from './views/ptn';
 import { mountPtnDetail } from './views/ptn-detail';
 import { mountTalent, mountTalentPage } from './views/talent';
+import { cardPageHtml } from './render/holodori-card-page-html';
+import { holomemHref } from './render/holodori-format';
 import { initShell, showShell } from './shell';
 
 initShell();
@@ -26,6 +27,10 @@ const view = document.getElementById('view')!;
 
 function dispatch(): void {
   const route = currentRoute();
+  if (route.view === 'holodori-holomem') {
+    window.location.replace(holomemHref(route.id));
+    return;
+  }
   showShell(route.view);
   if (route.view === 'detail') {
     void mountDetail(view, route.id);
@@ -61,9 +66,8 @@ function dispatch(): void {
     mountHolodoriMahjong(view);
   } else if (route.view === 'holodori-calendar') {
     mountHolodoriCalendar(view);
-  } else if (route.view === 'holodori-holomem') {
-    mountHolodoriHolomem(view, route.id);
   } else if (route.view === 'holodori-card') {
+    view.innerHTML = cardPageHtml(route.id, Date.now());
     mountHolodoriCard(view, route.id);
   } else if (route.view === 'fgo') {
     mountFgo(view);

@@ -168,12 +168,6 @@ site, approved 15 October 2026). Not built yet:
 - **The drawer shows the short names** (PtN, Holodori, FGO) where it has room for the full
   ones.
 
-### hololive Dreams — combine Holomems and Members
-
-The owner's ask (14 December 2026, while the Hololive page was being redesigned): hololive Dreams'
-holomem pages and its Members page (`#/holodori/members`, the cards) need combining into one.
-Not started; nothing decided yet about which address survives or how a holomem's cards sit.
-
 ### Astro hybrid for the website
 
 A phase-by-phase plan is in `PLAN-astro-hybrid.md` (written 22 October 2026, not started): Astro for the shell and the read-mostly pages, the existing views kept as client scripts, the extension untouched. It has two go/no-go gates, and the cheaper fallback is on-demand loading of each game inside the webpack build (about 74% of `app.js` is bundled JSON).

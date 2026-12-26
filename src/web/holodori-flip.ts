@@ -1,5 +1,5 @@
-// Turning a hololive Dreams song over to its back, on the Songs page and a holomem's page
-// (views/holodori-songs.ts, holodori-holomem.ts): the jacket pressed turns edge on, and its
+// Turning a hololive Dreams song over to its back, on the Songs page and a card's page
+// (views/holodori-songs.ts, holodori-card.ts): the jacket pressed turns edge on, and its
 // back comes round from the other side at its place, growing from its size to its own. One
 // is turned over at a time.
 

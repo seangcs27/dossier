@@ -21,13 +21,12 @@ export interface Reveal {
   movie: string;
   sign: string;
   voice?: { text: string; lang?: string };
-  // The emblem behind the line, a white-on-transparency picture painted in a gradient of two
-  // of her colours: her mascot, as the game shows there.
-  mark?: { url: string; from: string; to: string };
+  // The emblem behind the line, her mascot's head on transparency, painted as a foil of her colour.
+  mark?: { url: string; color: string };
 }
 
 // The line's screen, as a recording of the game shows it (29 October 2026, the owner's): her
-// emblem large and faint behind the words, and four-pointed sparkles twinkling over the white
+// emblem faint behind the words, and four-pointed sparkles twinkling over the white
 // at places of their own. Where they stand is drawn from the card (a seed from its animation's
 // address), so a card's screen is the same each time and two cards' are not.
 const SPARKS = 48;
@@ -93,7 +92,7 @@ export function revealHtml(r: Reveal): string {
         <div class="rv-intro">
           <div class="rv-sparks" aria-hidden="true">${sparksHtml(r.movie)}</div>
           ${r.mark ? `<canvas class="rv-mark" width="512" height="512" aria-hidden="true"
-                    data-src="${escHtml(r.mark.url)}" data-from="${escHtml(r.mark.from)}" data-to="${escHtml(r.mark.to)}"></canvas>` : ''}
+                    data-src="${escHtml(r.mark.url)}" data-color="${escHtml(r.mark.color)}"></canvas>` : ''}
           <p class="vl-text rv-line"${r.voice.lang ? ` lang="${r.voice.lang}"` : ''}>${text}</p>
         </div>` : ''}
     </div>
@@ -127,11 +126,13 @@ function paintSign(sign: HTMLVideoElement, ink: CanvasRenderingContext2D, matte:
   matte.drawImage(sign, 0, half, sign.videoWidth, half, 0, 0, 1280, 720);
 }
 
-// The emblem, onto its canvas, as the game draws it there: her mascot's line art in her
-// gradient. The picture is the line art alone (baked by hand from the game's mascot, motifUrl),
-// thickened a little by drawing it round a small circle, then the gradient is laid over what
-// was drawn (source-in). It is drawn at 80% of the canvas.
-const LINE = 3;  // how far the lines are thickened, on the 512px canvas
+// The emblem, onto its canvas, as the game draws it there: a pale foil of her own colour, warm
+// at the top and going to a cool lilac at the foot. The colour takes the shape of the picture
+// (source-in) and the foil's shades are laid over it (source-atop), read off a recording.
+const FOIL: [number, string][] = [
+  [0, 'rgb(255 196 170 / 60%)'], [0.22, 'rgb(255 255 255 / 34%)'], [0.44, 'rgb(255 200 178 / 60%)'],
+  [0.7, 'rgb(236 206 236 / 58%)'], [1, 'rgb(160 178 240 / 74%)'],
+];
 
 function paintMark(stage: HTMLElement): void {
   const canvas = stage.querySelector<HTMLCanvasElement>('.rv-mark');
@@ -141,17 +142,14 @@ function paintMark(stage: HTMLElement): void {
   picture.onload = () => {
     const ctx = canvas.getContext('2d')!;
     const { width: w, height: h } = canvas;
-    const size = w * 0.8;
-    const at = (w - size) / 2;
-    for (let i = 0; i < 12; i++) {
-      const a = (i / 12) * 2 * Math.PI;
-      ctx.drawImage(picture, at + LINE * Math.cos(a), at + LINE * Math.sin(a), size, size);
-    }
+    ctx.drawImage(picture, 0, 0, w, h);
     ctx.globalCompositeOperation = 'source-in';
-    const gradient = ctx.createLinearGradient(0, 0, w * 0.6, h);
-    gradient.addColorStop(0, canvas.dataset.from!);
-    gradient.addColorStop(1, canvas.dataset.to!);
-    ctx.fillStyle = gradient;
+    ctx.fillStyle = canvas.dataset.color!;
+    ctx.fillRect(0, 0, w, h);
+    ctx.globalCompositeOperation = 'source-atop';
+    const foil = ctx.createLinearGradient(w * 0.35, h * 0.1, w * 0.65, h * 0.9);
+    for (const [at, shade] of FOIL) foil.addColorStop(at, shade);
+    ctx.fillStyle = foil;
     ctx.fillRect(0, 0, w, h);
   };
   picture.src = canvas.dataset.src!;

@@ -1,7 +1,7 @@
 import { crumbsHtml, escHtml } from '../format';
 import { getAllTalents, memberOf, profileUrl, type Talent, type TalentOutfit } from '../talent-index';
 import { MONTHS, birthdayText, daysAway, daysToBirthday, debutText, debutYears, today } from './holodori-dates';
-import { faceOf } from './holodori-format';
+import { faceOf, holomemHref } from './holodori-format';
 
 // The Talent section's two pages, in hololive Dreams' world (8 December 2026, the owner's
 // picks): the line-up, every active talent standing whole in her debut outfit on a stage to a
@@ -135,7 +135,7 @@ export function talentPageHtml(slug: string, now: number): string {
   ].join('');
   const sum = t.outfits.reduce((n, o) => n + o.ratio, 0);
   const first = t.outfits[0];
-  // The holomem page's Previous and Next (render/holodori-holomem-html.ts), with her group for its number.
+  // The card page's Previous and Next (render/holodori-card-page-html.ts), with her group for its number.
   const step = (other: Talent, dir: 'prev' | 'next'): string => `
     <a class="hm-step ${dir}" href="#/hololive/talent/${encodeURIComponent(other.slug)}" rel="${dir}" aria-label="${dir === 'prev' ? 'Previous' : 'Next'}: ${escHtml(other.name)}">
       <svg viewBox="0 0 16 16" aria-hidden="true">${dir === 'prev' ? '<path d="M10 3.5L5.5 8l4.5 4.5"></path>' : '<path d="M6 3.5L10.5 8 6 12.5"></path>'}</svg>
@@ -148,7 +148,7 @@ export function talentPageHtml(slug: string, now: number): string {
     `<a href="${escHtml(profileUrl(t))}" target="_blank" rel="noopener">${profileLabel}</a>`,
     t.youtube ? `<a href="${escHtml(t.youtube)}" target="_blank" rel="noopener">YouTube ↗</a>` : '',
     t.x ? `<a href="${escHtml(t.x)}" target="_blank" rel="noopener">X ↗</a>` : '',
-    m && !m.outside ? `<a href="#/holodori/holomem/${encodeURIComponent(m.id)}">In hololive Dreams ›</a>` : '',
+    m && !m.outside ? `<a href="${holomemHref(m.id)}">In hololive Dreams ›</a>` : '',
   ].join('');
   return `
     <div class="roster-page tw-page" style="--c: ${escHtml(colorOf(t))}">

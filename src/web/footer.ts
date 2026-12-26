@@ -48,7 +48,7 @@ const CREDITS: Record<Exclude<FooterGame, 'hololive'>, GameCredits> = {
     credits: [
       { what: 'Data, and art, video and voices from its CDN', from: [['HolodoriDB', 'https://github.com/HolodoriDB']] },
       { what: 'Key art and jackets', from: [['hololive Dreams official site', 'https://www.hololive-dreams.com/en/']] },
-      { what: 'Gachas, and card numbers checked against', from: [['holodori.best', 'https://holodori.best']] },
+      { what: 'Gachas, and stats checked against', from: [['holodori.best', 'https://holodori.best']] },
       {
         what: 'Announcements',
         from: [['hololive Dreams Lab', 'https://dreams.wf-calc.net/wiki/game-updates?lang=en'], ['Steam', 'https://store.steampowered.com/news/app/4282500']],

@@ -118,6 +118,9 @@ export interface HolodoriCard {
   movie: boolean;       // a 5-star card: it has an animation and a signature
 }
 
+/** A card's page: its id without the 'card-' every one starts with, since the pages say holomem. */
+export const cardHref = (card: HolodoriCard): string => `#/holodori/members/${encodeURIComponent(card.id.replace(/^card-/, ''))}`;
+
 /** What a bloom does: raises one skill to its second level, or every stat by `up` thousandths. */
 export interface HolodoriBloom {
   kind: 'active' | 'special' | 'passive' | 'connect' | 'stats' | 'other';
@@ -155,7 +158,7 @@ export interface HolodoriCardDetail {
 }
 
 /**
- * One holomem's payload, holodori/holomem-details/<id>.json, fetched by her page: her voice
+ * One holomem's payload, holodori/holomem-details/<id>.json, fetched by her cards' pages: her voice
  * lines in the groups the game files them under ('System', 'Members', 'Live', 'Others').
  */
 export interface HolodoriHolomemDetail {
@@ -171,14 +174,12 @@ export const cardMovieUrl = (asset: string): string =>
   `${CDN}/resources/mov_card_full_0_${asset}.usm/mov_card_full_0_${asset}/mov_card_full_0_${asset}.mp4`;
 export const cardSignUrl = (asset: string): string =>
   `${CDN}/resources/mov_card_sign_${asset}.usm/mov_card_sign_${asset}/mov_card_sign_${asset}.h264.mp4`;
-// A holomem's mascot (her `assetId`, the character id without its 'chr-'), the shape the
-// reveal's voice-line screen outlines behind the line as the game does. The game's own
-// `img_chr_motif_main_<asset>`, which HolodoriDB's CDN does not serve: taken from the game's
-// asset catalog with holodori-asset-tools on 31 October 2026 and baked once by hand to its line
-// art alone, black on transparency, 256px lossless WebP in icons/holodori/motif/ (55 files,
-// 347 KB; the owner's "save those medias"): the stroke's colour, read just inside the
-// keychain's cream border, and every pixel near it or darker, less the keychain's shadow.
-export const motifUrl = (asset: string): string => `icons/holodori/motif/${asset}.webp`;
+// A holomem's emblem (by her `assetId`, the character id without its 'chr-'), which the reveal's
+// voice-line screen stands behind the line as the game does: her mascot's head, black on
+// transparency, 384px WebP. scripts/bake-holodori-marks.mjs cuts it from the line art of the
+// whole mascot in icons/holodori/motif/ (the game's `img_chr_motif_main_<asset>`, baked once by
+// hand on 31 October 2026), by a recording of all 54.
+export const markUrl = (asset: string): string => `icons/holodori/mark/${asset}.webp`;
 // A skill's icon, 128x128, named for what the skill does (the payload's `icons`).
 export const skillIconUrl = (icon: string): string =>
   `${CDN}/assetbundles/img_skill_icon_${icon}/img_skill_icon_${icon}.webp`;

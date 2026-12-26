@@ -30,11 +30,10 @@ async function loadParseHash() {
 async function gameRoutes() {
   // Holojang's cast is recorded by hand in src/web/holojong-members.ts, whose ids are the first of each row.
   const holojongIds = [...(await readFile('src/web/holojong-members.ts', 'utf8')).matchAll(/\['([\w-]+)', '[^']*', '[^']*', '\w+'\]/g)].map(m => m[1]);
-  const [operators, endfield, sinners, holomems, cards, talents] = await Promise.all([
+  const [operators, endfield, sinners, cards, talents] = await Promise.all([
     readJson('operators.json'),
     readJson('endfield/operators.json'),
     readJson('ptn/sinners.json'),
-    readJson('holodori/characters.json'),
     readJson('holodori/cards.json'),
     readJson('talent/talents.json'),
   ]);
@@ -62,8 +61,7 @@ async function gameRoutes() {
       ['#/holodori/gachas', 'holodori-gachas'],
       ['#/holodori/calendar', 'holodori-calendar'],
       ['#/holodori/mahjong', 'holodori-mahjong'],
-      ...withId('#/holodori/holomem/', 'holodori-holomem', holomems),
-      ...withId('#/holodori/card/', 'holodori-card', cards),
+      ...cards.map(({ id }) => [id.replace(/^card-/, '#/holodori/members/'), 'holodori-card', id]),
     ],
     FGO: [['#/fgo', 'fgo']],
   };

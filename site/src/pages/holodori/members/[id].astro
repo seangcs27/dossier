@@ -2,15 +2,16 @@
 import { readFileSync } from 'node:fs';
 import Shell from '../../../layouts/Shell.astro';
 import { getHolodoriCards, getHolodoriCharacters, type HolodoriCardDetail } from '@web/holodori-index';
-import { cardHtml } from '@web/render/holodori-card-html';
+import { cardPageHtml } from '@web/render/holodori-card-page-html';
+import { buildNow } from '../../../lib/now';
 
 export function getStaticPaths() {
   const cast = new Map(getHolodoriCharacters().map(c => [c.id, c]));
-  return getHolodoriCards().map(card => ({ params: { id: card.id }, props: { card, holomem: cast.get(card.holomem)?.name ?? '' } }));
+  return getHolodoriCards().map(card => ({ params: { id: card.id.replace(/^card-/, '') }, props: { card, holomem: cast.get(card.holomem)?.name ?? '' } }));
 }
 
-const { id } = Astro.params;
 const { card, holomem } = Astro.props;
+const { id } = card;
 // The payload is the file the SPA fetches, read at build time and carried in the page, so
 // the stats, skills and voice lines are drawn without a request.
 const detail: HolodoriCardDetail = JSON.parse(readFileSync(`../src/shared/generated/holodori/card-details/${id}.json`, 'utf8'));
@@ -20,20 +21,22 @@ const inlined = JSON.stringify(detail).replace(/</g, '\u003c');
 <Shell
   view="holodori-card"
   title={`${card.name} — ${holomem} — hololive Dreams — Dossier`}
-  description={`${card.name}, a ${card.rarity}★ ${card.type} card of ${holomem} in hololive Dreams: stats by level and bloom, skills and voice lines.`}
+  description={`${card.name}, a ${card.rarity}★ ${card.type} ${holomem} in hololive Dreams: stats by level and bloom, skills and voice lines, and her profile, songs and stickers.`}
   data={{ id }}
 >
-  <Fragment set:html={cardHtml(id!, detail, 'max', 0, 0.5)} />
+  <Fragment set:html={cardPageHtml(id, buildNow(), detail)} />
   <script is:inline type="application/json" id="card-data" set:html={inlined}></script>
 </Shell>
 
 <script>
+  import { freshen } from '@web/fresh';
   import { hideSearch } from '@web/shell';
   import { mountHolodoriCard } from '@web/views/holodori-card';
   import { onPage } from '../../../lib/page';
 
   onPage('holodori-card', (view) => {
     hideSearch();
+    freshen();
     // The page came drawn, with its payload: the SPA's own handlers go on it.
     mountHolodoriCard(view, view.dataset.id!, JSON.parse(document.getElementById('card-data')!.textContent!));
   });
