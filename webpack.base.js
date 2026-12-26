@@ -10,7 +10,12 @@ module.exports = {
       },
       {
         test: /\.scss$/,
-        use: [MiniCssExtractPlugin.loader, 'css-loader', 'sass-loader'],
+        use: [
+          MiniCssExtractPlugin.loader,
+          // icons/ is copied beside the stylesheet, so an address under it is left as it is.
+          { loader: 'css-loader', options: { url: { filter: url => !url.startsWith('icons/') } } },
+          'sass-loader',
+        ],
       },
     ],
   },
