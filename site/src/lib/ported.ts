@@ -2,9 +2,9 @@ import ported from '../ported-routes.json';
 
 /**
  * The page Astro serves for a hash route, relative to the site's root, or undefined where only
- * the SPA has it. A key ending in '/' stands for every route under it ('#/holodori/card/' + id),
+ * the SPA has it. A key ending in '/' stands for every route under it ('#/holodori/members/' + id),
  * except '#/', which is the grid's own address and not a prefix of every route.
- * A query stays behind the path ('#/holodori/card/<id>?tab=songs').
+ * A query stays behind the path ('#/holodori/members/<id>?tab=songs').
  */
 export function portedPath(address: string): string | undefined {
   const [hash, query] = address.split('?');

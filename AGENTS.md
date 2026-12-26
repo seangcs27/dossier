@@ -273,7 +273,7 @@ src/
                       #/events/calendar , #/endfield , #/endfield/op/<id> , #/ptn ,
                       #/ptn/sinner/<id> , #/holodori , #/holodori/holomems (the old address, the Talent page) ,
                       #/holodori/gachas , #/holodori/songs , #/holodori/calendar ,
-                      #/holodori/members , #/holodori/cards (its old address) , #/holodori/card/<id> ,
+                      #/holodori/members , #/holodori/cards (its old address) , #/holodori/members/<id> , #/holodori/card/<id> (its old address) ,
                       #/holodori/holomem/<id> (the old address, her card's Profile tab) , #/hololive , #/hololive/talent ,
                       #/hololive/talent/<slug> , #/hololive/calendar , #/holojong , #/fgo)
     talent-index.ts / talent-wardrobe.ts  ← the Talent section's data store, and its wardrobe's stepping
@@ -765,7 +765,7 @@ Vanilla TS, no framework. Hash-routed: `#/` shows the operator grid; `#/op/<id>`
 operator dossier; `#/events` shows the Global event schedule; `#/endfield` and
 `#/endfield/op/<id>` are the second game's roster and dossier; `#/ptn` and
 `#/ptn/sinner/<id>` are Path to Nowhere's; `#/holodori` is hololive Dreams' front page, `#/holodori/holomems` the old
-address of its sticker sheet (retired 13 December 2026; it lands on the Talent page), `#/holodori/songs`, `#/holodori/members` (`#/holodori/cards` until 8 December 2026; the Astro site answers an old path with a redirect page, which `site-check.mjs` passes over) and `#/holodori/gachas` its game's songs, cards and gachas, `#/holodori/card/<id>` a card's page
+address of its sticker sheet (retired 13 December 2026; it lands on the Talent page), `#/holodori/songs`, `#/holodori/members` (`#/holodori/cards` until 8 December 2026; the Astro site answers an old path with a redirect page, which `site-check.mjs` passes over) and `#/holodori/gachas` its game's songs, cards and gachas, `#/holodori/members/<id>` a card's page, the id without its `card-` (`cardHref`; `#/holodori/card/<whole id>` until 26 December 2026, the owner's ask, and it redirects)
 (`?tab=profile`, `songs`, `stickers` or `voices` opens that tab; `#/holodori/holomem/<id>`, a holomem's page until 26 December 2026, lands on her first card's Profile tab);
 `#/fgo` is the roster of the one game that has nothing else yet. Every link to `#/`
 (the wordmark on Arknights' pages, the Arknights tile, Operators, a breadcrumb) is taken over
@@ -2300,7 +2300,7 @@ colours in its place (the first letter, for a song the whole cast sings).
 Each of the three files is kept from the last build, or written empty, when its tables
 cannot be had.
 
-**A card has a page of its own** (`#/holodori/card/<id>`, `views/holodori-card.ts`, 17
+**A card has a page of its own** (`#/holodori/members/<id>`, `views/holodori-card.ts`, 17
 October 2026, the owner's "card pages first"), after holodori.best's card page: its
 illustration in its rarity's frame (opening the art viewer on the CDN's full-size file),
 still until a 5-star card's (84 of 192) **Play** is pressed (Reveal until 25 October 2026;
@@ -2436,8 +2436,8 @@ of the 54 old addresses too. Previous and next at the trail's right go from holo
 **The words** (26 December 2026, the owner's ask to standardise them, after reading the game's
 own text in HolodoriDB's dump): **the pages say holomem and never "card"**, for the girl and for
 each version of her that the game gives ("Holomem" in the topbar, "Every version of every
-holomem", the Talent filter for who she is); "card" is the word in the code, its data, its
-addresses and this file. The
+holomem", the Talent filter for who she is); "card" is the word in the code, its data and
+this file. The
 game calls the girls "holomem" on screen and the collectibles "Members" (メンバー), with "Card"
 for the Connect feature and in its data; the owner took "Cards" and, on seeing it, holomem; and
 "character" is the data's word for the girls, never the screen's.

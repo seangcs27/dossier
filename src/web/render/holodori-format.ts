@@ -1,5 +1,5 @@
 import { escHtml } from '../format';
-import { getHolodoriCards, getHolodoriTalent, type HolodoriCard, type HolodoriCharacter } from '../holodori-index';
+import { cardHref, getHolodoriCards, getHolodoriTalent, type HolodoriCard, type HolodoriCharacter } from '../holodori-index';
 
 // What hololive Dreams' pages say about a holomem's number and groups. No DOM and no window:
 // the pages built at build time (site/) import this as the views do. Her birthday and debut
@@ -28,7 +28,7 @@ export const cardsOf = (id: string): HolodoriCard[] =>
 /** Where the game's side of her is: the Profile tab of her first card's page (astro.config.mjs has her old address do the same). */
 export function holomemHref(id: string): string {
   const [first] = cardsOf(id);
-  return first ? `#/holodori/card/${encodeURIComponent(first.id)}?tab=profile` : '#/holodori/members';
+  return first ? `${cardHref(first)}?tab=profile` : '#/holodori/members';
 }
 
 /** What a link to a holomem points at: her profile, or for talent the game lacks her official one. */

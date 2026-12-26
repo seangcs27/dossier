@@ -64,8 +64,9 @@ export function parseHash(hash: string): Route {
   // A holomem's page until 26 December 2026; index.ts goes on to her profile on her first card's page.
   const holomem = /^#\/holodori\/holomem\/([^/]+)$/.exec(hash);
   if (holomem) return { view: 'holodori-holomem', id: decodeURIComponent(holomem[1]) };
-  const card = /^#\/holodori\/card\/([^/?]+)(?:\?.*)?$/.exec(hash);
-  if (card) return { view: 'holodori-card', id: decodeURIComponent(card[1]) };
+  // The id without its 'card-' (cardHref); '#/holodori/card/<id>' was the address until 26 December 2026.
+  const card = /^#\/holodori\/(?:members\/|card\/card-)([^/?]+)(?:\?.*)?$/.exec(hash);
+  if (card) return { view: 'holodori-card', id: `card-${decodeURIComponent(card[1])}` };
   const roster = ROSTER_GAMES.find(game => hash === `#/${game}`);
   if (roster) return { view: roster };
   return { view: 'grid' };

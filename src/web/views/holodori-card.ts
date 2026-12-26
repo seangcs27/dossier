@@ -10,7 +10,7 @@ import {
   bodyHtml, headHtml, holomemVoicesHtml, readoutHtml, stageHtml, voicesHtml, type Shown,
 } from '../render/holodori-card-html';
 
-// A hololive Dreams card's own page (#/holodori/card/<id>), after holodori.best's: its
+// A hololive Dreams card's own page (#/holodori/members/<id>), after holodori.best's: its
 // illustration (and a 5-star card's animation and signature, which Play plays as the game
 // does when a card is won, with the sound and the signature toggled beside it), its stats at the level and bloom picked, its skills as that bloom
 // has them, its voice lines and its live dialogues as bubbles with a player. Everything under

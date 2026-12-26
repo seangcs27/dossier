@@ -61,7 +61,7 @@ async function gameRoutes() {
       ['#/holodori/gachas', 'holodori-gachas'],
       ['#/holodori/calendar', 'holodori-calendar'],
       ['#/holodori/mahjong', 'holodori-mahjong'],
-      ...withId('#/holodori/card/', 'holodori-card', cards),
+      ...cards.map(({ id }) => [id.replace(/^card-/, '#/holodori/members/'), 'holodori-card', id]),
     ],
     FGO: [['#/fgo', 'fgo']],
   };

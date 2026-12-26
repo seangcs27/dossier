@@ -1,5 +1,5 @@
 import { escHtml } from '../format';
-import { getHolodoriCharacters, type HolodoriCard } from '../holodori-index';
+import { cardHref, getHolodoriCharacters, type HolodoriCard } from '../holodori-index';
 
 // A card as hololive Dreams' pages show it: its portrait in a frame of its rarity with its
 // name and type. No DOM and no window: the views and the pages built at build time (site/)
@@ -32,7 +32,7 @@ export function cardTileHtml(card: HolodoriCard): string {
   const c = byId.get(card.holomem);
   return `
     <li class="hcard r${card.rarity}">
-      <a class="hcard-face" href="#/holodori/card/${encodeURIComponent(card.id)}"
+      <a class="hcard-face" href="${cardHref(card)}"
          aria-label="${escHtml(`${card.name}, ${c?.name ?? ''}, ${card.rarity} stars${card.type ? `, ${card.type} type` : ''}`)}"
          style="--a: ${escHtml(c?.colors[0] ?? '#18c9f0')}">
         <span class="hcard-art">
@@ -54,7 +54,7 @@ export function cardPrintHtml(card: HolodoriCard): string {
   const c = byId.get(card.holomem);
   return `
     <li class="hprint r${card.rarity}">
-      <a class="hprint-face" href="#/holodori/card/${encodeURIComponent(card.id)}"
+      <a class="hprint-face" href="${cardHref(card)}"
          aria-label="${escHtml(`${card.name}, ${c?.name ?? ''}, ${card.rarity} stars${card.type ? `, ${card.type} type` : ''}`)}"
          style="--a: ${escHtml(c?.colors[0] ?? '#18c9f0')}">
         ${card.full ? `<img src="${escHtml(card.full)}" alt="" width="1024" height="576" loading="lazy" decoding="async" onerror="this.remove()">` : ''}

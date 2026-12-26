@@ -118,6 +118,9 @@ export interface HolodoriCard {
   movie: boolean;       // a 5-star card: it has an animation and a signature
 }
 
+/** A card's page: its id without the 'card-' every one starts with, since the pages say holomem. */
+export const cardHref = (card: HolodoriCard): string => `#/holodori/members/${encodeURIComponent(card.id.replace(/^card-/, ''))}`;
+
 /** What a bloom does: raises one skill to its second level, or every stat by `up` thousandths. */
 export interface HolodoriBloom {
   kind: 'active' | 'special' | 'passive' | 'connect' | 'stats' | 'other';

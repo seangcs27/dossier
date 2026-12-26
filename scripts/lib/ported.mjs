@@ -6,7 +6,7 @@ const PORTED = JSON.parse(await readFile(new URL('../../site/src/ported-routes.j
 
 /**
  * The Astro site's path for a hash route, or undefined where it does not serve it. A key ending
- * in '/' stands for every route under it ('#/holodori/card/' + id), but for '#/', the grid's own.
+ * in '/' stands for every route under it ('#/holodori/members/' + id), but for '#/', the grid's own.
  * A query ('?tab=profile') is no part of the path.
  */
 export function portedPath(address) {

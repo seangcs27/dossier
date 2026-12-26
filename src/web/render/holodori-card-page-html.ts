@@ -1,6 +1,6 @@
 import { crumbsHtml, escHtml } from '../format';
 import {
-  getHolodoriCards, getHolodoriCharacters, type HolodoriCard, type HolodoriCardDetail, type HolodoriCharacter,
+  cardHref, getHolodoriCards, getHolodoriCharacters, type HolodoriCard, type HolodoriCardDetail, type HolodoriCharacter,
 } from '../holodori-index';
 import { bodyHtml, headHtml, stageHtml, voicesHtml } from './holodori-card-html';
 import { starsHtml } from './holodori-cards-html';
@@ -8,7 +8,7 @@ import { cardsOf, groupsOf } from './holodori-format';
 import { holomemSongsHtml, profileHtml, stickersHtml } from './holodori-holomem-html';
 import { faceHtml } from './holodori-songs-html';
 
-// A card's whole page (#/holodori/card/<id>): its holomem with a row of all her cards, then
+// A card's whole page (#/holodori/members/<id>): its holomem with a row of all her cards, then
 // tabs, the card itself (holodori-card-html.ts) and what the game has of her: her profile, her
 // songs, her stickers and her voice lines (holodori-holomem-html.ts). She had a page of her own
 // until 26 December 2026. Apart from holodori-card-html.ts so that the page's script, which
@@ -17,8 +17,6 @@ import { faceHtml } from './holodori-songs-html';
 
 const cards = getHolodoriCards();
 const cast = getHolodoriCharacters();
-
-const cardHref = (card: HolodoriCard): string => `#/holodori/card/${encodeURIComponent(card.id)}`;
 
 // Previous and next go from holomem to holomem, her cards being in the row under them.
 function stepHtml(c: HolodoriCharacter, rel: 'prev' | 'next'): string {
