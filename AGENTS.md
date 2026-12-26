@@ -48,7 +48,7 @@ npm run build:index  # Regenerate everything under src/shared/generated/ (runs a
 
 npm run design       # build:web, then regenerate design/components/*.html previews
 
-npm run routes       # Every route the web target answers (1067), checked against router.ts → dist/routes.txt
+npm run routes       # Every route the web target answers (1040), checked against router.ts → dist/routes.txt
 npm run render-check # Every module in src/web/render/ in plain Node, twice from a fixed clock
 npm run l2d-check -- <site-url> [ids]  # Each PtN animated picture's recording against its still
 npm run ak-l2d-check -- <site-url> [ids]  # Each Arknights Live2D and sprite on its page: plays, fits, switch, viewer, phone
@@ -167,7 +167,9 @@ icons/             ← extension + favicon PNGs; 7 Wiš'adel variants per size (
   ptn/<kind>-<name>.webp  ← Path to Nowhere's 25 rank, tendency and libram badges, 72px (tracked)
   holodori/type-<type>.webp  ← hololive Dreams' three card type icons, 64px, from Gamerch (tracked)
   holodori/avatars/<id>.webp  ← each hololive talent's YouTube avatar, 256px, the face the pages show (63, tracked)
-  holodori/motif/<asset>.webp  ← each holomem's mascot as line art, 256px, from the game's asset catalog (tracked)
+  holodori/motif/<asset>.webp  ← each holomem's mascot as line art, 256px, from the game's asset catalog; no page loads it (tracked)
+  holodori/mark/<asset>.webp  ← the emblem behind a reveal's line: that mascot's head, 384px, by scripts/bake-holodori-marks.mjs (tracked)
+  holodori/star.webp  ← the game's rarity star, 72px, holodori.best's copy (tracked)
   holodori/cursor-04013.png  ← the Hololive page's cursor over Shiori's print: her emblem in her purple, 48px (tracked)
   holodori/cutout/card-<id>.webp  ← Shiori Novella's figure cut out of her card art, shown on the Hololive page until 14 December 2026 and unused since (4, 108 to 153 KB; baked by hand, scripts/lib/holodori-cutouts.py records the run; tracked)
 docs/              ← local process docs (gitignored)
@@ -271,8 +273,8 @@ src/
                       #/events/calendar , #/endfield , #/endfield/op/<id> , #/ptn ,
                       #/ptn/sinner/<id> , #/holodori , #/holodori/holomems (the old address, the Talent page) ,
                       #/holodori/gachas , #/holodori/songs , #/holodori/calendar ,
-                      #/holodori/members , #/holodori/cards (the old address) , #/holodori/card/<id> ,
-                      #/holodori/holomem/<id> , #/hololive , #/hololive/talent ,
+                      #/holodori/members , #/holodori/cards (its old address) , #/holodori/card/<id> ,
+                      #/holodori/holomem/<id> (the old address, her card's Profile tab) , #/hololive , #/hololive/talent ,
                       #/hololive/talent/<slug> , #/hololive/calendar , #/holojong , #/fgo)
     talent-index.ts / talent-wardrobe.ts  ← the Talent section's data store, and its wardrobe's stepping
     views/talent.ts / render/talent-html.ts  ← its line-up and a talent's wardrobe (see "The Talent section")
@@ -340,7 +342,7 @@ src/
     _ptn.scss / _fgo.scss  ← PtN's roster, a world of its own (the line-up wall), and its dossier's
                       own rules; FGO's world (Chaldea navy and gold), its summoning circle and its frames
     _holodori.scss  ← hololive Dreams' world: its front page, its calendar, songs, cards,
-                      gachas and a holomem's page
+                      gachas and a card's page
     views/
       grid.ts       ← operator grid, live search, filter popover
       detail.ts     ← operator dossier, cloned from Sanity Gone (see below)
@@ -349,10 +351,9 @@ src/
       endfield-detail.ts  ← the Endfield dossier (see below)
       ptn.ts / holodori.ts / fgo.ts  ← those games' roster pages: each fills card.ts's slots
       holodori-songs.ts / holodori-cards.ts  ← hololive Dreams' Songs and Cards pages, on the same roster
-      holodori-holomem.ts  ← a holomem's own page: her key art, profile, cards, songs and stickers
       holodori-home.ts  ← hololive Dreams' front page: a tile to each page, gachas running, birthdays, newest songs
       holodori-gachas.ts  ← hololive Dreams' gachas: every banner recorded, with its logo, dates and cards
-      holodori-card.ts  ← a card's own page: its art and videos, stats, skills, voice lines
+      holodori-card.ts  ← a card's own page: its art and videos, stats, skills, voice lines, and its holomem's under tabs
       ptn-detail.ts  ← a Sinner's dossier, after the game's Chinese wiki (see below)
     index.html      ← markup shell; links styles.css
     fonts/barlow-condensed/  ← Path to Nowhere's placard face: two weights, each a WOFF2 and the
@@ -764,8 +765,8 @@ Vanilla TS, no framework. Hash-routed: `#/` shows the operator grid; `#/op/<id>`
 operator dossier; `#/events` shows the Global event schedule; `#/endfield` and
 `#/endfield/op/<id>` are the second game's roster and dossier; `#/ptn` and
 `#/ptn/sinner/<id>` are Path to Nowhere's; `#/holodori` is hololive Dreams' front page, `#/holodori/holomems` the old
-address of its sticker sheet (retired 13 December 2026; it lands on the Talent page), `#/holodori/songs`, `#/holodori/members` (`#/holodori/cards` until 8 December 2026; the Astro site answers the old path with a redirect page, which `site-check.mjs` passes over) and `#/holodori/gachas` its game's songs, cards and gachas, `#/holodori/card/<id>` a card's page and
-`#/holodori/holomem/<id>` a holomem's page;
+address of its sticker sheet (retired 13 December 2026; it lands on the Talent page), `#/holodori/songs`, `#/holodori/members` (`#/holodori/cards` until 8 December 2026; the Astro site answers an old path with a redirect page, which `site-check.mjs` passes over) and `#/holodori/gachas` its game's songs, cards and gachas, `#/holodori/card/<id>` a card's page
+(`?tab=profile`, `songs`, `stickers` or `voices` opens that tab; `#/holodori/holomem/<id>`, a holomem's page until 26 December 2026, lands on her first card's Profile tab);
 `#/fgo` is the roster of the one game that has nothing else yet. Every link to `#/`
 (the wordmark on Arknights' pages, the Arknights tile, Operators, a breadcrumb) is taken over
 on a plain click to land on the bare URL instead (`index.ts`). **The wordmark leads to the
@@ -812,7 +813,7 @@ own pages as a segmented pair: Operators and Events, the one showing filled in �
 replaced a lone Events link, from which the only way back was the wordmark. The first goes
 to the roster of whichever game is showing and is named for that game's cast (Operators,
 Sinners, Holomems, Servants: `GAMES` in `shell.ts`); it stays lit on a dossier. Events is
-Arknights' alone and hides on the other games. hololive Dreams names its four Member, Songs, Members and Gacha Banner (31 October 2026, the owner's names; on 8 December 2026 the holomems' Talent became Member, when the Talent section took the word, and the cards' Characters became Members, which the Cards page's title and search say too, at `#/holodori/members`; the routes keep holomems and gachas), led by the game's own crown (`#nav-home`, `icons/holodori/home.webp`, baked on 5 November 2026 from the favicon of hololive-dreams.com; no tooltip, the owner's ask) as a link to its front page, which lights it; it has three of its own, Songs,
+Arknights' alone and hides on the other games. hololive Dreams names its three Songs, Holomem and Gacha Banner (Holomem was Characters from 31 October 2026 and Members from 8 to 26 December 2026; see "The words" under hololive Dreams; the route keeps gachas), led by the game's own crown (`#nav-home`, `icons/holodori/home.webp`, baked on 5 November 2026 from the favicon of hololive-dreams.com; no tooltip, the owner's ask) as a link to its front page, which lights it; it has three of its own, Songs,
 Cards and Gachas, which show on its pages alone; its front page (`#/holodori`, where its
 tile lands) lights the logo. On a phone they drop their glyphs, and hololive Dreams' four
 take a row of their own under the wordmark, with the search box under them on its rosters.
@@ -2100,7 +2101,7 @@ It is run by hand and not by the build, which would fail on YouTube's consent pa
 build only reads the folder (`addAvatars` sets `avatar` on a roster entry that has a file).
 `faceOf` in `render/holodori-format.ts` is where a face is chosen: the avatar, else the game's
 icon (drawn at 130% so that its ring falls outside the circle), else the bust. The sticker's
-picture, the cards' and the holomem page's stay the game's own art. A new debut is a line in the
+picture, the cards' and the Profile tab's stay the game's own art. A new debut is a line in the
 channels file and a run of the script. Koganei Niko's birthday is 25 July as the wiki
 and the Japanese site give it; the English site printed Isaki Riona's by mistake.
 **A birthday in the next 60 days lifts her sticker**:
@@ -2271,12 +2272,12 @@ and a full combo (Hologold). The four `LiveMusic*Reward` tables have no song in 
 rewards are the same for every song and are shown once, not on each back. It stays as it was left
 across a search or a pick (module state, the page being drawn again). holodori.best also lists a
 combo to reach for each difficulty's max-combo reward (200, 300, 600, 800); no table the build
-reads has them, so they are left out. **Members** (the Cards page): each card as a print (8 December 2026, the owner's ask), its 16:9 illustration whole in its rarity's frame with its stars and name on an ink plate over the frame's foot (`cardPrintHtml`, the `print-frame` mixin), and her short name and type under it; the holomem and gacha pages keep the tile: the card's own portrait (the game's, 1:2) in a frame
+reads has them, so they are left out. **Holomem** (the cards): each card as a print (8 December 2026, the owner's ask), its 16:9 illustration whole in its rarity's frame with its name on an ink plate over the frame's foot (`cardPrintHtml`, the `print-frame` mixin), and under it her short name, its stars and its type; it grows a little under the pointer, a name cut short has its tooltip (`data-cut`, which `tooltip.ts` shows only while the text is cut), and the star is the game's own, glossy blue at every rarity (26 December 2026, the owner's asks; `icons/holodori/star.webp`); the gacha page keeps the tile: the card's own portrait (the game's, 1:2) in a frame
 of its rarity (sky ★3, lilac ★4, a sun-to-pink foil ★5) with its type (Cute, Pure, Happy)
 and the type's icon, opening the card's page. The three type icons are the game's, as
 Gamerch's wiki has them (64px PNGs, `cdn.gamerch.com/contents/wiki/6026/entry/…`), baked once
 by hand to lossless WebP in `icons/holodori/type-<type>.webp` (tracked), the owner's approval
-of 29 October 2026; they stand on the card, the card page and the Type filter's badges. Filters: rarity, type, branch, holomem; orders: Newest, Holomem,
+of 29 October 2026; they stand on the card, the card page and the Type filter's badges. Filters: rarity, type, branch, talent; orders: Newest, Generation,
 Rarity.
 
 The build reads them from the same dump: `Music`, `MusicDifficulty` and `LangMusic_Eng`
@@ -2320,15 +2321,21 @@ DEV_IS branch has the game's own Japanese, from the dump's Japanese edition
 (`holodori-db-jpn-diff`, `LangCharacterVoice_Jpn`, a voice line's `ja`; 25 October 2026), and
 an EN or ID holomem the English). **Behind the line stands her emblem, with sparkles over
 the white** (29 October 2026, the owner's recording of the game): the game stands her mascot
-there as line art in a gradient. The mascot is the game's `img_chr_motif_main_<asset>` (Nerissa's
-owl, Kronii's clock; all 54 have one), which HolodoriDB's CDN does not serve: it was taken from
-the game's own asset catalog with HolodoriDB's `holodori-asset-tools` on 31 October 2026 (its
-server refuses a VPN's address) and baked once by hand to its line art alone, black on
-transparency, in `icons/holodori/motif/<asset>.webp` (55 files, 347 KB, tracked; `motifUrl`): the
-stroke's colour, read just inside the keychain's cream border, and every pixel near it or
-darker, less the keychain's shadow. A new holomem's mascot is the same bake by hand. The page
-draws it on a canvas, thickened a little, with her first colour and the first of her later ones
-that shows on white laid over it (`markEnd`; Fubuki's fifth is white; `paintMark`).
+there as line art, a pale foil of her first colour (warm at the top, a cool lilac at the foot),
+at 43% of the screen's height, under words in that same colour at 5% of it. **It is the mascot's
+head alone for most of them** (26 December 2026, the owner's report that Marine's was wrong: the
+page drew the whole keychain, thickened until its detail ran together): Marine's bear is closed
+at the chin, Sora's keeps its bow, Okayu's is an upright onigiri, and Ririka and Raden have their
+crest instead (`img_chr_motif_sub_<asset>`). No file of those heads was found on HolodoriDB's CDN,
+so `scripts/bake-holodori-marks.mjs`, run by hand, cuts and closes each by the places recorded in
+it into `icons/holodori/mark/<asset>.webp` (`markUrl`), checked one by one against a recording of
+all 54 (youtube.com/watch?v=icYPr_rwmpA). Three are not the game's drawing: Okayu's is drawn, her
+motif's being tilted and tied, Suisei's cat looks aside where the game's faces front, and Towa's
+face is drawn in. The cuts are made from the whole mascots in `icons/holodori/motif/` (55 files,
+347 KB), the game's `img_chr_motif_main_<asset>`, which the CDN does serve: the stroke's colour,
+read just inside the keychain's cream border, and every pixel near it or darker, less the
+keychain's shadow, baked by hand on 31 October 2026. A new holomem needs both bakes. The page
+paints the head on a canvas (`paintMark`).
 Four-pointed sparkles twinkle over the white at places drawn from the card, and the words open
 out from their middle as the screen comes up, as the recording shows. Then the animation
 plays and the signature is written
@@ -2412,38 +2419,53 @@ card's and a holomem's), live dialogue, animation, signature and full-size illus
 that tar, so a run with the CDN gone never uploads less than the release had.
 holodori.best's own API sits behind a Cloudflare check and is not read.
 
-**A holomem has a page of her own** (`#/holodori/holomem/<id>`, `views/holodori-holomem.ts`,
-17 October 2026), opened from her sticker's back. The game site's key art is wide (about
+**A card's page holds its holomem's as well** (26 December 2026, the owner's pick of two
+prototypes; she had a page of her own, `#/holodori/holomem/<id>`, from 17 October). Over the
+page are her face, her name and a row of all her cards, the most stars first (`cardsOf`), and
+under them five tabs: Stats & Skills (all of the above), Profile, Songs, Stickers and Her Voice
+Lines. `render/holodori-card-page-html.ts` draws the whole page, apart from
+`holodori-card-html.ts` so that the page's script does not carry the songs and the talent;
+`wireTabs` in the view works the tabs. **The open tab is in the address** (`?tab=songs`, none
+for the card's own) and in the links to her other cards and to the holomems either side, so it
+holds from one to the next. The songs' player and turning load when Songs is first opened, and
+her voice lines' payload when their tab is; leaving a tab stops a line or a reveal, and a
+song's clip plays on, its player being the window's. A link to a holomem is `holomemHref`: the
+Profile tab of the first of her cards with the most stars, where Astro's `redirects` send each
+of the 54 old addresses too. Previous and next at the trail's right go from holomem to holomem.
+
+**The words** (26 December 2026, the owner's ask to standardise them, after reading the game's
+own text in HolodoriDB's dump): **the pages say holomem and never "card"**, for the girl and for
+each version of her that the game gives ("Holomem" in the topbar, "Every version of every
+holomem", the Talent filter for who she is); "card" is the word in the code, its data, its
+addresses and this file. The
+game calls the girls "holomem" on screen and the collectibles "Members" (メンバー), with "Card"
+for the Connect feature and in its data; the owner took "Cards" and, on seeing it, holomem; and
+"character" is the data's word for the girls, never the screen's.
+
+**Profile, Songs and Stickers** are `render/holodori-holomem-html.ts`. The game site's key art is wide (about
 1.64:1) with her on its right and running off its foot, so it fills a stage of her colours as
 tall as the stage, at its right end, and her profile (number, groups, greeting, birthday with
 the days to it, debut, fans, colours) stands on the stage's empty left; on a phone the stage
-is the picture's shape, over the profile. Under them are her cards and the songs she sings
-(not the whole cast's, which are counted), the Cards and Songs pages' own tiles: a card
-opens its page, a jacket turns over as on the Songs page; then her six **membership
+is the picture's shape, over the profile. Songs are the ones she sings (not the whole cast's,
+which are counted), the Songs page's own tiles, a jacket turning over as there; Stickers her six **membership
 stickers** (two sign-up stickers and four more, the Stamp table's `chr-membership-*` rows;
 FUWAMOCO's, filed under 80001, are both twins'), die-cut with a white edge. The stickers
 and the 54 round icons are the CDN's (`img_stamp_<asset>_lang-eng`, 512px, baked at 256;
 `img_chr_icon_normal_<5 digits>`, 256px, baked at 128), approved by the owner on 17
 October 2026: 6.9 MB and 0.45 MB baked. The game's 11 common stickers are no one's and are
 left out. The picture is not baked: the entry's `figure` is its address on the site's
-image host, which the page asks for at 720px; without it the bust stands in. Previous and
-next holomem in the game's order are at the trail's right.
+image host, which the page asks for at 720px; without it the bust stands in.
 
-**Her voice lines close the page** (4 November 2026, after holodori.best's holomem page, which
+**Her Voice Lines** (4 November 2026, after holodori.best's holomem page, which
 has them): 2,960 lines across the 54, in the groups the game files them under in
 `CharacterVoice`'s category column, System (rank up, profile, ten comments, login bonus,
 membership), Members (level up, train, blooms), Live (start, skill, SP skill, end, result) and
 Others (the Harmony Garden announcement), each group in the game's order, and after her own
 the lines of each outfit she has a card for, named for it. Sora's 16, 13, 18 and 1 match that
-page's. They are bubbles in her colour with the dock the card page has, drawn by
-`render/holodori-holomem-html.ts` from `bubbleHtml` and `dockHtml` in the card page's renderer,
-and played by the same `voiceClick`, at the same volume. The payload,
-`holomem-details/<id>.json` (about 9 KB), is fetched by the SPA when her page opens and read at
-build time by the Astro page (`site/src/pages/holodori/holomem/[id].astro`), which draws the
-lines into the HTML (183 KB a page, before compression) so that the page needs no payload at run
-time and ships only the player, which costs it about 1.5 KB of JavaScript. That player imports
-`voiceUrl` from `holodori-cdn.ts` and not from `holodori-index.ts`, whose bundled data it would
-otherwise carry to the page (58.6 KB). The category is on the row beside its
+page's. They are bubbles in her colour with a dock of their own, drawn by
+`holomemVoicesHtml` in `render/holodori-card-html.ts` and played by the same `voiceClick`, at the same volume. The payload,
+`holomem-details/<id>.json` (about 9 KB), is fetched when the tab is first opened, on both
+targets: drawn into the HTML it would add its lines to every one of her cards' pages. The category is on the row beside its
 `data`, not in it, so the build reads `CharacterVoice` itself where `table()` would drop it. The
 table's other rows (a minigame's cries, quest and park talk) are in no category and are left
 out, as on holodori.best. The voices' audio is played from the CDN and is in the media backup.
@@ -2502,7 +2524,7 @@ keeping those that open no more than 14 days before the build, and warns if it r
 preview anywhere on the page, which holds every one since October.
 The page shows them under **Announced**, a card to each opening time, until the record has
 a banner opening within the hour of it. A preview names no banner, so the card reads "New
-★5 Members"; not every ★5 is previewed there (Kaela was not, for Blissful Seaside Days).
+★5 Holomem"; not every ★5 is previewed there (Kaela was not, for Blissful Seaside Days).
 **That is why the deploy runs daily**: a preview is up for about a day before its gacha.
 
 **Announcements** (28 October 2026, the owner's ask, on the front page and nowhere else):
@@ -2617,8 +2639,8 @@ and the 12 who left. Its section links are the calendar icon (`#nav-calendar`, w
 was hololive Dreams') and Talent; the sister pill is hidden on its pages. hololive Dreams kept
 its own 54 as **Member** (`#/holodori/holomems`) until 13 December 2026, when the owner had it
 retired for this section: the address lands on the line-up (the router, and Astro's `redirects`),
-a holomem's page leads back to her own Talent page, and hololive Dreams' pages lead with the crown,
-Songs, Members and Gacha Banner (`operatorsLink` hidden there in `showShell`). Its view
+the Profile tab of a holomem's cards links to her own Talent page, and hololive Dreams' pages lead with the crown,
+Songs, Holomem and Gacha Banner (`operatorsLink` hidden there in `showShell`). Its view
 (`views/holodori.ts`, the sheet of her two cards, the next-birthday loop and the spotlight) and
 its styles were deleted; git has them.
 
@@ -2649,7 +2671,7 @@ its styles were deleted; git has them.
   the arrow keys move the focus with the pick), and the picked one is scrolled to the row's
   middle once it has grown, so that on a phone it is never off the screen. An outfit with no
   name is called by its place ("Outfit 3"), not its file's number. Previous and Next are the
-  holomem page's pills (`hm-step`), with her group over the name. Links out to her official profile, YouTube and X, and her hololive Dreams
+  card page's pills (`hm-step`), with her group over the name. Links out to her official profile, YouTube and X, and her hololive Dreams
   page where the game has her. A talent the roster lacks (holoAN) has no birthday or debut,
   and her first outfit stands in for a face.
 
@@ -2729,7 +2751,7 @@ the SPA is untouched but for `shell.ts`, split out of `index.ts`. `npm run build
   page drawn at build time the chunks took bandwidth from the stylesheet and delayed its paint.
 
 **What the Astro site serves** (Phase 3, 24 October 2026; `npm run build:site` writes 449 pages):
-hololive Dreams' front page, gachas, a page per holomem (54) and per card (196), the three Events
+hololive Dreams' front page, gachas, a page per card (222), the three Events
 tabs, a page per Endfield operator (34) and per Path to Nowhere Sinner (160). The first group are
 drawn at build time from the renderers (`<Fragment set:html>`) and a script of a few hundred bytes
 starts the shell, calls `freshen()` and wires what a click needs (`backsInPage` for a jacket's

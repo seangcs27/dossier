@@ -52,8 +52,8 @@ trip, and there is no server behind the site. See [Data pipeline](#data-pipeline
     affiliates and those who graduated; a wardrobe page per talent, and a month calendar of
     the active talent's birthdays and debut anniversaries at `/hololive/calendar/`
   - **hololive Dreams** at `/holodori/` — a front page; songs (a jacket turns over, a
-    chorus plays from the music video); cards with stats, skills, voice lines and a 5-star
-    reveal; the gacha record; and a page per holomem with her voice lines
+    chorus plays from the music video); every version of every holomem, with stats, skills, a
+    5-star reveal and her profile, songs, stickers and voice lines; and the gacha record
   - **Holojang** (hololive Mahjong -Holojang-) at `/holojong/` — its characters as mahjong
     tiles with their favourite gifts and unlocks, a page per character (art, profile, voice
     sample), and a beginner's guide at `/holodori/mahjong/`
@@ -124,10 +124,10 @@ operators, Sinners, cards and gachas release.
 | Source | Used for |
 |---|---|
 | [HolodoriDB](https://github.com/HolodoriDB) master data dumps (`holodori-db-eng-diff`, `holodori-db-jpn-diff`) | The cast, songs, cards, skills, voice lines and their Japanese text, read by `scripts/build-holodori-index.mjs` |
-| HolodoriDB's CDN (`cdn.holodori.dev`) | Card portraits and illustrations, stickers, round icons, skill icons and jackets for the newer songs (baked); animations, signatures, voice lines, motif sigils and gacha logos (loaded by the page). Backed up by hand to the `media-backup` release |
+| HolodoriDB's CDN (`cdn.holodori.dev`) | Card portraits and illustrations, stickers, round icons, skill icons and jackets for the newer songs (baked); animations, signatures, voice lines and gacha logos (loaded by the page). Backed up by hand to the `media-backup` release |
 | [hololive Dreams official site](https://www.hololive-dreams.com/en) | Each holomem's key art and the song jackets it lists |
 | [Gamerch](https://gamerch.com/hololive-dreams/) | The three card type icons in `icons/holodori/`, baked once |
-| [holodori.best](https://holodori.best) | The gacha record (names, dates, featured cards), written down by hand in `scripts/lib/holodori-gachas.mjs`; the model for the card page |
+| [holodori.best](https://holodori.best) | The gacha record (names, dates, featured cards), written down by hand in `scripts/lib/holodori-gachas.mjs`; the rarity star, baked once; the model for the card page |
 | [hololive Dreams Lab](https://dreams.wf-calc.net/wiki/game-updates?lang=en) | Announced ★5 previews and the announcements' headlines |
 | [Steam news](https://store.steampowered.com/news/app/4282500) | The game's own announcements on Steam |
 | [YouTube](https://www.youtube.com) | Each song's chorus, played from its official music video in YouTube's embedded player; where it plays recorded by hand in `scripts/lib/holodori-clips.mjs` |
