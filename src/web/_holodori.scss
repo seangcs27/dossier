@@ -2217,7 +2217,6 @@ $world: "body:is([data-view='holodori-home'], [data-view='holodori-gachas'], [da
 
   .rv-intro {
     --tint: #fff;
-    --deep: color-mix(in srgb, var(--a) 70%, #{$ink});
 
     position: absolute;
     inset: 0;
@@ -2226,24 +2225,23 @@ $world: "body:is([data-view='holodori-home'], [data-view='holodori-gachas'], [da
     gap: var(--sp-8);
     align-items: center;
     justify-content: center;
-    padding: 0 10%;
+    padding: 0 6%;
     background: #fff;
     opacity: 0;
     pointer-events: none;
     transition: opacity 0.35s;
 
-    // Her emblem, large and faint behind the words, as the game stands her fan mark there
-    // (a canvas, painted by holodori-reveal.ts). Its height is the screen's share the
-    // recording shows, so it is the same at any stage size.
+    // Her emblem, faint behind the words (a canvas, painted by holodori-reveal.ts). Its height
+    // is the screen's share the recording shows, so it is the same at any stage size.
     .rv-mark {
       position: absolute;
       left: 50%;
       top: 50%;
-      height: 62%;
+      height: 43%;
       width: auto;
       aspect-ratio: 1;
       translate: -50% -50%;
-      opacity: 0.75;
+      opacity: 0.8;
     }
 
     // Four-pointed sparkles over the white, each twinkling on a cycle of its own (--t, --d
@@ -2275,10 +2273,10 @@ $world: "body:is([data-view='holodori-home'], [data-view='holodori-gachas'], [da
     .rv-line {
       position: relative;
       max-width: 34em;
-      color: var(--deep);
-      font-size: clamp(16px, 2.2vw, 26px);
+      color: var(--a);
+      font-size: clamp(13px, 5cqh, 26px); // the recording's share of the screen
       font-weight: 900;
-      line-height: 1.5;
+      line-height: 2;
       text-align: center;
     }
   }
@@ -2318,6 +2316,7 @@ $world: "body:is([data-view='holodori-home'], [data-view='holodori-gachas'], [da
   .rv-ctl .rv-fold {
     display: grid;
     place-items: center;
+    container-type: size;
     padding: var(--sp-4) var(--sp-8);
 
     svg {

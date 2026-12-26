@@ -1,7 +1,7 @@
 import { openArtViewer } from '../art-viewer';
 import { getVolume, paintVolume } from '../holodori-audio';
 import {
-  cardArtUrl, cardMovieUrl, cardSignUrl, fetchHolodoriCard, getHolodoriCards, getHolodoriCharacters, motifUrl, voiceUrl,
+  cardArtUrl, cardMovieUrl, cardSignUrl, fetchHolodoriCard, getHolodoriCards, getHolodoriCharacters, markUrl, voiceUrl,
   type HolodoriCardDetail, type HolodoriLine,
 } from '../holodori-index';
 import { playReveal, revealHtml, warmReveal } from '../holodori-reveal';
@@ -34,16 +34,6 @@ const cardGet = (d: HolodoriCardDetail): HolodoriLine | undefined => d.voices.fi
 // The branches whose holomems speak Japanese in the game. Their reveal shows the line as they
 // say it, not the English subtitle; EN and ID holomems say the English line.
 const JAPANESE = new Set(['hololive', 'DEV_IS']);
-// Where the emblem's gradient goes to: the first of her later colours, from the fifth back,
-// that shows on the white screen. Fubuki's fifth is white, and an outline fading into the
-// white behind it was lost at that end.
-function markEnd(colors: string[]): string {
-  const light = (hex: string): boolean => {
-    const n = parseInt(hex.replace('#', ''), 16);
-    return (0.2126 * (n >> 16) + 0.7152 * ((n >> 8) & 255) + 0.0722 * (n & 255)) / 255 > 0.82;
-  };
-  return [colors[4], colors[3], colors[2], colors[0]].find(c => c && !light(c)) ?? '#18c9f0';
-}
 
 const speaksJapanese = (holomem: string): boolean =>
   JAPANESE.has(getHolodoriCharacters().find(h => h.id === holomem)?.branch ?? '');
@@ -100,9 +90,8 @@ export function mountHolodoriCard(container: HTMLElement, id: string, inlined?: 
           ? { text: line.ja, lang: 'ja' }
           : { text: line.text }),
         mark: who && {
-          url: motifUrl(card.holomem.replace(/^chr-/, '')),
-          from: who.colors[0] ?? '#18c9f0',
-          to: markEnd(who.colors),
+          url: markUrl(card.holomem.replace(/^chr-/, '')),
+          color: who.colors[0] ?? '#18c9f0',
         },
       })
       : '', sound, sign);
