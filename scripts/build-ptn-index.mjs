@@ -167,7 +167,7 @@ const RELEASED = new Map([
 // is romanised, after Famorene·Eirene's. And one the wiki has filed with no English name yet:
 // 叶文洁 (Ye Wenjie, a collab's, December 2026), whose row in the snapshot of 5 December
 // has none, so that a build that fell back to it gave her an empty id and left her out.
-const CN_ONLY_NAMES = new Map([['星渊·夏音', 'Xingyuan·Summer'], ['叶文洁', 'Ye Wenjie']]);
+const CN_ONLY_NAMES = new Map([['星渊·夏音', 'Bythastra·Summer'], ['叶文洁', 'Ye Wenjie']]);
 
 // The text of every page in the roster's category, by title: the category's members come
 // with their text, so listing them and reading them is one question.

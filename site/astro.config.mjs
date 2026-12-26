@@ -18,6 +18,7 @@ export default defineConfig({
   redirects: {
     '/holodori/cards': `${base.replace(/\/$/, '')}/holodori/members/`, // renamed 8 December 2026
     '/holodori/holomems': `${base.replace(/\/$/, '')}/hololive/talent/`, // retired 13 December 2026
+    '/ptn/sinner/xingyuan-summer': `${base.replace(/\/$/, '')}/ptn/sinner/bythastra-summer/`, // renamed 26 December 2026
   },
   vite: {
     resolve: {
