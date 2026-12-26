@@ -21,8 +21,8 @@ const NEWEST = 6;
 const ANNOUNCED = 8;
 
 const cast = getHolodoriTalent();
-// The game's own members, whom its Member page lists.
-const members = getHolodoriCharacters();
+// The game's own holomems.
+const holomems = getHolodoriCharacters();
 const songs = getHolodoriSongs();
 const cards = getHolodoriCards();
 const gachas = getHolodoriGachas();
@@ -143,12 +143,12 @@ export function homeHtml(now: number, { disc, backs }: HomeOptions = {}): string
     <div class="roster-page hh-page">
       <header class="hd-head">
         <h2 class="hd-title">hololive Dreams</h2>
-        <p class="hd-sub">Cover's rhythm game · its holomems, songs, cards and gachas</p>
+        <p class="hd-sub">Cover's rhythm game · its holomem, songs and gachas</p>
       </header>
       <nav class="hh-links" aria-label="hololive Dreams">
-        ${linkHtml('#/hololive/talent', getTalents().length, 'Talent', members.slice(0, 4).flatMap(c => faceOf(c).src ?? []), 'icons')}
+        ${linkHtml('#/hololive/talent', getTalents().length, 'Talent', holomems.slice(0, 4).flatMap(c => faceOf(c).src ?? []), 'icons')}
         ${linkHtml('#/holodori/songs', songs.length, 'Songs', newest.slice(0, 3).flatMap(s => s.jacket ?? []), 'jackets')}
-        ${linkHtml('#/holodori/members', cards.length, 'Members', newCards.flatMap(c => c.art ?? []), 'cards')}
+        ${linkHtml('#/holodori/members', cards.length, 'Holomem', newCards.flatMap(c => c.art ?? []), 'cards')}
         ${linkHtml('#/holodori/gachas', banners.length, 'Gacha Banners', banners.slice(0, 2).map(g => gachaLogoUrl(g.gachas[0])), 'logos')}
         ${calendarLinkHtml(day)}
       </nav>

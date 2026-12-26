@@ -53,7 +53,7 @@ export function bannerHtml(g: HolodoriGacha, now: number): string {
           <p class="gacha-status"${statusAttrs(g)}>${escHtml(statusText(g, now))}</p>
           <h3 class="gacha-name">${escHtml(g.name)}</h3>
           ${dated(g) ? `<p class="gacha-dates">${whenHtml(g.from!)} – ${g.to ? whenHtml(g.to) : 'end to be announced'}</p>` : ''}
-          ${g.gachas.length > 1 ? '<p class="gacha-note">Also as a “Take your pick!” gacha, on the same cards</p>' : ''}
+          ${g.gachas.length > 1 ? '<p class="gacha-note">Also as a “Take your pick!” gacha, with the same holomem</p>' : ''}
         </div>
       </div>
       ${cards.length ? `<ul class="hcard-grid gacha-cards">${cards.map(cardTileHtml).join('')}</ul>` : ''}
@@ -77,7 +77,7 @@ function upcomingHtml(now: number): string {
         <div class="gacha-head">
           <div class="gacha-info">
             <p class="gacha-status" data-preview-from="${from}">${previewText(Date.parse(from), now)}</p>
-            <h3 class="gacha-name">New ★5 Members</h3>
+            <h3 class="gacha-name">New ★5 Holomem</h3>
             <p class="gacha-dates">From ${whenHtml(from)}</p>
             <ul class="gacha-previews">${list.map(p => `
               <li>★5 ${p.card ? `[${escHtml(p.card)}] ` : ''}${escHtml(p.holomem)}${p.source ? ` · <a href="${escHtml(p.source)}" target="_blank" rel="noopener">Announcement</a>` : ''}</li>`).join('')}
@@ -111,7 +111,7 @@ export function gachasPageHtml(now: number): string {
     <div class="roster-page">
       <header class="hd-head">
         <h2 class="hd-title">Gacha Banner</h2>
-        <p class="hd-sub">Every banner since August 2026, with the cards it features · times are your own clock's</p>
+        <p class="hd-sub">Every banner since August 2026, with the holomem it features · times are your own clock's</p>
       </header>
       ${upcomingHtml(now)}
       ${gachas.length ? `

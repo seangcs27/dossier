@@ -4,8 +4,15 @@ import ported from '../ported-routes.json';
  * The page Astro serves for a hash route, relative to the site's root, or undefined where only
  * the SPA has it. A key ending in '/' stands for every route under it ('#/holodori/card/' + id),
  * except '#/', which is the grid's own address and not a prefix of every route.
+ * A query stays behind the path ('#/holodori/card/<id>?tab=songs').
  */
-export function portedPath(hash: string): string | undefined {
+export function portedPath(address: string): string | undefined {
+  const [hash, query] = address.split('?');
+  const page = pageOf(hash);
+  return page && query ? `${page}?${query}` : page;
+}
+
+function pageOf(hash: string): string | undefined {
   const routes: Record<string, string> = ported;
   if (routes[hash]) return routes[hash];
   const prefix = Object.keys(routes).find(key => key !== '#/' && key.endsWith('/') && hash.startsWith(key));

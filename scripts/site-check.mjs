@@ -31,7 +31,7 @@ const KB = 1024;
 // drawn at build time's.
 const BUDGET = {
   'holodori-home': 30, 'holodori-gachas': 25, events: 25, 'endfield-detail': 25,
-  'holodori-holomem': 30, detail: 40, 'ptn-detail': 60, 'holodori-card': 80,
+  detail: 40, 'ptn-detail': 60, 'holodori-card': 80,
   grid: 120, endfield: 120, ptn: 120, holodori: 120, 'holodori-songs': 120, 'holodori-cards': 120, fgo: 120,
   'holodori-calendar': 120, 'holodori-mahjong': 25, hololive: 25, holojong: 25, 'holojong-character': 25,
   talent: 120, 'talent-page': 25,

@@ -155,7 +155,7 @@ export interface HolodoriCardDetail {
 }
 
 /**
- * One holomem's payload, holodori/holomem-details/<id>.json, fetched by her page: her voice
+ * One holomem's payload, holodori/holomem-details/<id>.json, fetched by her cards' pages: her voice
  * lines in the groups the game files them under ('System', 'Members', 'Live', 'Others').
  */
 export interface HolodoriHolomemDetail {

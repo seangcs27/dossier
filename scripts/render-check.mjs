@@ -53,8 +53,7 @@ const CHECKS = {
     ['monthPickerHtml', 2026, 10, NOW, 'page'],
   ],
   'holodori-holomem-html': [
-    ['holomemHtml', 'chr-00001', NOW], ['holomemHtml', 'chr-00001', NOW, { voices: holomemVoices }],
-    ['holomemVoicesHtml', characters[0], holomemVoices], ['holomemHtml', 'nobody', NOW],
+    ['profileHtml', characters[0], NOW], ['holomemSongsHtml', characters[0]], ['stickersHtml', characters[0]],
   ],
   'endfield-detail-html': [
     ['endfieldDetailHtml', 'chr_0032_lizhiyan'], ['endfieldDetailHtml', 'chr_0002_endminm'],
@@ -65,8 +64,12 @@ const CHECKS = {
     ['talentPageHtml', 'nobody', NOW],
   ],
   'holodori-card-html': [
-    ['cardHtml', five.id, fiveDetail], ['cardHtml', five.id, fiveDetail, 1, 5, 0], ['cardHtml', five.id],
-    ['cardHtml', three.id, threeDetail], ['cardHtml', 'nobody'],
+    ['headHtml', five, fiveDetail], ['bodyHtml', fiveDetail, false, 1, 5], ['voicesHtml', five, fiveDetail, 0],
+    ['holomemVoicesHtml', characters[0], holomemVoices],
+  ],
+  'holodori-card-page-html': [
+    ['cardPageHtml', five.id, NOW, fiveDetail], ['cardPageHtml', five.id, NOW],
+    ['cardPageHtml', three.id, NOW, threeDetail], ['cardPageHtml', 'nobody', NOW],
   ],
 };
 

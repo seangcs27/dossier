@@ -1,21 +1,22 @@
 import { openArtViewer } from '../art-viewer';
-import { getVolume, paintVolume } from '../holodori-audio';
+import { getVolume, paintVolume, stopAudio } from '../holodori-audio';
 import {
-  cardArtUrl, cardMovieUrl, cardSignUrl, fetchHolodoriCard, getHolodoriCards, getHolodoriCharacters, markUrl, voiceUrl,
+  cardArtUrl, cardMovieUrl, cardSignUrl, fetchHolodoriCard, fetchHolodoriHolomem, getHolodoriCards, getHolodoriCharacters, markUrl, voiceUrl,
   type HolodoriCardDetail, type HolodoriLine,
 } from '../holodori-index';
 import { playReveal, revealHtml, warmReveal } from '../holodori-reveal';
 import { voiceClick } from '../holodori-voice';
 import {
-  bodyHtml, cardHtml, headHtml, readoutHtml, stageHtml, voicesHtml, type Shown,
+  bodyHtml, headHtml, holomemVoicesHtml, readoutHtml, stageHtml, voicesHtml, type Shown,
 } from '../render/holodori-card-html';
 
 // A hololive Dreams card's own page (#/holodori/card/<id>), after holodori.best's: its
 // illustration (and a 5-star card's animation and signature, which Play plays as the game
 // does when a card is won, with the sound and the signature toggled beside it), its stats at the level and bloom picked, its skills as that bloom
 // has them, its voice lines and its live dialogues as bubbles with a player. Everything under
-// the head is the card's payload, fetched when the page opens. In the album's world
-// (_holodori.scss). The page is drawn by render/holodori-card-html.ts.
+// the head is the card's payload, fetched when the page opens. Beside the card, under tabs, is
+// what the game has of its holomem. In the album's world (_holodori.scss). The page is drawn by
+// render/holodori-card-page-html.ts, before this mounts it.
 
 const cards = getHolodoriCards();
 
@@ -39,8 +40,63 @@ const speaksJapanese = (holomem: string): boolean =>
   JAPANESE.has(getHolodoriCharacters().find(h => h.id === holomem)?.branch ?? '');
 
 /**
- * Mounts the page. A page the Astro site drew at build time comes with its payload (`inlined`):
- * it is kept as it is, and only the handlers are put on it.
+ * The page's tabs. The one open is in the address (`?tab=songs`, the card's own having none), and
+ * in the links to her other cards and to the holomems either side, so that it holds from one to
+ * the next and a page come to any other way opens on the card.
+ */
+function wireTabs(page: HTMLElement, holomem: string): void {
+  const tabs = Array.from(page.querySelectorAll<HTMLElement>('[role="tab"]'));
+  const links = Array.from(page.querySelectorAll<HTMLAnchorElement>('.hc-pick, .hm-step'));
+  const voices = page.querySelector<HTMLElement>('#hc-panel-voices .hc-voices')!;
+  const songs = page.querySelector<HTMLElement>('#hc-panel-songs')!;
+  let songsWired = false;
+  let open = 'card';
+  const show = (key: string): void => {
+    // A line or a reveal would play on with its player out of sight; a song's clip has its own.
+    if (key !== open && (open === 'card' || open === 'voices')) stopAudio();
+    open = key;
+    for (const tab of tabs) {
+      const on = tab.dataset.tab === key;
+      tab.setAttribute('aria-selected', String(on));
+      tab.tabIndex = on ? 0 : -1;
+      page.querySelector<HTMLElement>(`#hc-panel-${tab.dataset.tab}`)!.hidden = !on;
+      if (on) tab.parentElement!.scrollLeft = tab.offsetLeft - tab.parentElement!.offsetLeft - 40;
+    }
+    const query = key === 'card' ? '' : `?tab=${key}`;
+    for (const link of links) link.setAttribute('href', link.getAttribute('href')!.split('?')[0] + query);
+    // The SPA's address is the hash; the Astro site's is the path.
+    const at = location.hash.startsWith('#/') ? location.pathname + location.search + location.hash.split('?')[0] : location.pathname;
+    history.replaceState(history.state, '', at + query);
+    // The songs' player and the turning of a jacket are no use to the other tabs, so they wait for this one.
+    if (key === 'songs' && !songsWired) {
+      songsWired = true;
+      void Promise.all([import('../holodori-flip'), import('../holodori-clip')]).then(([flip]) => flip.wireTurns(songs, flip.backsInPage(songs)));
+    }
+    if (key === 'voices' && !voices.childElementCount) {
+      voices.innerHTML = '<div class="state-msg">Loading…</div>';
+      const who = getHolodoriCharacters().find(c => c.id === holomem)!;
+      fetchHolodoriHolomem(holomem).then((d) => { voices.innerHTML = holomemVoicesHtml(who, d, getVolume()); }, () => {
+        voices.innerHTML = '<p class="hm-none">The last build did not bake her voice lines.</p>';
+      });
+    }
+  };
+  for (const [i, tab] of tabs.entries()) {
+    tab.onclick = () => show(tab.dataset.tab!);
+    tab.onkeydown = (e) => {
+      const by = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+      if (!by) return;
+      const next = tabs[(i + by + tabs.length) % tabs.length];
+      show(next.dataset.tab!);
+      next.focus();
+    };
+  }
+  const asked = new URLSearchParams(location.hash.split('?')[1] ?? location.search).get('tab');
+  if (tabs.some(tab => tab.dataset.tab === asked)) show(asked!);
+}
+
+/**
+ * Mounts the page, which is already drawn in `container`. One the Astro site drew at build time
+ * comes with its payload (`inlined`) and is kept as it is; the SPA's is fetched here and filled in.
  */
 export function mountHolodoriCard(container: HTMLElement, id: string, inlined?: HolodoriCardDetail): void {
   // The search box, its filters and the count are a roster's: put away as on every dossier.
@@ -50,32 +106,25 @@ export function mountHolodoriCard(container: HTMLElement, id: string, inlined?: 
   document.getElementById('count')!.textContent = '';
 
   const card = cards.find(k => k.id === id);
-  if (!card) {
-    container.innerHTML = cardHtml(id);
-    return;
-  }
+  if (!card) return;
   // A 5-star card's animation and signature load now, so that Play's line is not what they have to be ready by.
   if (card.movie) warmReveal(cardMovieUrl(card.asset), cardSignUrl(card.asset));
   let detail: HolodoriCardDetail | null = inlined ?? null;
   let failed = false;
   let shown: Shown = 'art';
-  let drawn = Boolean(inlined);
-
-  // The first call draws the page. After it only the head and the stats and skills are drawn
-  // again, which a bloom or the payload coming changes: the stage and the voices hold a
-  // reveal or a line that is playing, and are left alone.
-  const render = (): void => {
-    const mounted = page();
-    if (drawn && mounted) {
-      mounted.querySelector('.hc-head')!.outerHTML = headHtml(card, detail);
-      mounted.querySelector('.hc-main')!.innerHTML = bodyHtml(detail, failed, level, bloom);
-      return;
-    }
-    drawn = true;
-    container.innerHTML = cardHtml(id, detail, level, bloom, getVolume());
-  };
 
   const page = (): HTMLElement | null => container.querySelector<HTMLElement>('.hc-page');
+
+  // Only the head and the stats and skills are drawn again, which a bloom or the payload coming
+  // changes: the stage and the voices hold a reveal or a line that is playing, and are left alone.
+  const render = (): void => {
+    page()!.querySelector('.hc-head')!.outerHTML = headHtml(card, detail);
+    page()!.querySelector('.hc-main')!.innerHTML = bodyHtml(detail, failed, level, bloom);
+  };
+
+  const rail = page()!.querySelector<HTMLElement>('.hc-rail')!;
+  rail.scrollLeft = rail.querySelector<HTMLElement>('[aria-current]')!.offsetLeft - rail.offsetLeft - 6;
+  wireTabs(page()!, card.holomem);
 
   // The reveal's screen and bar are drawn here, since they hold the player's volume.
   const drawStage = (): void => {
@@ -119,8 +168,10 @@ export function mountHolodoriCard(container: HTMLElement, id: string, inlined?: 
     page()!.querySelector('.hc-readout')!.innerHTML = readoutHtml(detail, level, bloom);
   };
   container.onclick = (e) => {
-    if (voiceClick(e, container)) return;
     const target = e.target as HTMLElement;
+    // The card's lines and hers have a dock each, one to a tab.
+    const panel = target.closest<HTMLElement>('.hc-tab-panel');
+    if (panel && voiceClick(e, panel)) return;
     const b = target.closest<HTMLElement>('[data-bloom]');
     const opt = target.closest<HTMLElement>('[data-opt]');
     if (b) {
@@ -157,10 +208,11 @@ export function mountHolodoriCard(container: HTMLElement, id: string, inlined?: 
     if (!sound || !sign) drawStage();
     return;
   }
-  render();
+  const mounted = page()!;
+  if (!sound || !sign) drawStage();
   fetchHolodoriCard(id).then((d) => { detail = d; }, () => { failed = true; }).then(() => {
     // The page may have been left, or mounted again for another card, while it came.
-    if (!page() || location.hash !== `#/holodori/card/${encodeURIComponent(id)}`) return;
+    if (!mounted.isConnected) return;
     render();
     if (detail) page()!.querySelector('.hc-voices')!.innerHTML = voicesHtml(card, detail, getVolume());
   });

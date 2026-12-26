@@ -1,12 +1,12 @@
-import { crumbsHtml, escHtml } from '../format';
+import { escHtml } from '../format';
 import {
-  getHolodoriCards, getHolodoriCharacters, skillIconUrl,
-  type HolodoriCard, type HolodoriCardDetail, type HolodoriLine,
+  getHolodoriCharacters, skillIconUrl,
+  type HolodoriCard, type HolodoriCardDetail, type HolodoriCharacter, type HolodoriHolomemDetail, type HolodoriLine,
 } from '../holodori-index';
 import { skillHtml, starsHtml, typeHtml } from './holodori-cards-html';
 import { faceHtml } from './holodori-songs-html';
 
-// A hololive Dreams card's own page (#/holodori/card/<id>), after holodori.best's: its
+// The card on a hololive Dreams card's page (holodori-card-page-html.ts has the page), after holodori.best's: its
 // illustration (and a 5-star card's animation and signature, which Play plays as the game
 // does when a card is won), its stats at the level and bloom picked, its skills as that bloom
 // has them, its voice lines and its live dialogues as bubbles with a player. Everything under
@@ -23,7 +23,6 @@ const SKILLS = [
 ] as const;
 export type Shown = 'art' | 'reveal';
 
-const cards = getHolodoriCards();
 const cast = getHolodoriCharacters();
 const byId = new Map(cast.map(c => [c.id, c]));
 
@@ -39,17 +38,6 @@ function statsAt(d: HolodoriCardDetail, lv: number, b: number): number[] {
 
 // The bloom that raises a skill to its second level, or 0 if none does.
 const raisedAt = (d: HolodoriCardDetail, kind: string): number => d.blooms.findIndex(x => x.kind === kind) + 1;
-
-function stepHtml(card: HolodoriCard, rel: 'prev' | 'next'): string {
-  const arrow = rel === 'prev' ? '<path d="M10 3.5L5.5 8l4.5 4.5"></path>' : '<path d="M6 3.5L10.5 8 6 12.5"></path>';
-  return `
-    <a class="hm-step ${rel}" href="#/holodori/card/${encodeURIComponent(card.id)}" rel="${rel}"
-       aria-label="${rel === 'prev' ? 'Previous' : 'Next'} card: ${escHtml(card.name)}">
-      <svg viewBox="0 0 16 16" aria-hidden="true">${arrow}</svg>
-      <span><small>${escHtml(byId.get(card.holomem)?.shortName ?? '')}</small>${rel === 'prev' ? 'Previous' : 'Next'}</span>
-    </a>
-  `;
-}
 
 // The play button's three faces; the stage's state picks which shows (_holodori.scss).
 const PLAY_ICONS = `
@@ -89,7 +77,6 @@ export function stageHtml(card: HolodoriCard, shown: Shown, reveal = '', sound =
 }
 
 export function headHtml(card: HolodoriCard, d: HolodoriCardDetail | null): string {
-  const c = byId.get(card.holomem);
   const top = d?.levels.length ?? 0;
   const facts: [string, string][] = d ? [
     ['Main stat', STATS[d.permil.indexOf(Math.max(...d.permil))]],
@@ -105,10 +92,6 @@ export function headHtml(card: HolodoriCard, d: HolodoriCardDetail | null): stri
         ${card.type ? typeHtml(card.type) : ''}
       </p>
       <h2 class="lettered hc-name">${escHtml(card.name)}</h2>
-      ${c ? `
-        <a class="hc-who" href="#/holodori/holomem/${encodeURIComponent(c.id)}" style="--a: ${escHtml(c.colors[0] ?? '#18c9f0')}">
-          ${faceHtml(c)}${escHtml(c.name)}
-        </a>` : ''}
       ${facts.length ? `
         <dl class="hm-facts hc-facts">
           ${facts.filter(([, v]) => v).map(([k, v]) => `<div><dt>${k}</dt><dd>${escHtml(v)}</dd></div>`).join('')}
@@ -212,7 +195,7 @@ function skillsHtml(d: HolodoriCardDetail, bloom: number): string {
 export function bodyHtml(d: HolodoriCardDetail | null, failed: boolean, level: number | 'max', bloom: number): string {
   return d
     ? `<div class="hc-body">${statsHtml(d, level, bloom)}${skillsHtml(d, bloom)}</div>`
-    : `<div class="state-msg">${failed ? '<div class="label">No payload</div>The last build did not bake this card\'s details.' : 'Loading…'}</div>`;
+    : `<div class="state-msg">${failed ? '<div class="label">No payload</div>The last build did not bake these details.' : 'Loading…'}</div>`;
 }
 
 // The voice lines' bubbles and the dock they share, as holodori-voice.ts's player works them.
@@ -307,7 +290,7 @@ function lineHtml(card: HolodoriCard, line: HolodoriLine): string {
     face: who ? faceHtml(who) : '',
     mine: !line.holomem || line.holomem === card.holomem,
   };
-  return bubbleHtml(line, speaker, line.label ?? who?.shortName ?? '');
+  return bubbleHtml(line, speaker, line.label === 'Card get' ? 'Obtained' : line.label ?? who?.shortName ?? '');
 }
 
 /** The voice lines and live dialogues with the dock they share, drawn with the volume at `volume`. */
@@ -338,37 +321,21 @@ export function voicesHtml(card: HolodoriCard, d: HolodoriCardDetail, volume = 0
 }
 
 /**
- * A card's page body, or the page that says no card has this id. The defaults are a page just
- * opened: the payload not yet there, the top level, bloom 0 and the player's volume at half.
- * With `d` it is the whole page, the voices included.
+ * Her own voice lines in the groups the game files them under, with a dock of their own, drawn
+ * with the player's volume at `volume`. Every bubble is hers, in her colour. Nothing for a
+ * holomem with no lines.
  */
-export function cardHtml(
-  id: string, d: HolodoriCardDetail | null = null, level: number | 'max' = 'max', bloom = 0, volume = 0.25,
-): string {
-  const i = cards.findIndex(k => k.id === id);
-  const card = cards[i];
-  if (!card) {
-    return `
-      <div class="roster-page hc-page">
-        ${crumbsHtml(undefined, '#/holodori/members', 'Return')}
-        <div class="state-msg"><div class="label">Unknown card</div>No card in the game is <code>${escHtml(id)}</code>.</div>
-      </div>
-    `;
-  }
-  const c = byId.get(card.holomem);
+export function holomemVoicesHtml(c: HolodoriCharacter, d: HolodoriHolomemDetail, volume = 0.25): string {
+  const total = d.voices.reduce((n, g) => n + g.lines.length, 0);
+  if (!total) return '';
+  const who: Speaker = { colour: c.colors[0] ?? '#18c9f0', face: faceHtml(c), mine: true };
   return `
-      <div class="roster-page hc-page r${card.rarity}" style="--a: ${escHtml(c?.colors[0] ?? '#18c9f0')}">
-        <div class="hm-trail">
-          ${crumbsHtml(card.name, '#/holodori/members', 'Return')}
-          <nav class="hm-steps" aria-label="Other cards">
-            ${stepHtml(cards[(i - 1 + cards.length) % cards.length], 'prev')}
-            ${stepHtml(cards[(i + 1) % cards.length], 'next')}
-          </nav>
-        </div>
-        <section class="hc-top">${stageHtml(card, 'art')}${headHtml(card, d)}</section>
-        <div class="hc-main">${bodyHtml(d, false, level, bloom)}</div>
-        <div class="hc-voices">${d ? voicesHtml(card, d, volume) : ''}</div>
-        <p class="hd-credit">Numbers checked against <a href="https://holodori.best/cards/${encodeURIComponent(card.id)}" target="_blank" rel="noopener">holodori.best</a></p>
-      </div>
-    `;
+    <section class="hm-section" aria-labelledby="hm-voices">
+      <h3 class="hm-head" id="hm-voices">Voice Lines <small>${total}</small></h3>
+      ${d.voices.map(g => `
+        <h4 class="hm-sub">${escHtml(g.group)} <small>${g.lines.length}</small></h4>
+        <ul class="vl-list">${g.lines.map(line => bubbleHtml(line, who, line.label ?? '')).join('')}</ul>`).join('')}
+    </section>
+    ${dockHtml(volume)}
+  `;
 }

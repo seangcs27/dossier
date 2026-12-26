@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'astro/config';
 import assets from './integrations/assets.mjs';
@@ -6,6 +7,17 @@ import preload from './integrations/preload.mjs';
 // Written to dist/astro, beside the webpack build's dist/web, until the cut-over (Phase 7).
 // DOSSIER_BASE moves it: the deploy builds it for /dossier/next/ to stand beside the SPA.
 const base = process.env.DOSSIER_BASE ?? '/dossier';
+
+const root = base.replace(/\/$/, '');
+
+// A holomem's page until 26 December 2026: each goes on to her profile, on the page of the first
+// of her cards with the most stars (holomemHref in src/web/render/holodori-format.ts).
+const holodori = file => JSON.parse(readFileSync(new URL(`../src/shared/generated/holodori/${file}.json`, import.meta.url), 'utf8'));
+const cards = holodori('cards').sort((a, b) => b.rarity - a.rarity);
+const holomems = Object.fromEntries(holodori('characters').map(({ id }) => {
+  const first = cards.find(card => card.holomem === id);
+  return [`/holodori/holomem/${id}`, `${root}/holodori/${first ? `card/${first.id}/?tab=profile` : 'members/'}`];
+}));
 
 export default defineConfig({
   site: 'https://seangcs27.github.io',
@@ -16,9 +28,10 @@ export default defineConfig({
   integrations: [assets(), preload()],
   // A page's old address, kept so that a link to it still lands (static: a page that redirects).
   redirects: {
-    '/holodori/cards': `${base.replace(/\/$/, '')}/holodori/members/`, // renamed 8 December 2026
-    '/holodori/holomems': `${base.replace(/\/$/, '')}/hololive/talent/`, // retired 13 December 2026
-    '/ptn/sinner/xingyuan-summer': `${base.replace(/\/$/, '')}/ptn/sinner/bythastra-summer/`, // renamed 26 December 2026
+    '/holodori/cards': `${root}/holodori/members/`, // renamed 8 December 2026
+    ...holomems,
+    '/holodori/holomems': `${root}/hololive/talent/`, // retired 13 December 2026
+    '/ptn/sinner/xingyuan-summer': `${root}/ptn/sinner/bythastra-summer/`, // renamed 26 December 2026
   },
   vite: {
     resolve: {

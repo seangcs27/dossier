@@ -111,7 +111,7 @@ export function showShell(page: Route['view']): void {
   // Path to Nowhere's Chinese side marks the page Chinese (views/ptn.ts); everything else is English.
   document.documentElement.lang = 'en';
   // hololive Dreams has its songs, cards and gachas beside its cast, as Arknights has its
-  // schedule; Cards stays lit on a card's own page. Its front page is none of them.
+  // schedule; Holomem stays lit on a card's own page. Its front page is none of them.
   const own = ({
     events: eventsLink, 'holodori-songs': songsLink, 'holodori-cards': cardsLink, 'holodori-card': cardsLink,
     'holodori-gachas': gachasLink, 'holodori-calendar': calendarLink, 'holodori-mahjong': guideLink,
@@ -129,7 +129,7 @@ export function showShell(page: Route['view']): void {
   document.querySelector<HTMLElement>('.sections')!.hidden = hub;
   eventsLink.hidden = game !== 'arknights';
   // hololive Dreams' cast is the Talent section's since its Member sheet was retired: its pages
-  // lead with the crown, Songs, Members and Gacha Banner.
+  // lead with the crown, Songs, Holomem and Gacha Banner.
   operatorsLink.hidden = dreams;
   songsLink.hidden = !dreams;
   cardsLink.hidden = !dreams;

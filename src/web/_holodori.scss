@@ -1,5 +1,5 @@
 // hololive Dreams' pages, in the game's own Dream Park colours: its front page, its songs, its
-// cards, its gachas and a holomem's page, and the Hololive page, Holojang's and the Talent section's. Its shell goes white and ink with it, as Path to Nowhere's goes ink and
+// cards, its gachas and a card's page, and the Hololive page, Holojang's and the Talent section's. Its shell goes white and ink with it, as Path to Nowhere's goes ink and
 // bone. Everything is under the pages' own selector: names such as .slot and .sheet are
 // plain words other pages could use.
 
@@ -41,8 +41,8 @@ $dots: var(--hd-dots);          // the paper's dots
   }
 }
 
-// The roster, the game's two pages of its own, its songs and its cards, and a holomem's page.
-$world: "body:is([data-view='holodori-home'], [data-view='holodori-gachas'], [data-view='holodori-songs'], [data-view='holodori-cards'], [data-view='holodori-holomem'], [data-view='holodori-card'], [data-view='holodori-calendar'], [data-view='holodori-mahjong'], [data-view='hololive'], [data-view='holojong'], [data-view='holojong-character'], [data-view='talent'], [data-view='talent-page'])";
+// The roster, the game's two pages of its own, its songs and its cards, and a card's page.
+$world: "body:is([data-view='holodori-home'], [data-view='holodori-gachas'], [data-view='holodori-songs'], [data-view='holodori-cards'], [data-view='holodori-card'], [data-view='holodori-calendar'], [data-view='holodori-mahjong'], [data-view='hololive'], [data-view='holojong'], [data-view='holojong-character'], [data-view='talent'], [data-view='talent-page'])";
 
 // A sheet of the album's paper, dotted as a sticker's back is, that a page's stickers,
 // jackets or cards are laid out on.
@@ -55,8 +55,8 @@ $world: "body:is([data-view='holodori-home'], [data-view='holodori-gachas'], [da
 }
 
 // A card's illustration whole in its rarity's frame (sky 3 stars, lilac 4, sun-to-pink foil 5),
-// as the card's own page frames it, with its stars and name on an ink plate over the frame's
-// foot (.print-plate). The Hololive page's showcase and the Members page's tiles.
+// as the card's own page frames it, with its name on an ink plate over the frame's foot
+// (.print-plate). The Holomem page's tiles.
 @mixin print-frame {
   --frame: linear-gradient(150deg, #e2f7fe, #8fd8f2 60%);
 
@@ -85,7 +85,7 @@ $world: "body:is([data-view='holodori-home'], [data-view='holodori-gachas'], [da
     align-items: center;
     gap: var(--sp-8);
     max-width: calc(100% - 44px);
-    padding: 7px 14px 7px 10px;
+    padding: 7px 14px;
     border: 3px solid #fff;
     border-radius: var(--radius-pill);
     background: $ink-print;
@@ -97,14 +97,6 @@ $world: "body:is([data-view='holodori-home'], [data-view='holodori-gachas'], [da
   }
 
   .print-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
-
-  .print-stars {
-    display: flex;
-    flex-shrink: 0;
-    gap: 1px;
-
-    svg { width: 14px; height: 14px; fill: $sun; stroke: $ink-print; stroke-width: 1.2; stroke-linejoin: round; }
-  }
 }
 
 // The shell takes every colour from the site's surface variables, so these turn the
@@ -1813,7 +1805,7 @@ $world: "body:is([data-view='holodori-home'], [data-view='holodori-gachas'], [da
     list-style: none;
   }
 
-  // The Members page: every card as a print, its illustration whole (16:9) in its frame.
+  // The Holomem page: every card as a print, its illustration whole (16:9) in its frame.
   .hprint-grid {
     @include paper;
 
@@ -1835,10 +1827,9 @@ $world: "body:is([data-view='holodori-home'], [data-view='holodori-gachas'], [da
     box-shadow: 0 1px 1px rgb(16 60 110 / 12%), 0 4px 8px $lift;
     transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.18s;
 
-    .print-plate { bottom: -14px; left: 14px; max-width: calc(100% - 28px); padding: 4px 12px 4px 8px; font-size: var(--fs-sm); }
-    .print-stars svg { width: 12px; height: 12px; }
+    .print-plate { bottom: -14px; left: 14px; max-width: calc(100% - 28px); padding: 4px 12px; font-size: var(--fs-sm); }
 
-    &:hover { transform: translateY(-3px) rotate(-0.8deg); box-shadow: 0 10px 16px rgb(16 60 110 / 26%); }
+    &:hover { z-index: 1; transform: scale(1.04); box-shadow: 0 10px 16px rgb(16 60 110 / 26%); }
     &:focus-visible { outline: 3px solid $ink; outline-offset: 3px; }
   }
 
@@ -1857,6 +1848,14 @@ $world: "body:is([data-view='holodori-home'], [data-view='holodori-gachas'], [da
     font-weight: 800;
 
     .hcard-type { position: static; }
+  }
+
+  .print-stars {
+    display: flex;
+    gap: 1px;
+    margin-inline: auto;
+
+    img { width: 16px; height: auto; }
   }
 
   // A card's page frames its illustration in its rarity's colours too.
@@ -1886,7 +1885,8 @@ $world: "body:is([data-view='holodori-home'], [data-view='holodori-gachas'], [da
     transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.18s;
 
     &:hover {
-      transform: translateY(-3px);
+      z-index: 1;
+      transform: scale(1.04);
       box-shadow: 0 8px 12px rgb(16 60 110 / 26%);
     }
 
@@ -1927,17 +1927,7 @@ $world: "body:is([data-view='holodori-home'], [data-view='holodori-gachas'], [da
     gap: 1px;
   }
 
-  .hcard-stars svg,
-  .back-stars svg {
-    width: 13px;
-    height: 13px;
-    fill: $sun;
-    stroke: $ink;
-    stroke-width: 1.2;
-    stroke-linejoin: round;
-  }
-
-  .back-stars svg { width: 12px; height: 12px; vertical-align: -1px; }
+  .hcard-stars img { width: 17px; height: auto; }
 
   .hcard-type {
     position: absolute;
@@ -1984,8 +1974,117 @@ $world: "body:is([data-view='holodori-home'], [data-view='holodori-gachas'], [da
   }
 
   // ── A card's page ──
-  // Its illustration in its rarity's frame beside its name, then its stats and skills on
+  // Its holomem and the row of her cards, and the tabs; then under the first of them
+  // its illustration in its rarity's frame beside its name, then its stats and skills on
   // two sheets of the album's paper, then its voice lines and live dialogues.
+
+  .hc-her {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: var(--sp-24);
+    align-items: center;
+  }
+
+  .hc-her-id {
+    display: flex;
+    gap: var(--sp-12);
+    align-items: center;
+    margin: 0;
+
+    .song-face { flex: none; width: 52px; height: 52px; margin: 0; }
+    b { display: block; font-size: var(--fs-2xl); font-weight: 900; line-height: 1.2; }
+    small { font-size: var(--fs-md); font-weight: 800; }
+  }
+
+  // The row scrolls sideways where they do not fit; its padding keeps the picked one's ring whole.
+  .hc-rail {
+    display: flex;
+    gap: var(--sp-12);
+    padding: 6px;
+    overflow-x: auto;
+  }
+
+  .hc-pick {
+    --frame: #8fd8f2;
+
+    flex: 0 1 170px;
+    box-sizing: border-box;
+    min-width: 130px;
+    padding: 5px;
+    border-radius: 16px;
+    background: $white;
+    color: $ink;
+    text-decoration: none;
+
+    &.r4 { --frame: #b49ffc; }
+    &.r5 { --frame: #{$sun}; }
+
+    img {
+      display: block;
+      width: 100%;
+      height: auto;
+      aspect-ratio: 16 / 9;
+      border-radius: 12px;
+      object-fit: cover;
+    }
+
+    &:hover { background: $panel; }
+    &[aria-current] { background: var(--frame); color: $ink-print; box-shadow: 0 0 0 3px $ink; }
+    &:focus-visible { outline: 3px solid $ink; outline-offset: 3px; }
+  }
+
+  .hc-pick-stars {
+    display: flex;
+    gap: 1px;
+    margin: 6px 6px 0;
+
+    img { width: 14px; height: auto; aspect-ratio: auto; border-radius: 0; }
+  }
+
+  .hc-pick-name {
+    display: block;
+    margin: 1px 6px 4px;
+    overflow: hidden;
+    font-size: var(--fs-sm);
+    font-weight: 800;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .hc-tabs {
+    display: flex;
+    gap: var(--sp-6);
+    margin: var(--sp-12) -4px;
+    padding: 4px;
+    overflow-x: auto;
+    scrollbar-width: none;
+
+    &::-webkit-scrollbar { display: none; }
+
+    button {
+      flex: none;
+      min-height: 40px;
+      padding: var(--sp-8) var(--sp-16);
+      border: 0;
+      border-radius: var(--radius-pill);
+      background: $white;
+      color: $ink;
+      font: inherit;
+      font-size: var(--fs-md);
+      font-weight: 800;
+      cursor: pointer;
+
+      &:hover { background: $panel; }
+      &[aria-selected='true'] { background: $ink-fill; color: #fff; }
+      &:focus-visible { outline: 3px solid $ink; outline-offset: 1px; }
+    }
+  }
+
+  // A song's back is laid over its tile by its place in the panel.
+  .hc-tab-panel { position: relative; }
+  #hc-panel-songs > .hm-section,
+  #hc-panel-stickers > .hm-section,
+  #hc-panel-voices .hm-section { margin-top: 0; }
 
   .hc-top {
     display: grid;
@@ -2103,7 +2202,7 @@ $world: "body:is([data-view='holodori-home'], [data-view='holodori-gachas'], [da
     border: 0;
     border-radius: 50%;
     background: #fff;
-    color: $ink;
+    color: $ink-print;
     cursor: pointer;
     box-shadow: 0 3px 6px rgb(16 60 110 / 25%);
     transition: transform 0.15s;
@@ -2218,6 +2317,7 @@ $world: "body:is([data-view='holodori-home'], [data-view='holodori-gachas'], [da
   .rv-intro {
     --tint: #fff;
 
+    container-type: size;
     position: absolute;
     inset: 0;
     display: flex;
@@ -2316,7 +2416,6 @@ $world: "body:is([data-view='holodori-home'], [data-view='holodori-gachas'], [da
   .rv-ctl .rv-fold {
     display: grid;
     place-items: center;
-    container-type: size;
     padding: var(--sp-4) var(--sp-8);
 
     svg {
@@ -2487,24 +2586,6 @@ $world: "body:is([data-view='holodori-home'], [data-view='holodori-gachas'], [da
   }
 
   .hc-name { margin: 0; }
-
-  .hc-who {
-    display: inline-flex;
-    align-items: center;
-    align-self: flex-start;
-    gap: var(--sp-12);
-    padding: var(--sp-4) var(--sp-12) var(--sp-4) var(--sp-4);
-    border-radius: var(--radius-pill);
-    background: color-mix(in srgb, var(--a) 22%, #{$white});
-    color: $ink;
-    font-weight: 900;
-    text-decoration: none;
-
-    .song-face { width: 32px; height: 32px; margin: 0; }
-
-    &:hover { background: color-mix(in srgb, var(--a) 36%, #{$white}); }
-    &:focus-visible { outline: 3px solid $ink; outline-offset: 2px; }
-  }
 
   .hc-body {
     display: grid;
@@ -3044,7 +3125,7 @@ $world: "body:is([data-view='holodori-home'], [data-view='holodori-gachas'], [da
     font-weight: 900;
   }
 
-  // ── A holomem's page ──
+  // ── A card's page: what its tabs say of its holomem ──
   // Her whole figure on a stage of her colours, her profile on the album's paper beside it,
   // then her cards and songs.
 
@@ -3675,6 +3756,9 @@ $world: "body:is([data-view='holodori-home'], [data-view='holodori-gachas'], [da
     // The illustration over the card's name, and its stats over its skills.
     .hc-top,
     .hc-body { grid-template-columns: minmax(0, 1fr); }
+
+    .hc-her { grid-template-columns: minmax(0, 1fr); gap: var(--sp-8); }
+    .hc-pick { flex: 0 0 150px; }
 
     .hh-links { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .hh-link.calendar { grid-column: 1 / -1; }

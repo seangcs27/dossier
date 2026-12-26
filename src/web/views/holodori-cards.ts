@@ -20,8 +20,8 @@ const state = newRosterState();
 function draw(page: HTMLElement, items: HolodoriCard[]): void {
   page.innerHTML = `
     <header class="hd-head">
-      <h2 class="hd-title">Members</h2>
-      <p class="hd-sub">Every card in the game · open one for its stats, skills and voice lines</p>
+      <h2 class="hd-title">Holomem</h2>
+      <p class="hd-sub">Every version of every holomem in the game · open one for her stats, skills, voice lines, profile and songs</p>
     </header>
     <ul class="hprint-grid">${items.map(cardPrintHtml).join('')}</ul>
   `;
@@ -35,7 +35,7 @@ export function mountHolodoriCards(container: HTMLElement): void {
     { key: 'type', label: 'Type', values: types, look: 'badges', icon: typeIconUrl, of: card => card.type },
     { key: 'branch', label: 'Branch', values: branches, look: 'chips', of: card => holomemOf(card)?.branch ?? '' },
     {
-      key: 'holomem', label: 'Holomem', values: cast.map(c => c.shortName), look: 'chips', folded: true,
+      key: 'holomem', label: 'Talent', values: cast.map(c => c.shortName), look: 'chips', folded: true,
       of: card => holomemOf(card)?.shortName ?? '',
       sets: branches.map(b => ({ label: b, values: cast.filter(c => c.branch === b).map(c => c.shortName) })),
     },
@@ -47,11 +47,11 @@ export function mountHolodoriCards(container: HTMLElement): void {
       state,
       options: [
         { id: 'new', label: 'Newest', compare: (a, b) => place.get(b.id)! - place.get(a.id)! },
-        { id: 'holomem', label: 'Holomem', compare: (a, b) => (no.get(a.holomem) ?? 0) - (no.get(b.holomem) ?? 0) || b.rarity - a.rarity },
+        { id: 'holomem', label: 'Generation', compare: (a, b) => (no.get(a.holomem) ?? 0) - (no.get(b.holomem) ?? 0) || b.rarity - a.rarity },
         { id: 'rarity', label: 'Rarity', compare: (a, b) => b.rarity - a.rarity },
       ],
     },
-    noun: 'members',
+    noun: 'holomem',
     emptyNote: 'The last build could not reach the game data on GitHub.',
     find: {
       state,
