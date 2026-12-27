@@ -196,7 +196,8 @@ export interface PtnSinnerDetail {
   dream?: { name: string; kind: string; text: string };
   terms?: PtnEntry[];
   // From the same page and the voice page beside it: the three phase-ups, what each and
-  // each skill level costs (1→2 to 9→10), and the voice lines, in Chinese in either language.
+  // each skill level costs (1→2 to 9→10), and the voice lines, in Chinese in either language
+  // but for the Sinners translated by hand.
   phases?: PtnPhase[];
   costs?: { phase: PtnCost[][]; skill: PtnCost[][] };
   voiceLines?: PtnEntry[];

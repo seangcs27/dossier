@@ -1524,7 +1524,7 @@ Sinner, 't' a target the skill is centred on); the phase-ups (`phases`: the stat
 each old cap, what each unlocks, the 异方晶 each gives); what each phase-up and skill level
 costs (`costs`), from the template's own per-rank tables (`PHASE_COST`, `SKILL_COST` in
 `ptn-bili-page.mjs`) filled with the page's materials; the voice lines, from each Sinner's
-`语音:<name>` page (`voiceLines`, Chinese in either language); the crimebrand's 世界观
+`语音:<name>` page (`voiceLines`, Chinese in either language but for the CN-only Sinners below); the crimebrand's 世界观
 quote; and the pictures beside the text: each skill's icon (`<name> 普攻 <skill>.png`), each
 shackle's (`<name><shackle>.png`), the crimebrand's (`烙印<brand>.png`), the phase-up
 unlocks' and each material's (`道具<item>.png`). Those are kept in the payload as the file's
@@ -1610,8 +1610,7 @@ Intensify, skills, shackles, compliance, crimebrand, extras and terms, by
 English on the payload and the Chinese under `zh`, as every other Sinner has it, marks the
 entry `translated`, and logs how many texts are still Chinese (0 today); the English side
 says it is an unofficial translation. Since 28 December 2026 their bio, facts (birthplace,
-title, ability, birthday, case) and dream are translated too; their files and voice lines stay
-Chinese in either language. A CN-only Sinner with no translation is held in Chinese whatever the
+title, ability, birthday, case), dream, files and voice lines are translated too. A CN-only Sinner with no translation is held in Chinese whatever the
 reader chose, its EN greyed with a tooltip, by `holdPtnLang` in `ptn-lang.ts`, which leaves
 the stored choice alone and which every PtN view sets or lifts as it mounts. A new CN-only
 Sinner is their terms and names in the module and their texts in the JSON; once the English
