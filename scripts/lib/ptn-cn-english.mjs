@@ -2,8 +2,8 @@
 // English wiki has no page for them, so their skills, trait, Mania Intensify, shackles,
 // compliance, crimebrand, extras and terms are translated here by hand from the Chinese
 // wiki's text.
-// Unofficial: the site says so where it shows them. Their bio, files and voice lines stay
-// Chinese.
+// Unofficial: the site says so where it shows them. Since 28 December 2026 their bio, facts
+// and dream too; their files and voice lines stay Chinese.
 //
 // Three parts. TERMS names every 【term】 the texts use, put in as the English wiki writes
 // one, [Term]. NAMES puts a Sinner's name into the English. CLAUSES are the shapes the
@@ -77,6 +77,8 @@ const TITLES = {
   '超维狂想': 'Hyperdimensional Rhapsody', '遥星求索': 'Seeking Distant Stars',
 };
 
+const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+
 // V is a value as the game marks it up, <@ba.vup>58%</>, kept whole; N a bare number.
 const V = '(<@ba\\.vup>[^<]*</>)';
 const N = '(\\d+(?:\\.\\d+)?)';
@@ -142,6 +144,8 @@ const CLAUSES = [
   ['解锁资料：监察记录', 'Unlocks file: Surveillance Record'], [`解锁语音：特殊交谈${N}`, 'Unlocks voice: Special Talk $1'],
   ['解锁表情包', 'Unlocks sticker pack'], ['解锁语音：服从度升满', 'Unlocks voice: Full Compliance'],
   [`称号：(.+)`, (_, title) => `Title: ${TITLES[title] ?? title}`],
+  // A birthday, as the English wiki writes one.
+  [`${N}月${N}日`, (_, month, day) => `${MONTHS[month - 1]} ${day}`],
 ].map(([pattern, english]) => [new RegExp(`^${pattern}$`), english]);
 
 const termed = line => {

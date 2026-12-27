@@ -761,8 +761,7 @@ function panelHtml(s: PtnSinner, d: PtnSinnerDetail): string {
 
 // Said in English, since it is for a reader who picked English.
 const CN_ONLY_TIP = 'Only on the CN server: no English text yet, so this file is in Chinese.';
-const CN_ONLY_NOTE = 'Only on the CN server: an unofficial translation of the Chinese wiki\'s text. '
-  + 'The bio, files and voice lines are still in Chinese.';
+const TRANSLATED_NOTE = 'unofficial translation of the Chinese wiki\'s text. The files and voice lines are still in Chinese.';
 
 // `detail` is undefined while the payload is on its way and null when it could not be had.
 // `picked` is the picture on show, among the payload's.
@@ -795,7 +794,7 @@ function shellHtml(s: PtnSinner, detail: PtnSinnerDetail | null | undefined, pic
                         aria-selected="${entry.id === tab}" data-tab="${entry.id}">${t(entry.label)}</button>
               `).join('')}
             </div>
-            <div class="op-tabpanel">${s.translated && ptnLang() === 'en' ? `<p class="ptn-note">${CN_ONLY_NOTE}</p>` : ''}${panel}</div>
+            <div class="op-tabpanel">${s.translated && ptnLang() === 'en' ? `<p class="ptn-note">${s.cnOnly ? 'Only on the CN server: an' : 'An'} ${TRANSLATED_NOTE}</p>` : ''}${panel}</div>
           </section>
         </div>
       </div>
