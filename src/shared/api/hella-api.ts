@@ -156,9 +156,10 @@ export function riicSkillIconUrl(skillIcon: string): string {
   return `${IMAGE_BASE}/ui/infrastructure/skill/${encodeURIComponent(skillIcon)}.png`;
 }
 
-// A module's type badge ('gua-y'), ~1.5 KB — Arknight-Images CDN.
+// A module's type badge ('gua-y'), ~1.5 KB — Arknight-Images CDN. The game writes two of them
+// with a capital ('dec-X', 'WAH-Y'); every file there is lower case.
 export function moduleTypeIconUrl(typeIcon: string): string {
-  return `${IMAGE_BASE}/equip/type/${encodeURIComponent(typeIcon)}.png`;
+  return `${IMAGE_BASE}/equip/type/${encodeURIComponent(typeIcon.toLowerCase())}.png`;
 }
 
 // A module's own illustration, keyed by uniEquipId. The upstream PNG is ~300 KB, so callers
