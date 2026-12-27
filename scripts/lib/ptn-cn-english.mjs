@@ -2,8 +2,8 @@
 // English wiki has no page for them, so their skills, trait, Mania Intensify, shackles,
 // compliance, crimebrand, extras and terms are translated here by hand from the Chinese
 // wiki's text.
-// Unofficial: the site says so where it shows them. Since 28 December 2026 their bio, facts
-// and dream too; their files and voice lines stay Chinese.
+// Unofficial: the site says so where it shows them. Since 28 December 2026 their bio, facts,
+// dream, files and voice lines too.
 //
 // Three parts. TERMS names every 【term】 the texts use, put in as the English wiki writes
 // one, [Term]. NAMES puts a Sinner's name into the English. CLAUSES are the shapes the

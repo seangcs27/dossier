@@ -761,7 +761,7 @@ function panelHtml(s: PtnSinner, d: PtnSinnerDetail): string {
 
 // Said in English, since it is for a reader who picked English.
 const CN_ONLY_TIP = 'Only on the CN server: no English text yet, so this file is in Chinese.';
-const TRANSLATED_NOTE = 'unofficial translation of the Chinese wiki\'s text. The files and voice lines are still in Chinese.';
+const TRANSLATED_NOTE = 'unofficial translation of the Chinese wiki\'s text.';
 
 // `detail` is undefined while the payload is on its way and null when it could not be had.
 // `picked` is the picture on show, among the payload's.

@@ -138,7 +138,7 @@ const RANKS = ['S', 'A', 'B'];
 // counted for the build's summary.
 const CN_ENGLISH = [
   'bio', 'title', 'gender', 'birthday', 'ability', 'case', 'dream',
-  'trait', 'mania', 'skills', 'shackles', 'brand', 'extras', 'terms', 'compliance',
+  'trait', 'mania', 'skills', 'shackles', 'brand', 'extras', 'terms', 'compliance', 'file',
 ];
 const NOT_TEXT = new Set(['icon', 'image', 'ranges']);
 let untranslated = 0;
@@ -636,7 +636,10 @@ async function buildRoster() {
   fresh.voices = Object.fromEntries(voiceOf);
   for (const s of sinners.filter(s => voiceOf.has(s.nameCn))) {
     const lines = parseBiliVoices(voiceOf.get(s.nameCn));
-    if (lines.length) details.find(d => d.id === s.id).voiceLines = lines;
+    if (!lines.length) continue;
+    const detail = details.find(d => d.id === s.id);
+    detail.voiceLines = s.translated ? english(lines) : lines;
+    if (s.translated) detail.zh.voiceLines = lines;
   }
 
   // Every picture the Chinese pages show beside their text (a skill's icon, a shackle's, the
