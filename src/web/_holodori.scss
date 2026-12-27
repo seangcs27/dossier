@@ -4790,7 +4790,8 @@ $hl-stacked: '(max-width: 760px), (max-aspect-ratio: 23/20), (max-height: 560px)
     h2 { font-size: u(42); font-weight: 900; line-height: 1; letter-spacing: -0.01em; }
   }
 
-  .hl-ttl { display: flex; align-items: center; gap: u(14); }
+  // the arrow under the word: beside it, it would be behind the talent
+  .hl-ttl { display: flex; flex-direction: column; align-items: flex-start; gap: u(6); }
 
   .hl-go {
     display: grid;
@@ -4810,13 +4811,14 @@ $hl-stacked: '(max-width: 760px), (max-aspect-ratio: 23/20), (max-height: 560px)
   .hl-sec:hover .hl-go svg { translate: u(8) 0; }
 
   // Talent (top left since 17 December 2026, hololive Dreams' logo's place; bottom left from 15
-  // December, top right before): one talent standing on the card's floor, her head above its top
+  // December, top right before): one talent standing on the card's floor, her head above its top.
+  // Narrow, and tilted up to the right, so that it keeps off the print (27 December 2026, the owner's ask)
   .hl-talent {
-    top: u(92);
-    left: u(40);
-    width: u(450);
-    height: u(258);
-    rotate: 2deg;
+    top: u(84);
+    left: u(24);
+    width: u(330);
+    height: u(216);
+    rotate: -6deg;
   }
 
   .hl-card {
@@ -4844,22 +4846,6 @@ $hl-stacked: '(max-width: 760px), (max-aspect-ratio: 23/20), (max-height: 560px)
     @include dark { color: #eef0ff; }
   }
 
-  .hl-stat {
-    margin: 0;
-    font-size: u(20);
-    font-weight: 700;
-    line-height: 1.25;
-    color: #3e6a8a;
-
-    b { font-weight: 900; color: $ink-print; }
-
-    @include dark {
-      color: #b7c6ef;
-
-      b { color: #fff; }
-    }
-  }
-
   .hl-lineup {
     position: absolute;
     right: u(8);
@@ -4868,8 +4854,8 @@ $hl-stacked: '(max-width: 760px), (max-aspect-ratio: 23/20), (max-height: 560px)
     display: flex;
     align-items: flex-end;
     justify-content: center;
-    width: u(260);
-    height: u(290);
+    width: u(150);
+    height: u(246);
   }
 
   .hl-fig {
@@ -5295,7 +5281,7 @@ $hl-stacked: '(max-width: 760px), (max-aspect-ratio: 23/20), (max-height: 560px)
     // the words in the flow, so that the arrow's link, stretched over its nearest placed box, covers the
     // whole card and not the words alone; under the figure, which opens her own page
     .hl-words { position: static; display: block; padding: u(26) 0 0 u(30); }
-    .hl-stat { margin-top: u(10); }
+    .hl-ttl { flex-direction: row; align-items: center; gap: u(14); }
     .hl-talent .hl-go::after { z-index: 1; border-radius: u(18); }
     // the card's own fill behind the words now that they are not placed (the card is its own stacking context)
     .hl-talent .hl-card { z-index: -1; }

@@ -73,7 +73,6 @@ export function hololiveHtml(): string {
     tiles: members.map(m => m[0]),
     calendar: getHolodoriTalent().filter(c => c.avatar && c.birthday).map(c => [c.name, c.shortName, c.birthday, c.debut, c.avatar, c.colors[0] ?? '#7aa6c9']),
   };
-  const outfits = talents.reduce((n, t) => n + t.outfits.length, 0);
   const word = [...'HOLOJANG'].map((ch, i) =>
     blockHtml('hl-wt hl-blue', '', `<b>${ch}</b>`, `--n: ${i}`)).join('');
   return `
@@ -108,7 +107,6 @@ export function hololiveHtml(): string {
         <span class="hl-card"></span>
         <div class="hl-words">
           <div class="hl-ttl"><h2 id="hl-talent">Talent</h2><a class="hl-go" href="#/hololive/talent" aria-label="Open Talent" draggable="false">${ARROW}</a></div>
-          <p class="hl-stat"><b>${talents.length}</b> talents<br><b>${outfits}</b> outfits</p>
         </div>
         <div class="hl-lineup"></div>
         <p class="hl-cast"></p>
