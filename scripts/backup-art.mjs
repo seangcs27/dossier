@@ -3,7 +3,7 @@
 // illustrations, outfit avatars, module illustrations and skill, base-skill and module-type
 // icons (PuppiizSunniiz/Arknight-Images, a community mirror), Path to Nowhere's prints (its
 // two wikis) and hololive Dreams' key art (its site's image host). Endfield and Fate/Grand
-// Order have none: the build bakes theirs. Run by hand after a build. The illustrations and
+// Order have none: the build bakes theirs. Run monthly, after a build. The illustrations and
 // prints are kept as the art viewer's largest size, 2048px wide WebP, since the originals are
 // about 5.5 GB; the rest are kept as they are. They go to backup/source-art/ and on to the
 // source-art-backup release as one tar (lib/release-backup.mjs).

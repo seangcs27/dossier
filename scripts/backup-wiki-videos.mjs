@@ -1,11 +1,12 @@
 // Backs up the videos the pages play from the two wikis: Arknights' battle sprites and
 // animated illustrations (arknights.wiki.gg) and Path to Nowhere's animated outfits
 // (pathtonowhere.wiki.gg), every one a payload names. Kept as fetched, under the wiki's host
-// and file name, in three sets, each in backup/<set>/ and on to a release of its own as one
+// and file name, in two sets, each in backup/<set>/ and on to a release of its own as one
 // tar (lib/release-backup.mjs), because a release's file may be no larger than 2 GiB and the
-// two wikis' videos came to about 2.4 GiB on 24 November 2026: Arknights' 604 MiB, Path to
-// Nowhere's reactions (MP4 and WebM) 1,449 MiB and its animated wallpapers (GIF) 394 MiB.
-// Run by hand after a build.
+// two wikis' videos came to about 2 GiB on 24 November 2026: Arknights' 604 MiB and Path to
+// Nowhere's reactions (MP4 and WebM) 1,449 MiB. Its animated wallpapers (GIF), which no page
+// plays, are still on the ptn-gif-backup release as they were that day.
+// Run every month by .github/workflows/backup-sources.yml, or by hand after a build.
 import { readdir, readFile } from 'node:fs/promises';
 import { backupToRelease } from './lib/release-backup.mjs';
 
@@ -39,14 +40,7 @@ const SETS = [
     release: 'ptn-video-backup',
     title: 'Path to Nowhere video backup',
     notes: "The videos the Path to Nowhere pages play from pathtonowhere.wiki.gg (the animated outfits' reactions, MP4 and WebM), as scripts/backup-wiki-videos.mjs last fetched them.",
-    holds: key => key.startsWith('pathtonowhere.wiki.gg/') && !key.endsWith('.gif'),
-  },
-  {
-    name: 'ptn-gif',
-    release: 'ptn-gif-backup',
-    title: 'Path to Nowhere GIF backup',
-    notes: "The animated wallpapers (GIF) the Path to Nowhere pages play from pathtonowhere.wiki.gg, as scripts/backup-wiki-videos.mjs last fetched them.",
-    holds: key => key.startsWith('pathtonowhere.wiki.gg/') && key.endsWith('.gif'),
+    holds: key => key.startsWith('pathtonowhere.wiki.gg/'),
   },
 ];
 

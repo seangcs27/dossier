@@ -231,11 +231,12 @@ copied to GitHub releases of this repo as insurance:
 | Release | Holds | Made |
 |---|---|---|
 | `dossier-img-backup` | The images the build bakes and the site serves | Every deploy |
-| `source-art-backup` | Art loaded from other hosts: Arknights, Path to Nowhere, hololive Dreams' key art | By hand: `node scripts/backup-art.mjs` |
-| `media-backup` | hololive Dreams' voice lines, animations, signatures and full card art | By hand: `node scripts/backup-holodori-media.mjs` |
+| `source-art-backup` | Art loaded from other hosts: Arknights, Path to Nowhere, hololive Dreams' key art | Monthly: `scripts/backup-art.mjs` |
+| `media-backup` | hololive Dreams' voice lines, animations, signatures and full card art | Monthly: `scripts/backup-holodori-media.mjs` |
+| `arknights-video-backup`, `ptn-video-backup` | The wikis' recordings the Arknights and Path to Nowhere pages play | Monthly: `scripts/backup-wiki-videos.mjs` |
 
-Only the first is read, by the deploy. The other two are not a fallback: no page serves from
-them. The assets are not in the repo itself (about 1.7 GB, and GitHub Pages caps a site at
+The monthly ones run on GitHub on the 1st (`backup-sources.yml`). Only the first is read, by the
+deploy. The others are not a fallback: no page serves from them. The assets are not in the repo itself (about 1.7 GB, and GitHub Pages caps a site at
 1 GB). **Hosting them ourselves on object storage is planned, not built**
 ([PLAN-asset-hosting.md](PLAN-asset-hosting.md), 9 November 2026): until it is, the backups
 are the only copy. [AGENTS.md](AGENTS.md) ("Where the pictures and media live") has the
@@ -261,8 +262,8 @@ dossier/
 ├── scripts/
 │   ├── build-*-index.mjs         # One per game, plus ranges and events (npm run build:index)
 │   ├── lib/                      # Fetch, image baking, wiki parsers, hand-kept records
-│   ├── backup-art.mjs            # Remote art → source-art-backup release, by hand
-│   ├── backup-holodori-media.mjs # Audio and video → media-backup release, by hand
+│   ├── backup-art.mjs            # Remote art → source-art-backup release, monthly
+│   ├── backup-holodori-media.mjs # Audio and video → media-backup release, monthly
 │   ├── site-check.mjs            # The deploy's checks: pages, addresses, JS budgets
 │   ├── route-inventory.mjs       # Every route the site answers
 │   ├── render-check.mjs          # Runs each pure renderer in plain Node

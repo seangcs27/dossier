@@ -119,11 +119,11 @@ scripts/
   lib/holodori-clips.mjs     ← where each song's clip plays in its music video where the game's window is
                                not right for it, and the videos of two songs the dump has none for,
                                recorded by hand from YouTube
-  backup-holodori-media.mjs  ← hololive Dreams' audio, video and full card art onto the media-backup release, run by hand
-  backup-art.mjs             ← Arknights', Path to Nowhere's and hololive Dreams' remote art onto the source-art-backup release, run by hand
-  backup-wiki-videos.mjs     ← the wiki videos the Arknights and PtN pages play onto three releases (arknights-video-backup,
-                               ptn-video-backup, ptn-gif-backup), run by hand
-  lib/release-backup.mjs     ← the two backups' fetch, restore and upload
+  backup-holodori-media.mjs  ← hololive Dreams' audio, video and full card art onto the media-backup release, run monthly
+  backup-art.mjs             ← Arknights', Path to Nowhere's and hololive Dreams' remote art onto the source-art-backup release, run monthly
+  backup-wiki-videos.mjs     ← the wiki videos the Arknights and PtN pages play onto two releases (arknights-video-backup,
+                               ptn-video-backup), run monthly
+  lib/release-backup.mjs     ← the backups' fetch, restore and upload
   measure-l2d-fit.mjs        ← where each Live2D recording's figure sits on its still, into lib/l2d-fit.json, run by hand
   build-fgo-index.mjs        ← fgo/servants.json + fgo/figures/
   build-talent-index.mjs     ← talent/talents.json + talent/outfits/
@@ -621,7 +621,8 @@ overwriting it with an empty bundle; CI restores that data from the last run's c
 each deploy also uploads every baked image (not the JSON) as `dossier-img.tar` on the
 `dossier-img-backup` release, and a run that finds no cache restores the images from it before
 building; the payloads are rebuilt from their sources. What the pages load from other hosts
-at runtime is backed up by hand to five more releases, by scripts that share
+at runtime is backed up to four more releases on the 1st of each month
+(`.github/workflows/backup-sources.yml`, 27 December 2026; by hand until then), by scripts that share
 `scripts/lib/release-backup.mjs` (fetch what `backup/<name>/` lacks, start from the
 release's tar when that folder is empty, upload only when something was fetched):
 `node scripts/backup-art.mjs` (Arknights' illustrations, outfit avatars, module
@@ -630,11 +631,10 @@ hololive Dreams' key art from the official site's image host; the illustrations 
 kept as 2048px WebP, the art viewer's largest size; the `source-art-backup` release, first made
 19 October 2026 as `art-backup`), `node scripts/backup-holodori-media.mjs` (hololive Dreams,
 below) and `node scripts/backup-wiki-videos.mjs` (the Arknights sprites and animated
-illustrations and Path to Nowhere's animated outfits, as the two wikis have them; three
+illustrations and Path to Nowhere's animated outfits, as the two wikis have them; two
 releases, since one tar would be over GitHub's 2 GiB a file: `arknights-video-backup` for
-Arknights, first made 24 November 2026, and `ptn-video-backup` and `ptn-gif-backup` for Path
-to Nowhere's reactions and animated wallpapers). Run all three after a build that
-added operators, Sinners, holomems, cards or outfits. **See "Where
+Arknights, first made 24 November 2026, and `ptn-video-backup` for Path to Nowhere's
+reactions). **See "Where
 the pictures and media live" below for what each backup is and why none of it is in the repo.** With nothing on disk to keep, the build still
 fails — an empty bundle is worse than a red run. Every request goes
 through a 20 s timeout (a stalled connection on a shared runner hung the build for 15+
@@ -2411,7 +2411,7 @@ re-encoded to WebP, its illustration (`img_card_full_…_unsquished`, 1820x1024;
 file is the same squeezed to 2048 wide) baked at 1024 wide: 384 files, about 74 MB fetched,
 22 MB baked, approved by the owner on 17 October 2026. The animations, signatures, voice
 lines and the full-size illustration are asked of the CDN by the page and never downloaded
-by the build. **The audio and video are backed up by hand** (the owner's ask, 18 October
+by the build. **The audio and video are backed up monthly** (the owner's ask, 18 October
 2026): `node scripts/backup-holodori-media.mjs` after a build fetches every voice line (a
 card's and a holomem's), live dialogue, animation, signature and full-size illustration the payloads name that
 `backup/holodori-media/` (gitignored) lacks, about 620 MB (4,328 files, 9 November 2026), and uploads the folder as
@@ -2841,18 +2841,24 @@ so the answer is written down.
 | Name | Is | Made | Read by |
 |---|---|---|---|
 | `dossier-img-backup` (`dossier-img.tar`, ~112 MB) | Dossier's own images: what the build fetches, re-encodes to WebP and serves from this site | Every deploy, by the workflow | The deploy, when its cache is gone |
-| `source-art-backup` (`source-art.tar`, ~1 GB) | Art the pages load from *other* hosts at runtime: Arknights, Path to Nowhere, hololive Dreams' key art | By hand, `scripts/backup-art.mjs` | Nothing |
-| `media-backup` (`holodori-media.tar`, ~620 MB) | Audio and video the pages load from another host: hololive Dreams' voice lines, animations, signatures, full card art (the one game with any) | By hand, `scripts/backup-holodori-media.mjs` | Nothing |
-| `arknights-video-backup` (`arknights-video.tar`, ~605 MiB) | Video the Arknights pages play from arknights.wiki.gg: battle sprites, animated illustrations | By hand, `scripts/backup-wiki-videos.mjs` | Nothing |
-| `ptn-video-backup` (`ptn-video.tar`, ~1,449 MiB) | Video the Path to Nowhere pages play from pathtonowhere.wiki.gg: the animated outfits' reactions, MP4 and WebM | By hand, the same script | Nothing |
-| `ptn-gif-backup` (`ptn-gif.tar`, ~394 MiB) | The same wiki's animated wallpapers (GIF), played as the Idle where no Idle video is | By hand, the same script | Nothing |
+| `source-art-backup` (`source-art.tar`, ~1 GB) | Art the pages load from *other* hosts at runtime: Arknights, Path to Nowhere, hololive Dreams' key art | Monthly, `scripts/backup-art.mjs` | Nothing |
+| `media-backup` (`holodori-media.tar`, ~620 MB) | Audio and video the pages load from another host: hololive Dreams' voice lines, animations, signatures, full card art (the one game with any) | Monthly, `scripts/backup-holodori-media.mjs` | Nothing |
+| `arknights-video-backup` (`arknights-video.tar`, ~605 MiB) | Video the Arknights pages play from arknights.wiki.gg: battle sprites, animated illustrations | Monthly, `scripts/backup-wiki-videos.mjs` | Nothing |
+| `ptn-video-backup` (`ptn-video.tar`, ~1,449 MiB) | Video the Path to Nowhere pages play from pathtonowhere.wiki.gg: the animated outfits' reactions, MP4 and WebM | Monthly, the same script | Nothing |
+| `ptn-gif-backup` (`ptn-gif.tar`, ~394 MiB) | The same wiki's animated wallpapers (GIF), which no page plays | Once, 24 November 2026; no script updates it | Nothing |
+
+**The four monthly ones run on GitHub** (`backup-sources.yml`, 05:00 UTC on the 1st, a job to a
+script; `gh workflow run backup-sources.yml` runs it at any time) from the last deploy's cached
+data, which says what the pages use. A run fails if a release's tar will not download (it would
+otherwise replace the backup with only what the sources still have), if a tar reaches 2 GiB, or
+if a file fails with anything but a 404, and the old tar is deleted only once the new one is up.
 
 The wiki videos are three releases, not one, since a release file may be no larger than 2 GiB
 and the three sets came to about 2.4 GiB on 24 November 2026. The reactions grow with every
 animated outfit, so `ptn-video-backup` is the one to split again when it nears 2 GiB.
 
 All six are **pre-releases**, so the repository's "Latest release" is never a backup's tar (the
-scripts and the workflow create them so, and a by-hand run rewrites the release's notes with
+scripts and the workflow create them so, and a backup's run rewrites the release's notes with
 the date, the file count and the size). The tags are the names above; `gh release edit --tag`
 renames one without moving its file.
 
