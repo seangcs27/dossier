@@ -1609,8 +1609,9 @@ Intensify, skills, shackles, compliance, crimebrand, extras and terms, by
 `ptn-cn-english.json` beside it (every other text, Chinese to English). The build puts the
 English on the payload and the Chinese under `zh`, as every other Sinner has it, marks the
 entry `translated`, and logs how many texts are still Chinese (0 today); the English side
-says it is an unofficial translation. Their bio, files and voice lines stay Chinese in
-either language. A CN-only Sinner with no translation is held in Chinese whatever the
+says it is an unofficial translation. Since 28 December 2026 their bio, facts (birthplace,
+title, ability, birthday, case) and dream are translated too; their files and voice lines stay
+Chinese in either language. A CN-only Sinner with no translation is held in Chinese whatever the
 reader chose, its EN greyed with a tooltip, by `holdPtnLang` in `ptn-lang.ts`, which leaves
 the stored choice alone and which every PtN view sets or lifts as it mounts. A new CN-only
 Sinner is their terms and names in the module and their texts in the JSON; once the English

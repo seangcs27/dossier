@@ -134,10 +134,13 @@ const RANKS = ['S', 'A', 'B'];
 // A Sinner's name, which is their page's title, in a form that can go in an address or name
 // a file: 'mr-fox', 'necresta-hella', '000'.
 // What of a CN-only Sinner's payload is translated, and a copy of a part of it with every
-// text in English that has some. Pictures, ranges and kinds are not text; the Chinese texts
-// left are counted for the build's summary.
-const CN_ENGLISH = ['trait', 'mania', 'skills', 'shackles', 'brand', 'extras', 'terms', 'compliance'];
-const NOT_TEXT = new Set(['icon', 'image', 'kind', 'ranges']);
+// text in English that has some. Pictures and ranges are not text; the Chinese texts left are
+// counted for the build's summary.
+const CN_ENGLISH = [
+  'bio', 'title', 'gender', 'birthday', 'ability', 'case', 'dream',
+  'trait', 'mania', 'skills', 'shackles', 'brand', 'extras', 'terms', 'compliance',
+];
+const NOT_TEXT = new Set(['icon', 'image', 'ranges']);
 let untranslated = 0;
 const english = value => {
   if (typeof value === 'string') {
@@ -550,14 +553,15 @@ async function buildRoster() {
     // other Sinner's is. A text with no English stays Chinese on both.
     const translated = page.names && Object.fromEntries(CN_ENGLISH.filter(key => key in page).map(key => [key, english(page[key])]));
     if (translated && Object.keys(translated).length) {
-      page.zh = Object.fromEntries(Object.keys(translated).map(key => [key, page[key]]));
+      // The birthplace is the roster entry's, so the Chinese one goes here for the Chinese side.
+      page.zh = { birthplace, ...Object.fromEntries(Object.keys(translated).map(key => [key, page[key]])) };
       Object.assign(page, translated);
     }
     sinners.push({
       id, name, nameCn: row.nameCn,
       number: row.number === '数据未知' ? 'Unknown' : row.number, ...code,
       rank: row.rank, ...(row.height ? { height: row.height } : {}),
-      tendency: row.tendency, libram: row.libram, birthplace, tags: [], tagsCn: row.tagsCn,
+      tendency: row.tendency, libram: row.libram, birthplace: page.zh ? english(birthplace) : birthplace, tags: [], tagsCn: row.tagsCn,
       ...(row.limited ? { limited: row.limited } : {}), ...(row.core ? { core: true } : {}),
       // One the release record has a day for is on Global already, with the English wiki yet to
       // write their page: they keep the Chinese wiki's file and lose the CN-only mark.
