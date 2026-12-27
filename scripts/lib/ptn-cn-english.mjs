@@ -43,13 +43,28 @@ export const TERMS = {
   '再生之壳': 'Regenerating Shell', '新生渴望': 'Longing for Rebirth',
   '蓄势踢击': 'Charged Kick', '背水决意': 'Last Stand', '潜身守护': 'Hidden Guardian', '怒海潜将': 'Diver Down',
   '风压': 'Wind Pressure', '天气预报': 'Weather Forecast', '狂风骤雨': 'Raging Storm',
+  // The English wiki's own words for these two (Parfait's and Dove's pages).
+  '诡秘核心': 'Umbra Core', '延迟击破': 'Staggered Strike',
+  '暮钟余音': 'Echo of the Evening Bell', '鸣钟': 'Tolling Bell', '暮印': 'Dusk Seal', '归寂': 'Return to Silence',
+  '幽刃余锋': "Phantom Blade's Afteredge", '告别礼': 'Farewell Rite', '虚核心': 'Void Core',
+  '虚核心-幽冕·海拉': 'Void Core - Necresta·Hella', '虚核心-凯因': 'Void Core - Caoine',
+  '磔刃化身': 'Rending Blade Avatar', '锋刃': 'Keen Edge', '晨间仪式': 'Morning Ritual', '仪式': 'Ritual',
+  '垂怜使徒': 'Apostle of Mercy', '酣悦': 'Rapture', '惑心': 'Beguile', '垂怜之欲': 'Craving for Mercy',
+  '超维机': 'Hyperdimensional Mech', '共振': 'Resonance', '星轨回旋': 'Orbital Whirl', '响应': 'Response',
+  '浮游炮环射': 'Floating Cannon Volley', '星穹坠击': 'Starfall Strike', '能量炮强袭': 'Energy Cannon Assault',
+  '超频': 'Overclock', '超频启动': 'Overclock Start', '折界重击': 'Boundary-Folding Strike', '智械体': 'Mechanoid',
+  '同调率': 'Sync Rate', '同调率-星渊·夏音': 'Sync Rate - Bythastra·Summer',
+  '回应': 'Answer', '修订': 'Revision', '临界': 'Critical Point', '信号发射': 'Signal Transmission',
+  '观测': 'Observation', '质能': 'Mass-Energy', '质能重构': 'Mass-Energy Reconstruction',
+  '技术跃迁': 'Technological Leap', '文明之火': 'Fire of Civilization', '传讯向远方': 'A Message Afar',
 };
 
 // Longest first, so that 空条承太郎 is not taken for a part of another name.
 const NAMES = [
   ['荒噬·伊琳娜', 'Famorene·Eirene'], ['空条承太郎', 'Jotaro'], ['空条徐伦', 'Jolyne'], ['达芙蒂尔', 'Daffodil'],
   ['阿兰恰', 'Arancia'], ['丽奎安', 'Requiem'], ['艾梅斯', 'Ermes'], ['安那苏', 'Anasui'], ['天气预报', 'Weather Forecast'],
-  ['海莉', 'Helix'],
+  ['海莉', 'Helix'], ['星渊·夏音', 'Bythastra·Summer'], ['凯因', 'Caoine'], ['梅露辛', 'Melucine'], ['莎缇拉', 'Soteira'],
+  ['叶文洁', 'Ye Wenjie'],
 ];
 
 // The title each one's full compliance gives.
@@ -58,6 +73,8 @@ const TITLES = {
   '无羁的自由': 'Unbound Freedom', '停止时间之人': 'The One Who Stops Time', '血弦独奏': 'Blood-String Solo',
   '致命的亲吻': 'A Deadly Kiss', '记忆与灵魂': 'Memory and Soul', '壳中囚徒': 'Prisoner in the Shell',
   '分解与重塑': 'Take Apart, Rebuild', '遗失过去之人': 'The One Who Lost the Past',
+  '孤钟告夜': 'A Lone Bell Heralds the Night', '形质渐解': 'Form Slowly Undone', '慈香渡乐': 'Merciful Scent, Borne to Bliss',
+  '超维狂想': 'Hyperdimensional Rhapsody', '遥星求索': 'Seeking Distant Stars',
 };
 
 // V is a value as the game marks it up, <@ba.vup>58%</>, kept whole; N a bare number.
@@ -98,6 +115,16 @@ const CLAUSES = [
   [`法抗提升${V}`, 'Magic Resistance increases by $1'],
   [`暴击率提升${V}`, 'Critical Rate increases by $1'],
   [`攻击提升${V}`, 'Attack increases by $1'],
+  [`伤害提升${V}`, 'Damage increases by $1'],
+  [`受到伤害提升${V}`, 'Damage taken increases by $1'],
+  [`破核期间受到伤害提升${V}`, 'Damage taken during Core Break increases by $1'],
+  [`召唤物伤害提升${V}`, 'Summon damage increases by $1'],
+  [`技能伤害提升${V}`, 'Skill damage increases by $1'],
+  [`暴击伤害提升${V}`, 'Critical Damage increases by $1'],
+  [`增益效果提升${V}`, 'Buff effect increases by $1'],
+  [`${T}治疗系数提升至${V}`, '$1 Healing Coefficient increases to $2'],
+  [`${T}标记防御降低${V}点`, '$1 mark: Defense decreases by $2'],
+  [`新增专属必杀${T}，每场战斗最多使用1次。`, 'Adds the exclusive Ultimate $1, usable up to 1 time per battle.'],
   // The stock shackles, each a sentence of its own.
   [`攻击速度提升${V}。`, 'Attack Speed +$1'],
   [`生命提升${V}。`, 'HP +$1'],

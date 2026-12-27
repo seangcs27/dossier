@@ -143,7 +143,8 @@ const english = value => {
   if (typeof value === 'string') {
     if (!/\p{Script=Han}/u.test(value)) return value;
     const text = toEnglish(value);
-    if (text === undefined) untranslated++;
+    // A compliance title with no English comes back as "Title: 遥星求索".
+    if (text === undefined || /\p{Script=Han}/u.test(text)) untranslated++;
     return text ?? value;
   }
   if (Array.isArray(value)) return value.map(english);
