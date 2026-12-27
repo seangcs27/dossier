@@ -7,6 +7,7 @@
 // prints are kept as the art viewer's largest size, 2048px wide WebP, since the originals are
 // about 5.5 GB; the rest are kept as they are. They go to backup/source-art/ and on to the
 // source-art-backup release as one tar (lib/release-backup.mjs).
+import { execFileSync } from 'node:child_process';
 import { readdir, readFile } from 'node:fs/promises';
 import sharp from 'sharp';
 import { backupToRelease } from './lib/release-backup.mjs';
@@ -17,10 +18,18 @@ const IMAGE_BASE = 'https://raw.githubusercontent.com/PuppiizSunniiz/Arknight-Im
 // artUrl()'s largest use, the art viewer's.
 const toViewerSize = bytes => sharp(bytes).resize({ width: 2048, withoutEnlargement: true }).webp({ quality: 82 }).toBuffer();
 
+// What the mirror has. The payloads name some avatars and icons it never had, and GitHub's
+// raw host answers a runner's request for one with a 404 or a 503, which looks like an outage.
+const { tree } = JSON.parse(execFileSync('gh', ['api', 'repos/PuppiizSunniiz/Arknight-Images/git/trees/main?recursive=1'], { encoding: 'utf8', maxBuffer: 64 * 1024 ** 2 }));
+const onMirror = new Set(tree.map(entry => entry.path));
+
 const files = new Map();
+const absent = new Set();
 // A file kept as fetched, under its path on the mirror. Some modules name no type badge.
 function keep(dir, stem) {
-  if (stem) files.set(`ark/${dir}/${stem}.png`, { url: `${IMAGE_BASE}/${dir}/${encodeURIComponent(stem)}.png` });
+  if (!stem) return;
+  if (!onMirror.has(`${dir}/${stem}.png`)) absent.add(`${dir}/${stem}.png`);
+  else files.set(`ark/${dir}/${stem}.png`, { url: `${IMAGE_BASE}/${dir}/${encodeURIComponent(stem)}.png` });
 }
 // A file kept at the viewer's size, under its host and path, as WebP.
 function resized(prefix, url) {
@@ -51,6 +60,8 @@ for (const name of await readdir(`${GEN}/ptn/sinner-details`)) {
 for (const c of JSON.parse(await readFile(`${GEN}/holodori/characters.json`, 'utf8'))) {
   if (c.figure) resized('holodori', c.figure);
 }
+
+console.log(`source-art: ${absent.size} files the Arknights mirror does not have: ${[...absent].join(', ')}`);
 
 await backupToRelease({
   name: 'source-art',
