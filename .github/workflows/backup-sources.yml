@@ -1,0 +1,42 @@
+name: Back up sources
+
+# The art, audio and video the pages load from other hosts, copied to this repo's releases
+# (AGENTS.md, "Where the pictures and media live").
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '0 5 1 * *' # the 1st of each month, between two deploys
+
+permissions:
+  contents: write # the backups' releases
+
+concurrency:
+  group: backup-sources
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false # one source being down does not stop the others
+      matrix:
+        script: [backup-art, backup-holodori-media, backup-wiki-videos]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          check-latest: true
+          cache: npm
+      - run: npm ci
+      # The last deploy's generated data says which files the pages use. Without it there is
+      # nothing to go by, so the run fails.
+      - uses: actions/cache/restore@v6
+        with:
+          path: src/shared/generated
+          key: generated-${{ github.run_id }}
+          restore-keys: generated-
+          fail-on-cache-miss: true
+      - run: node --no-network-family-autoselection scripts/${{ matrix.script }}.mjs
+        env:
+          GH_TOKEN: ${{ github.token }}
